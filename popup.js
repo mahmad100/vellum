@@ -3,8 +3,12 @@ let settings;
 
 const save = (changes) => {
   Object.assign(settings, changes);
-  return chrome.storage.sync.set(changes).then(() => setTimeout(showStatus, 150)); // let the page react first
+  return chrome.storage.sync.set(changes).then(() => setTimeout(showStatus, 150), () => { $('status').textContent = 'Not saved: too many changes at once. Try again in a minute.'; }); // let the page react first
 };
+let later = 0, waiting = null;
+const flush = () => { clearTimeout(later); const changes = waiting; waiting = null; if (changes) save(changes); };
+addEventListener('pagehide', flush);
+const soon = (changes) => { Object.assign(settings, changes); waiting = changes; clearTimeout(later); later = setTimeout(flush, 400); }; // not on every letter: Chrome limits how often settings may be saved
 
 function element(tag, props = {}, ...children) {
   const node = Object.assign(document.createElement(tag), props);
@@ -40,7 +44,7 @@ async function showStatus() {
   drawLogos(active);
   $('status').textContent = !settings.enabled ? 'Vellum is off'
     : status ? `${name}: ${status.reason}`
-    : 'Open Google Calendar to see the current theme';
+    : 'Open or refresh Google Calendar to see the current theme';
 }
 
 function drawThemes() {
@@ -67,7 +71,8 @@ function drawLogos(theme) {
   }
 }
 
-function drawRules() {
+// `focus`: which rule, and which of its controls, keeps the keyboard focus.
+function drawRules(focus = null) {
   $('rules-section').hidden = !settings.auto;
   const edit = (index, change) => save({ rules: settings.rules.map((r, i) => (i === index ? { ...r, ...change } : r)) });
   $('rules').replaceChildren(...settings.rules.map((rule, i) => {
@@ -81,14 +86,15 @@ function drawRules() {
     const up = element('button', { type: 'button', textContent: '↑', title: 'Move up', ariaLabel: 'Move rule up', disabled: i === 0, onclick: () => {
       const rules = [...settings.rules];
       [rules[i - 1], rules[i]] = [rules[i], rules[i - 1]];
-      save({ rules }); drawRules();
+      save({ rules }); drawRules([i - 1, i === 1 ? 'select' : '[aria-label="Move rule up"]']);
     } });
     const remove = element('button', { type: 'button', textContent: '×', title: 'Remove', ariaLabel: 'Remove rule', onclick: () => {
-      save({ rules: settings.rules.filter((_, n) => n !== i) }); drawRules();
+      save({ rules: settings.rules.filter((_, n) => n !== i) }); drawRules([Math.min(i, settings.rules.length - 1), '[aria-label="Remove rule"]']);
     } });
     const label = rule.type === 'words' ? [element('span', { textContent: 'Words' })] : []; // the times need the room and speak for themselves
-    return element('div', { className: 'rule' }, ...label, what, themeSelect(rule.theme, (theme) => edit(i, { theme })), up, remove);
+    return element('div', { className: 'rule' }, ...label, what, themeSelect(rule.theme, (theme) => edit(i, { theme }), element('select', { ariaLabel: 'Theme for this rule' })), up, remove);
   }));
+  if (focus) ($('rules').children[focus[0]]?.querySelector(focus[1]) ?? document.querySelector('[data-add]')).focus();
 }
 
 chrome.storage.sync.get(DEFAULTS).then((stored) => {
@@ -119,7 +125,7 @@ chrome.storage.sync.get(DEFAULTS).then((stored) => {
     $(key).onchange = () => save({ [key]: key.endsWith('Width') ? Number($(key).value) : $(key).value });
   }
   $('logoText').value = settings.logoText;
-  $('logoText').oninput = () => save({ logoText: $('logoText').value, nameDaily: false });
+  $('logoText').oninput = () => soon({ logoText: $('logoText').value, nameDaily: false });
   for (const key of ['nowColor', 'edgeColor', 'logoColor']) {
     const reset = document.querySelector(`[data-reset="${key}"]`);
     const show = () => { $(key).value = settings[key] || '#8c4a32'; reset.hidden = !settings[key]; };
@@ -132,9 +138,10 @@ chrome.storage.sync.get(DEFAULTS).then((stored) => {
     button.onclick = () => {
       const rule = button.dataset.add === 'words' ? { type: 'words', words: '' } : { type: 'time', from: '09:00', to: '12:00' };
       save({ rules: [...settings.rules, { ...rule, theme: 'vellum' }] });
-      drawRules();
+      drawRules([settings.rules.length - 1, 'input']);
     };
   }
+  $('still').hidden = !matchMedia('(prefers-reduced-motion: reduce)').matches;
   drawThemes();
   drawRules();
   showStatus();

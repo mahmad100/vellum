@@ -5,7 +5,7 @@
 <style>
   /* popup.js swaps these for the colors of the theme on your calendar */
   :root { --paper: #fbf7ee; --ink: #2f2a23; --accent: #8c4a32; color-scheme: light;
-    --soft: color-mix(in srgb, var(--ink) 72%, var(--paper)); --line: color-mix(in srgb, var(--ink) 13%, var(--paper)); --card: color-mix(in srgb, var(--ink) 5%, var(--paper)); --field: color-mix(in srgb, var(--ink) 9%, var(--paper)); }
+    --soft: color-mix(in srgb, var(--ink) 78%, var(--paper)); --line: color-mix(in srgb, var(--ink) 13%, var(--paper)); --card: color-mix(in srgb, var(--ink) 5%, var(--paper)); --field: color-mix(in srgb, var(--ink) 9%, var(--paper)); }
   html { scrollbar-width: none; } /* a scroll bar would squeeze the layout sideways */
   * { box-sizing: border-box; }
   body { width: 392px; margin: 0; padding: 18px 16px 16px; background: var(--paper); color: var(--ink); font: 13px/1.4 system-ui, sans-serif; transition: background-color 0.3s, color 0.3s; }
@@ -55,7 +55,7 @@
   .field, .rest { display: flex; align-items: center; gap: 8px; min-height: 36px; }
   .field label, .rest span { flex: 1; }
   .rest { margin-top: 8px; }
-  input[type="checkbox"]:not(.card *) { appearance: none; flex: none; position: relative; width: 36px; height: 22px; margin: 0; border-radius: 11px; background: color-mix(in srgb, var(--ink) 28%, var(--paper)); cursor: pointer; transition: background-color 0.2s; }
+  input[type="checkbox"]:not(.card *) { appearance: none; flex: none; position: relative; width: 36px; height: 22px; margin: 0; border-radius: 11px; background: color-mix(in srgb, var(--ink) 52%, var(--paper)); cursor: pointer; transition: background-color 0.2s; }
   input[type="checkbox"]:not(.card *)::after { content: ""; position: absolute; top: 3px; left: 3px; width: 16px; height: 16px; border-radius: 50%; background: var(--paper); transition: translate 0.25s cubic-bezier(0.3, 1.5, 0.5, 1); }
   input[type="checkbox"]:not(.card *):checked { background: var(--accent); }
   input[type="checkbox"]:not(.card *):checked::after { translate: 14px 0; }
@@ -77,6 +77,12 @@
   input[type="color"] { width: 34px; height: 28px; padding: 0; border: 0; border-radius: 10px; background: none; overflow: hidden; cursor: pointer; }
   input[type="color"]::-webkit-color-swatch-wrapper { padding: 0; }
   input[type="color"]::-webkit-color-swatch { border: 1px solid var(--line); border-radius: 10px; }
+  @media (forced-colors: active) { /* high contrast: colors alone show nothing there */
+    input[type="checkbox"]:not(.card *) { border: 1px solid ButtonText; } input[type="checkbox"]:not(.card *)::after { top: 2px; left: 2px; forced-color-adjust: none; background: ButtonText; }
+    input[type="checkbox"]:not(.card *):checked { forced-color-adjust: none; background: Highlight; } input[type="checkbox"]:not(.card *):checked::after { background: HighlightText; }
+    .card:is([aria-pressed="true"], :has(:checked)), #logos button[aria-pressed="true"] { outline: 3px solid Highlight; }
+    .card:is(:focus-visible, :has(:focus-visible)), #logos button:focus-visible { outline: 3px dashed ButtonText !important; }
+  }
   @media (prefers-reduced-motion: reduce) { *, ::after, ::details-content { transition: none !important; } }
 </style>
 <header><div><h1>Vellum</h1><div id="status" role="status"></div></div><input type="checkbox" id="enabled" aria-label="Vellum on or off"></header>
@@ -113,8 +119,9 @@
 </div></details>
 <details>
   <summary data-icon="sparkle">Extras</summary><div class="inside">
-  <div class="field"><label for="upNext">Show what’s on now and next</label><input type="checkbox" id="upNext"></div>
+  <div class="field"><label for="upNext">Show what’s on now and next <small>in wide windows</small></label><input type="checkbox" id="upNext"></div>
   <div class="field"><label for="spotlight">Spotlight today <small>dims the other days</small></label><input type="checkbox" id="spotlight"></div>
+  <p class="hint" id="still" hidden>Your computer is set to reduce motion, so animations and the Foreman stay off.</p>
   <div class="field"><label for="animate">Animations</label><input type="checkbox" id="animate"></div>
   <div class="field"><label for="buddy">The Foreman <small>needs animations on</small></label><input type="checkbox" id="buddy"></div>
   <div class="field"><label for="buddyReacts">Let him react on his own</label><input type="checkbox" id="buddyReacts"></div>

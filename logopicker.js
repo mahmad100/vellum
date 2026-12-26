@@ -10,15 +10,15 @@ const NAME_FONTS = [
 ];
 const NAME_EFFECTS = [['none', 'Plain'], ['glow', 'Soft glow'], ['neon', 'Neon sign'], ['gold', 'Gold'], ['outline', 'Outline'], ['shadow', 'Retro shadow'], ['wiggle', 'Wiggle']];
 const LogoPicker = (() => {
-  let box = null;
+  let box = null, before = null; // before: what had the keyboard focus
   const make = (tag, props = {}, ...children) => { const e = Object.assign(document.createElement(tag), props); e.append(...children); return e; };
-  const put = (changes) => { Object.assign(settings, changes); chrome.storage.sync.set(changes); }; // the page redraws when the setting changes
-  function close() { box?.remove(); box = null; removeEventListener('pointerdown', outside, true); removeEventListener('keydown', keys, true); }
+  const put = (changes) => { Object.assign(settings, changes); store(changes); }; // the page redraws when the setting changes
+  function close() { if (box?.contains(document.activeElement)) (before?.isConnected ? before : document.getElementById('vellum-buddy'))?.focus({ preventScroll: true }); box?.remove(); box = null; removeEventListener('pointerdown', outside, true); removeEventListener('keydown', keys, true); }
   const outside = (e) => { if (!box.contains(e.target) && !icon(e.target)) close(); };
   const keys = (e) => { if (e.key === 'Escape') { close(); e.stopPropagation(); e.preventDefault(); } else if (box.contains(e.target)) e.stopPropagation(); }; // Google's shortcuts must not hear the name being typed
   // Shows a change at once and saves it a moment later: Chrome limits how often settings may be saved.
   let later = 0, unsaved = {};
-  const soon = (changes) => { Object.assign(settings, changes); Object.assign(unsaved, changes); drawHeaderLogo(new Date()); clearTimeout(later); later = setTimeout(() => { const all = unsaved; unsaved = {}; chrome.storage.sync.set(all); }, 400); };
+  const soon = (changes) => { Object.assign(settings, changes); Object.assign(unsaved, changes); drawHeaderLogo(new Date()); clearTimeout(later); later = setTimeout(() => { const all = unsaved; unsaved = {}; store(all); }, 400); };
   const hex = (name, other) => { const c = getComputedStyle(document.documentElement).getPropertyValue(name).trim(); return /^#[0-9a-f]{6}$/i.test(c) ? c : other; };
   const row = (text, ...what) => make('label', {}, make('span', { textContent: text }), ...what);
   const button = (text, act, props = {}) => make('button', { type: 'button', textContent: text, onclick: (e) => { e.preventDefault(); act(e.currentTarget); }, ...props });
@@ -53,12 +53,13 @@ const LogoPicker = (() => {
   let tabs, page;
   function show(which) { for (const t of tabs.children) t.setAttribute('aria-pressed', t.dataset.tab === which); page.replaceChildren(...(which === 'icon' ? icons() : writing())); }
   function open(which = 'icon') {
-    if (box) return close();
+    if (box) return close(); if (!connected()) return; // Vellum was updated: nothing can be saved until you refresh
+    before = document.activeElement;
     tabs = make('div', { className: 'tabs' }, ...[['icon', 'Icon'], ['writing', 'Writing']].map(([id, name]) => { const b = button(name, () => show(id)); b.dataset.tab = id; return b; })); page = make('div');
-    box = make('div', { id: 'vellum-logo-picker', role: 'dialog', ariaLabel: 'Calendar logo' }, tabs, page); show(which);
+    box = make('div', { id: 'vellum-logo-picker', role: 'dialog', ariaLabel: 'Calendar logo', tabIndex: -1 }, tabs, page); show(which);
     document.body.append(box); const at = (document.getElementById('vellum-logo') ?? document.querySelector('header .gb_jd > img'))?.getBoundingClientRect();
     box.style.left = `${Math.max(10, (at?.left ?? 60) - 6)}px`; box.style.top = `${(at?.bottom ?? 56) + 10}px`;
-    addEventListener('pointerdown', outside, true); addEventListener('keydown', keys, true);
+    addEventListener('pointerdown', outside, true); addEventListener('keydown', keys, true); box.focus({ preventScroll: true });
   }
 
   // Puts the chosen words beside the icon, dressed up. Words that are too wide get smaller until they fit.
@@ -74,7 +75,7 @@ const LogoPicker = (() => {
     const look = JSON.stringify([on, name, s.nameFont, s.nameColor, s.nameSize, s.nameBold, s.nameItalic, s.nameEffect, room, status.theme]); if (look === worn && label.textContent === name && !(on && name !== label.dataset.vellumName && size > 12 && crowded())) return; worn = look;
     label.textContent = name; label.dataset.vellumEffect = on ? s.nameEffect : 'none';
     const css = (key, value) => (on && value ? label.style.setProperty(key, value, 'important') : label.style.removeProperty(key));
-    css('font-family', s.nameFont); css('color', s.nameColor); css('font-weight', s.nameBold && '800'); css('font-style', s.nameItalic && 'italic'); css('white-space', 'nowrap'); css('--name', s.nameColor);
+    css('font-family', s.nameFont); css('color', !['gold', 'outline', 'neon'].includes(s.nameEffect) && s.nameColor); /* those color themselves, with --name */ css('font-weight', s.nameBold && '800'); css('font-style', s.nameItalic && 'italic'); css('white-space', 'nowrap'); css('--name', s.nameColor);
     size = s.nameSize; css('font-size', size === 22 ? '' : `${size}px`);
     if (on) { const width = () => { const r = document.createRange(); r.selectNodeContents(label); return r.getBoundingClientRect().width; }; while (size > 12 && (width() > room || (name !== label.dataset.vellumName && crowded()))) css('font-size', `${--size}px`); }
   }

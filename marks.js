@@ -4,11 +4,17 @@
 const Marks = (() => {
   const { TAU, INK, rand, mix, clamp, ease, spring, stroke, figure, palm, blade, flames, tool, STAND } = Draw;
   let marks = [], tilts = new Map(), found = new Map(), missed = new Map();
+  let shown = false, listening = false;
   let saving = 0; // several marks can land at once, so save a moment later
   const store = () => { clearTimeout(saving); saving = setTimeout(saveNow, 250); };
-  const saveNow = () => { saving = 0; if (chrome.runtime?.id) chrome.storage.local.set({ marks: { list: marks.filter((m) => !m.leaving).map(({ born, age, ...m }) => m), tilts: [...tilts] } }); };
+  const saveNow = () => { saving = 0; if (chrome.runtime?.id) chrome.storage.local.set({ marks: { list: marks.filter((m) => !m.leaving).map(({ born, age, ...m }) => m), tilts: [...tilts], tab } }); };
 
-  const keyOf = (chip) => `${chip.dataset.eventid}|${chip.closest('[data-datekey]')?.dataset.datekey}`;
+  // Google redraws an event whenever it likes and throws the old element away. So every event he has touched is remembered by
+  // its key: `live` finds the element that is on the page now, and measuring one that's gone gives its last place.
+  const keys = new WeakMap(), places = new WeakMap(), tab = Math.random().toString(36).slice(2);
+  const keyOf = (chip) => { if (!chip.isConnected && keys.has(chip)) return keys.get(chip); const key = `${chip.dataset.eventid}|${chip.closest('[data-datekey]')?.dataset.datekey}`; if (chip.isConnected) keys.set(chip, key); return key; };
+  const live = (chip) => (chip.isConnected ? chip : keys.has(chip) ? chipFor(keys.get(chip)) : null);
+  const measured = (chip, look) => { const now = live(chip); if (!now) return places.get(chip) ?? { x: 0, y: 0, w: 0, h: 0, left: 0, right: 0, top: 0, bottom: 0 }; if (now === chip) keyOf(chip); const box = look(now); places.set(chip, box); return box; };
   function chipFor(key) {
     let chip = found.get(key);
     if (chip?.isConnected) return chip;
@@ -25,15 +31,16 @@ const Marks = (() => {
     return e;
   }
   // Center on screen plus the untilted size.
-  function boxOf(chip) {
+  const boxOf = (chip) => measured(chip, boxNow), restBox = (chip) => measured(chip, restNow);
+  function boxNow(chip) {
     const r = chip.getBoundingClientRect(), w = chip.offsetWidth, h = chip.offsetHeight, x = r.left + r.width / 2, y = r.top + r.height / 2;
     return { x, y, w, h, left: x - w / 2, right: x + w / 2, top: y - h / 2, bottom: y + h / 2 };
   }
 
   // Where the event sits when it isn't tilted or flying through the air.
-  function restBox(chip) {
+  function restNow(chip) {
     const parent = chip.offsetParent?.getBoundingClientRect();
-    if (!parent) return boxOf(chip);
+    if (!parent) return boxNow(chip);
     const w = chip.offsetWidth, h = chip.offsetHeight, left = parent.left + chip.offsetLeft, top = parent.top + chip.offsetTop;
     return { x: left + w / 2, y: top + h / 2, w, h, left, top, right: left + w, bottom: top + h };
   }
@@ -46,15 +53,15 @@ const Marks = (() => {
     [half, ...half.querySelectorAll('*')].forEach((e, i) => { if (!originals[i] || !e.style) return; const look = getComputedStyle(originals[i]); for (const name of LOOKS) e.style.setProperty(name, look.getPropertyValue(name), 'important'); });
   }
   function split(m) {
-    const chip = chipFor(m.key), old = halves.get(m.key), theme = document.documentElement.dataset.vellumTheme;
-    if (old && (m.leaving || old.chip !== chip || old.theme !== theme || !old.half.isConnected)) { old.half.remove(); old.chip.style.clipPath = ''; halves.delete(m.key); }
+    const chip = chipFor(m.key), old = halves.get(m.key), theme = document.documentElement.dataset.vellumTheme, shape = chip && [chip.offsetLeft, chip.offsetTop, chip.offsetWidth, chip.offsetHeight, chip.textContent].join();
+    if (old && (m.leaving || old.shape !== shape || old.chip !== chip || old.theme !== theme || !old.half.isConnected)) { old.half.remove(); old.chip.style.clipPath = ''; halves.delete(m.key); }
     if (m.leaving || !chip) return;
     if (!halves.has(m.key)) {
       const half = chip.cloneNode(true); dress(half, chip);
       for (const e of [half, ...half.querySelectorAll('*')]) for (const { name } of [...e.attributes]) if (!['class', 'style'].includes(name)) e.removeAttribute(name); // Google must not take it for an event
       half.setAttribute('aria-hidden', 'true'); half.dataset.vellumHalf = '';
       Object.assign(half.style, { clipPath: 'polygon(-5% 63%, 105% 39%, 105% 130%, -5% 130%)', pointerEvents: 'none', translate: '9px 11px', rotate: '3.5deg', transformOrigin: '80% 100%' });
-      chip.after(half); halves.set(m.key, { chip, half, theme, again: performance.now() + 900 });
+      chip.after(half); halves.set(m.key, { chip, half, theme, shape, again: performance.now() + 900 });
       if (performance.now() - m.born < 500) half.animate([{ translate: '0 0', rotate: '0deg' }, { translate: '9px 11px', rotate: '3.5deg' }], { duration: 650, easing: 'cubic-bezier(.3,1.5,.5,1)' });
     }
     const made = halves.get(m.key);
@@ -175,12 +182,17 @@ const Marks = (() => {
   };
   const LIVELY = new Set(['slap', 'crater', 'hole', 'fire', 'crew']); // these keep moving
 
+  function adopt(saved) {
+    for (const key of tilts.keys()) { const chip = chipFor(key); if (chip) chip.style.rotate = ''; }
+    marks = saved.list.map((m) => ({ ...m, born: -1e6 })); tilts = new Map(saved.tilts); // long since landed
+  }
   return {
-    keyOf, chipFor, parts, boxOf, restBox, scrollerOf,
+    keyOf, chipFor, live, parts, boxOf, restBox, scrollerOf,
     get count() { return marks.filter((m) => !m.leaving).length + tilts.size; },
     get lively() { const now = performance.now(); return marks.some((m) => LIVELY.has(m.kind) || m.leaving || now - m.born < 1500 || (m.kind === 'brand' && now - m.born < 9000)); },
     // x and y are on screen; one-of-a-kind marks replace the previous one on the same event.
     add(kind, chip, x, y, extra = {}, single = false) {
+      if (!live(chip)) return; // deleted, or another week is on screen
       const key = keyOf(chip), box = restBox(chip);
       if (single) marks = marks.filter((m) => m.kind !== kind || m.key !== key);
       marks.push({ kind, key, dx: x - box.x, dy: y - box.y, born: performance.now(), seed: Math.random(), ...extra });
@@ -192,7 +204,7 @@ const Marks = (() => {
       for (let n = 0; n < 8; n++) { a += rand(-0.35, 0.35); x += Math.cos(a) * rand(26, 74); y += Math.sin(a) * rand(26, 74); points.push([x, y]); }
       return points;
     }),
-    tilt(chip, degrees) { tilts.set(keyOf(chip), degrees); chip.style.rotate = `${degrees}deg`; store(); },
+    tilt(chip, degrees) { chip = live(chip); if (!chip) return; if (tilts.size > 200) tilts.delete(tilts.keys().next().value); tilts.set(keyOf(chip), degrees); chip.style.rotate = `${degrees}deg`; store(); },
     clear() {
       const now = performance.now();
       for (const m of marks) m.leaving ??= now + rand(0, 250);
@@ -200,15 +212,18 @@ const Marks = (() => {
       tilts.clear(); store();
     },
     // Takes the marks off the page but keeps them saved, for when he is switched off.
-    hide() { if (saving) { clearTimeout(saving); saveNow(); } for (const key of tilts.keys()) { const chip = chipFor(key); if (chip) chip.style.rotate = ''; } mend(); marks = []; tilts.clear(); },
+    hide() { if (saving) { clearTimeout(saving); saveNow(); } for (const key of tilts.keys()) { const chip = chipFor(key); if (chip) chip.style.rotate = ''; } mend(); marks = []; tilts.clear(); shown = false; },
     async load() {
+      shown = true;
+      if (!listening) { listening = true; chrome.storage.onChanged.addListener((changes, area) => { const saved = changes?.marks?.newValue; if (area === 'local' && saved && saved.tab !== tab && shown && !saving) adopt(saved); }); } // another calendar tab made or cleaned up a mess
       const { marks: saved } = await chrome.storage.local.get('marks');
       if (!saved || marks.length || tilts.size) return;
-      marks = saved.list.map((m) => ({ ...m, born: -1e6 })); tilts = new Map(saved.tilts); // long since landed
+      adopt(saved);
     },
     draw(g, now) {
       marks = marks.filter((m) => !m.leaving || now - m.leaving < 500);
       for (const [key, degrees] of tilts) { const chip = chipFor(key), want = `${degrees}deg`; if (chip && chip.style.rotate !== want) chip.style.rotate = want; } // Google may have redrawn it
+      for (const [key, { chip, half }] of halves) if (!marks.some((m) => m.kind === 'cut' && m.key === key)) { half.remove(); chip.style.clipPath = ''; halves.delete(key); } // its mark is gone: make the event whole
       for (const m of marks) if (m.kind === 'cut') split(m);
       if (!marks.length) return;
       const first = marks.map((m) => chipFor(m.key)).find(Boolean);

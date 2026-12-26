@@ -49,7 +49,7 @@ const Draw = (() => {
   const blendFace = (a, b, k) => Object.fromEntries(Object.keys(b).map((key) => [key, key === 'eyes' ? b.eyes : mix(a[key], b[key], k)]));
   const HEART = new Path2D('M0 8C-14-2-7-11 0-4 7-11 14-2 0 8z');
   // A head 8 px in radius around (0, 0), facing right. gaze moves the pupils, talk opens the mouth, mouth is for whistling.
-  function visage(g, f, { blink, mouth, talk, gaze }) {
+  function visage(g, f, { blink, mouth, talk, gaze, stache = 1, paci = false }) {
     const skull = new Path2D(); skull.arc(0, 0, 8, 0, TAU); stroke(g, skull, 2); g.fillStyle = '#fffdf8'; g.fill(skull);
     if (f.red > 0.02) { g.fillStyle = `rgb(235 50 35 / ${f.red * 0.5})`; g.fill(skull); }
     if (f.blush > 0.02) { g.fillStyle = `rgb(240 90 120 / ${f.blush * 0.55})`; for (const x of [-1.8, 6.6]) { g.beginPath(); g.ellipse(x, 2, 1.7, 1.1, 0, 0, TAU); g.fill(); } }
@@ -57,6 +57,7 @@ const Draw = (() => {
     const y = -0.1; [0.8, 5.2].forEach((x, i) => {
       const closed = blink || (f.eyes === 'wink' && i === 1), arc = (up) => { g.beginPath(); g.moveTo(x - 1.5, y + up * 0.5); g.quadraticCurveTo(x, y - up * 1.4, x + 1.5, y + up * 0.5); g.stroke(); };
       if (f.eyes === 'cross') { g.beginPath(); g.moveTo(x - 1.3, y - 1.3); g.lineTo(x + 1.3, y + 1.3); g.moveTo(x + 1.3, y - 1.3); g.lineTo(x - 1.3, y + 1.3); g.stroke(); }
+      else if (f.eyes === 'puppy' && !closed) { g.fillStyle = INK; g.beginPath(); g.ellipse(x + gaze * 0.4, y, 1.9, 2.4, 0, 0, TAU); g.fill(); g.fillStyle = '#fff'; for (const [dx, dy, r] of [[-0.6, -0.9, 0.75], [0.7, 0.9, 0.4]]) { g.beginPath(); g.arc(x + dx + gaze * 0.4, y + dy, r, 0, TAU); g.fill(); } g.fillStyle = INK; }
       else if (closed) arc(f.eyes === 'wink' ? 1 : -0.3);
       else if (f.eyes === 'happy') arc(1);
       else if (f.eyes === 'heart') { g.save(); g.translate(x, y + 0.3); g.scale(0.23, 0.23); g.fillStyle = '#e8294f'; g.fill(HEART); g.restore(); }
@@ -69,8 +70,11 @@ const Draw = (() => {
       const r = 0.7 + mouth * 2.5; g.beginPath(); g.ellipse(4, 4.1, r * 0.9, r, 0, 0, TAU); g.fillStyle = '#3a1512'; g.fill(); g.lineWidth = 1.3; g.strokeStyle = '#b5574a'; g.stroke();
     } else {
       if (talk > 0.05) { g.save(); g.clip(skull); g.beginPath(); g.ellipse(3, 4.7, 1.7 + talk * 0.7, 0.4 + talk * 2.1, 0, 0, TAU); g.fillStyle = '#4a1512'; g.fill(); g.beginPath(); g.ellipse(3, 5.4 + talk, 1.2, talk * 0.9, 0, 0, TAU); g.fillStyle = '#e0605c'; g.fill(); g.restore(); }
-      const s = (f.smile + 1) / 2, up = talk * 0.7; g.lineWidth = 1.7; g.strokeStyle = INK; g.beginPath(); g.moveTo(-1, mix(4.6, 1.9, s) - up); g.quadraticCurveTo(3, mix(1, 5.2, s) - up, 7, mix(4.6, 1.9, s) - up); g.stroke(); // moustache
+      if (f.tongue > 0.05) { g.fillStyle = '#e8636a'; g.lineWidth = 0.8; g.beginPath(); g.ellipse(3.2, 4.4 + f.tongue * 1.8, 1.7, 0.5 + f.tongue * 2.2, 0, 0, TAU); g.fill(); g.stroke(); }
+      const s = (f.smile + 1) / 2, up = talk * 0.7; g.lineWidth = stache > 0.05 ? 1.7 : 1; g.strokeStyle = INK; g.beginPath(); g.moveTo(-1, mix(4.6, 1.9, s) - up); g.quadraticCurveTo(3, mix(1, 5.2, s) - up, 7, mix(4.6, 1.9, s) - up); g.stroke(); // moustache, or just his mouth once that's gone
     }
+    if (paci && talk < 0.05) { g.lineWidth = 0.9; g.fillStyle = '#58b7d8'; g.beginPath(); g.ellipse(3, 4.3, 2.8, 1.9, 0, 0, TAU); g.fill(); g.stroke(); g.fillStyle = '#f4bd35'; g.beginPath(); g.arc(3.6, 5.2, 1.1, 0, TAU); g.fill(); g.stroke(); }
+    if (f.tears > 0.3) for (const [side, tx] of [[-1, -1], [1, 7]]) for (const k of [0, 0.5]) { const p = (performance.now() / 520 + k) % 1; g.globalAlpha = 1 - p * 0.7; g.fillStyle = '#5db4e8'; g.beginPath(); g.ellipse(tx + side * p * 5, 0.5 - Math.sin(p * 2.4) * 3 + p * 7, 0.9, 1.3, side * -0.7, 0, TAU); g.fill(); g.globalAlpha = 1; }
     if (f.sweat > 0.05) { const p = (performance.now() / 900) % 1; g.globalAlpha *= f.sweat * Math.sin(p * Math.PI); g.fillStyle = '#5db4e8'; g.beginPath(); g.ellipse(-5.4, -3 + p * 7, 1.1, 1.7, 0, 0, TAU); g.fill(); g.globalAlpha = 1; }
   }
   // ---------- The event as a character ----------
@@ -169,21 +173,21 @@ const Draw = (() => {
   // Which look to draw: 'toon' (cowboy.js) or 'stick' (below).
   let style = 'toon';
   const figure = (g, how) => (style === 'toon' && typeof Toon !== 'undefined' ? Toon.figure(g, how) : stick(g, how));
-  function stick(g, { x, y, dir = 1, size = 1.2, pose = STAND, hat = '#7a4a2c', face = FACES.stern, blink = false, rot = 0, tip = 0, mouth = null, talk = 0, gaze = 0, lift = 0, grab = {}, baby = 0 }) {
+  function stick(g, { x, y, dir = 1, size = 1.2, pose = STAND, hat = '#7a4a2c', face = FACES.stern, blink = false, rot = 0, tip = 0, mouth = null, talk = 0, gaze = 0, lift = 0, grab = {}, baby = 0, stache = 1, paci = false, cover = false }) {
     size *= 1 - baby * 0.36; const to = Object.fromEntries(Object.entries(grab).map(([part, [tx, ty]]) => [part, [(tx - x) / (dir * size), (ty - y + lift) / size]]));
     const reach = ([a, b]) => Math.cos(a) * 15 + Math.cos(b) * 15;
     const hip = [0, -Math.max(reach(pose.legF), reach(pose.legB), 3)];
     const neck = joint(hip, Math.PI - pose.lean, 25), shoulder = joint(hip, Math.PI - pose.lean, 21), head = to.head ?? joint(neck, Math.PI - pose.lean, 10);
-    const body = new Path2D();
-    const limb = (from, [a, b], length, goal) => { const mid = joint(from, a, length), end = goal ?? joint(mid, b, length); body.moveTo(...from); body.quadraticCurveTo(...mid, ...end); return end; };
+    const body = new Path2D(), arms = new Path2D(); // cover: his arms are in front of his face
+    const limb = (from, [a, b], length, goal, path = body) => { const mid = joint(from, a, length), end = goal ?? joint(mid, b, length); path.moveTo(...from); path.quadraticCurveTo(...mid, ...end); return end; };
     body.moveTo(...hip); body.lineTo(...neck);
-    limb(hip, pose.legF, 15, to.legF); limb(hip, pose.legB, 15, to.legB); limb(shoulder, pose.armB, 11, to.armB); if (to.head) { body.moveTo(...neck); body.lineTo(...head); }
-    const hand = limb(shoulder, pose.armF, 11, to.armF);
+    limb(hip, pose.legF, 15, to.legF); limb(hip, pose.legB, 15, to.legB); limb(shoulder, pose.armB, 11, to.armB, cover ? arms : body); if (to.head) { body.moveTo(...neck); body.lineTo(...head); }
+    const hand = limb(shoulder, pose.armF, 11, to.armF, cover ? arms : body);
     y -= lift; g.save(); g.translate(x, y); g.rotate(rot);
-    g.fillStyle = 'rgb(0 0 0 / 0.13)'; if (!rot) { g.beginPath(); g.ellipse(0, 2 + lift, 15 * (1 - Math.min(lift / 80, 0.55)) * size, 3, 0, 0, TAU); g.fill(); }
+    g.fillStyle = 'rgb(0 0 0 / 0.13)'; if (!rot) { g.beginPath(); g.ellipse(0, 2 + lift, 15 * (1 - Math.min(lift / 80, 0.55)) * size, 2.4 * size, 0, 0, TAU); g.fill(); }
     g.scale(dir * size, size);
     stroke(g, body, 2.8);
-    g.save(); g.translate(...head); g.scale(1.25 + baby, 1.25 + baby); visage(g, face, { blink, mouth, talk, gaze });
+    g.save(); g.translate(...head); g.scale(1.25 + baby, 1.25 + baby); visage(g, face, { blink, mouth, talk, gaze, stache, paci });
     if (hat) {
       g.save(); g.translate(0, -7.6 - tip * 9); g.rotate(pose.lean - tip * 0.5);
       g.fillStyle = hat; g.strokeStyle = '#2a1710'; g.lineWidth = 1.2;
@@ -191,7 +195,7 @@ const Draw = (() => {
       g.beginPath(); g.moveTo(-13, -2); g.quadraticCurveTo(0, 5, 13, -2); g.quadraticCurveTo(0, 1, -13, -2); g.fill(); g.stroke();
       g.restore();
     }
-    g.restore(); g.restore();
+    g.restore(); if (cover) stroke(g, arms, 2.8); g.restore();
     const hx = hand[0] * dir * size, hy = hand[1] * size;
     return [x + hx * Math.cos(rot) - hy * Math.sin(rot), y + hx * Math.sin(rot) + hy * Math.cos(rot)];
   }
@@ -435,5 +439,5 @@ const Draw = (() => {
     }
   }
 
-  return { TAU, INK, STAND, RIDERS, FACES, blendFace, mug, limbs, rand, pick, mix, clamp, ease, spring, walkPose, blend, springPose, set style(name) { style = name; }, stroke, joint, figure, bubble, shout, horse, plane, tree, ship, waves, chopper, missile, mushroom, palm, blade, hostage, javelin, lowrider, flames, tool, Rope };
+  return { TAU, INK, STAND, RIDERS, FACES, blendFace, mug, limbs, rand, pick, mix, clamp, ease, spring, walkPose, blend, springPose, get style() { return style; }, set style(name) { style = name; }, stroke, joint, figure, bubble, shout, horse, plane, tree, ship, waves, chopper, missile, mushroom, palm, blade, hostage, javelin, lowrider, flames, tool, Rope };
 })();

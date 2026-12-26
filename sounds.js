@@ -83,7 +83,7 @@ const SOUNDS = (() => {
     creak: (c, o, t) => tone(c, filter(c, o, 'bandpass', 700, 2.5), t, { type: 'sawtooth', from: 95, to: 165, peak: 0.6, length: 0.42, attack: 0.15, wobble: 14, rate: 27 }),
     sizzle: (c, o, t) => noise(c, o, t, { from: 5200, to: 2600, q: 0.5, peak: 0.26, length: 1.3, attack: 0.03 }),
     guitar: (c, o, t) => [[98, 196, 247, 294], [131, 196, 262, 330], [147, 220, 294, 370], [98, 196, 247, 392]].forEach((chord, bar) => [0, 1, 2, 3, 2, 1].forEach((s, i) => pluck(c, o, t + bar * 1.5 + i * 0.25, chord[s], 0.3))),
-    whistle: (c, o, t) => { tone(c, o, t, { from: 1150, to: 1750, peak: 0.26, length: 0.24, attack: 0.04 }); tone(c, o, t + 0.26, { from: 1800, to: 1050, peak: 0.26, length: 0.42, attack: 0.05 }); },
+    call: (c, o, t) => { tone(c, o, t, { from: 1150, to: 1750, peak: 0.26, length: 0.24, attack: 0.04 }); tone(c, o, t + 0.26, { from: 1800, to: 1050, peak: 0.26, length: 0.42, attack: 0.05 }); },
     tick: (c, o, t) => { tone(c, o, t, { from: 660, peak: 0.24, length: 0.35 }); tone(c, o, t, { from: 1320, peak: 0.06, length: 0.2 }); },
     shot: (c, o, t) => { noise(c, o, t, { type: 'lowpass', from: 3600, to: 180, peak: 0.95, length: 0.45, attack: 0.002 }); tone(c, o, t, { from: 150, to: 45, peak: 0.5, length: 0.25 }); },
     sadTrombone: (c, o, t) => [233, 220, 208, 196].forEach((f, i) => tone(c, o, t + i * 0.34, { type: 'sawtooth', from: f, to: i === 3 ? f * 0.88 : f * 0.985, peak: 0.36, length: i === 3 ? 1.2 : 0.36, attack: 0.06, wobble: i === 3 ? 6 : 1, soft: 900 })),
@@ -156,10 +156,10 @@ const SOUNDS = (() => {
     // The key hits the bottom, with a little body under it, and clicks again on the way up.
     keyClack: (c, o, t) => { const k = rand(0.94, 1.07); noise(c, o, t, { from: 2600 * k, to: 1500, q: 0.8, peak: 0.5, length: 0.03, attack: 0.001 }); noise(c, o, t, { from: 620 * k, to: 380, q: 1.1, peak: 0.5, length: 0.045, attack: 0.001 }); tone(c, o, t, { from: 150 * k, to: 95, peak: 0.09, length: 0.04, attack: 0.002 }); noise(c, o, t + 0.07, { from: 3600 * k, q: 1.4, peak: 0.13, length: 0.016, attack: 0.001 }); },
     keyType: (c, o, t) => { noise(c, o, t, { from: rand(3000, 3900), to: 1500, q: 0.8, peak: 0.42, length: 0.035, attack: 0.001 }); tone(c, o, t, { type: 'triangle', from: 330, to: 95, peak: 0.28, length: 0.06, attack: 0.002 }); },
-    keyBell: (c, o, t) => { tone(c, o, t, { from: 2350, peak: 0.16, length: 0.9, attack: 0.002 }); tone(c, o, t, { from: 4700, peak: 0.05, length: 0.5, attack: 0.002 }); },
-    keyBanjo: (c, o, t) => pluck(c, o, t, [196, 247, 294, 330, 392, 494, 587][Math.floor(rand(0, 7))], 0.42, 0.7),
+    keyBell: (c, o, t) => { tone(c, o, t, { from: 2350, peak: 0.07, length: 0.9, attack: 0.002 }); tone(c, o, t, { from: 4700, peak: 0.02, length: 0.5, attack: 0.002 }); },
+    keyBanjo: (c, o, t) => pluck(c, o, t, [196, 247, 294, 330, 392, 494, 587][Math.floor(rand(0, 7))], 0.2, 0.7),
     keyQuack: (c, o, t) => { const f = rand(330, 440); vowel(c, o, t, { from: f * 1.15, to: f * 0.72, open: 1050, peak: 0.42, length: 0.14, attack: 0.012, wobble: 24, rate: 46 }); },
-    keyToot: (c, o, t) => { const f = rand(72, 135); tone(c, filter(c, o, 'bandpass', 420, 0.9), t, { type: 'sawtooth', from: f, to: f * rand(0.7, 1.35), peak: 0.75, length: rand(0.12, 0.34), attack: 0.012, wobble: f * 0.22, rate: rand(24, 38) }); },
+    keyToot: (c, o, t) => { const f = rand(72, 135); tone(c, filter(c, o, 'bandpass', 420, 0.9), t, { type: 'sawtooth', from: f, to: f * rand(0.7, 1.35), peak: 0.38, length: rand(0.12, 0.34), attack: 0.012, wobble: f * 0.22, rate: rand(24, 38) }); },
     knock: (c, o, t) => { tone(c, o, t, { from: 420, to: 190, peak: 0.5, length: 0.08, attack: 0.002 }); tone(c, o, t, { from: 1450, to: 1200, peak: 0.12, length: 0.16, attack: 0.002 }); noise(c, o, t, { from: 1800, peak: 0.25, length: 0.03, attack: 0.001 }); },
     // ---- The baby cowboy ----
     rip: (c, o, t) => { for (let i = 0; i < 9; i++) noise(c, o, t + i * 0.019, { from: 1700 + i * 260, q: 1.3, peak: 0.5, length: 0.024, attack: 0.001 }); tone(c, o, t + 0.17, { from: 260, to: 900, peak: 0.3, length: 0.12, attack: 0.004 }); },
@@ -187,16 +187,16 @@ const SOUNDS = (() => {
     bubble: (c, o, t, r = 18) => { noise(c, o, t, { from: 5200 - r * 45, to: 2400, q: 1.2, peak: 0.13, length: 0.022, attack: 0.001 }); tone(c, o, t, { from: 1250 - r * 14, to: 1900 - r * 20, peak: 0.05, length: 0.035, attack: 0.002 }); },
     breath: (c, o, t, long = 1) => { noise(c, o, t, { from: 620, to: 480, q: 0.7, peak: 0.13, length: long, attack: Math.min(0.2, long * 0.3) }); noise(c, o, t, { from: 1900, to: 1500, q: 0.6, peak: 0.035, length: long, attack: Math.min(0.2, long * 0.3) }); },
     // Drinking: a wet pull at the teat; and then he swallows, while air glugs into the bottle.
-    suckle: (c, o, t) => { noise(c, o, t, { from: 700, to: 1500, q: 2.2, peak: 0.09, length: 0.13, attack: 0.05 }); noise(c, o, t + 0.13, { from: 2300, peak: 0.05, length: 0.018, attack: 0.002 }); },
+    suckle: (c, o, t) => { noise(c, o, t, { from: 700, to: 1500, q: 2.2, peak: 0.26, length: 0.13, attack: 0.05 }); noise(c, o, t + 0.13, { from: 2300, peak: 0.13, length: 0.018, attack: 0.002 }); },
     swig: (c, o, t) => { tone(c, o, t, { from: 185, to: 96, peak: 0.24, length: 0.1, attack: 0.015 }); noise(c, o, t, { type: 'lowpass', from: 420, to: 180, peak: 0.12, length: 0.09, attack: 0.01 }); for (let i = 0; i < 3; i++) { const f = rand(230, 300) + i * 38; tone(c, o, t + 0.13 + i * rand(0.07, 0.1), { from: f, to: f * 1.7, peak: 0.1 - i * 0.02, length: 0.06, attack: 0.01 }); } },
     ahh: (c, o, t) => { bleat(c, o, t, { from: 330, to: 235, open: 1050, peak: 0.5, length: 0.75, shake: 0.05 }); noise(c, o, t + 0.08, { from: 1300, to: 700, q: 0.7, peak: 0.07, length: 0.75, attack: 0.15 }); },
-    clink: (c, o, t) => { for (const [at, k] of [[0, 1], [0.11, 0.5], [0.19, 0.25]]) { for (const f of [2350, 3720, 5480]) tone(c, o, t + at, { from: f, peak: 0.05 * k, length: 0.13, attack: 0.001 }); tone(c, o, t + at, { from: 420, to: 330, peak: 0.1 * k, length: 0.04, attack: 0.002 }); } },
+    bottle: (c, o, t) => { for (const [at, k] of [[0, 1], [0.11, 0.5], [0.19, 0.25]]) { for (const f of [2350, 3720, 5480]) tone(c, o, t + at, { from: f, peak: 0.05 * k, length: 0.13, attack: 0.001 }); tone(c, o, t + at, { from: 420, to: 330, peak: 0.1 * k, length: 0.04, attack: 0.002 }); } },
     // Wax over paper: a hiss that swells and dies with every movement of his hand, rough because the paper catches the crayon.
     // One call is one line: how long it takes, how often it changes direction, and how thick it is.
     crayon: (c, o, t, length = 0.3, turns = 1, width = 2.5) => {
       const rate = c.sampleRate, size = Math.ceil(rate * length), buffer = c.createBuffer(1, size, rate), d = buffer.getChannelData(0), source = c.createBufferSource(), v = c.createGain(), press = rand(0.8, 1.1); let grain = 0.5, goal = 0.5, wait = 0;
       for (let i = 0; i < size; i++) { if (--wait <= 0) { wait = rate * rand(0.0006, 0.0035); goal = Math.random() ** 1.6; } grain += (goal - grain) * 0.12; const p = i / size, speed = 0.18 + 0.82 * Math.abs(Math.sin(p * Math.PI * turns)) ** 0.6; d[i] = (Math.random() * 2 - 1) * speed * (0.25 + grain) * Math.min(1, i / 180, (size - i) / 400); }
-      v.gain.value = (0.2 + Math.min(width, 6) * 0.025) * press; v.connect(o); source.buffer = buffer; const body = c.createGain(), hiss = c.createGain(); body.gain.value = 0.8; hiss.gain.value = 0.55; body.connect(v); hiss.connect(v); source.connect(filter(c, body, 'bandpass', 900 + 500 / Math.max(1, width), 0.7)); source.connect(filter(c, hiss, 'bandpass', 3400, 0.5)); source.start(t);
+      v.gain.value = (0.13 + Math.min(width, 6) * 0.017) * press; v.connect(o); source.buffer = buffer; const body = c.createGain(), hiss = c.createGain(); body.gain.value = 0.8; hiss.gain.value = 0.55; body.connect(v); hiss.connect(v); source.connect(filter(c, body, 'bandpass', 900 + 500 / Math.max(1, width), 0.7)); source.connect(filter(c, hiss, 'bandpass', 3400, 0.5)); source.start(t);
     },
     munch: (c, o, t) => { noise(c, o, t, { type: 'lowpass', from: 1300, to: 500, peak: 0.2, length: 0.07, attack: 0.004 }); for (const at of [0.2, 0.36, 0.52]) { noise(c, o, t + at, { from: 620, to: 950, q: 1.6, peak: 0.1, length: 0.07, attack: 0.02 }); tone(c, o, t + at + 0.05, { from: 210, to: 150, peak: 0.05, length: 0.05, attack: 0.01 }); } },
     achoo: (c, o, t) => { bleat(c, o, t, { from: 520, to: 700, open: 900, peak: 0.6, length: 0.12, shake: 0 }); noise(c, o, t + 0.1, { from: 3400, to: 900, q: 0.5, peak: 0.6, length: 0.42, attack: 0.006 }); bleat(c, o, t + 0.12, { from: 560, to: 240, open: 1200, peak: 0.9, length: 0.4, shake: 0.1 }); },
@@ -212,7 +212,7 @@ const SOUNDS = (() => {
 })();
 
 const Sfx = (() => {
-  let context, master, room, bus, on = true, volume = 0.5;
+  let context, master, room, bus, on = true, volume = 0.5, sent = false; // sent: the hidden page may still be playing something for this tab
   // Chrome keeps a page silent until you click in it. Until then, the hidden page (ai/engine.js) makes the sounds.
   const blocked = () => typeof chrome !== 'undefined' && location.protocol !== 'chrome-extension:' && navigator.userActivation?.hasBeenActive === false;
   const away = (what, more) => { try { chrome.runtime.sendMessage({ type: 'voice', do: what, ...more }).catch(() => {}); } catch { /* Vellum was updated; this page needs a refresh */ } };
@@ -225,18 +225,18 @@ const Sfx = (() => {
     room = context.createConvolver(); room.buffer = echo; const wet = context.createGain(); wet.gain.value = 0.22; room.connect(wet).connect(master);
   }
   return {
-    set(enabled, percent) { on = enabled; volume = percent / 100; if (master) master.gain.value = volume; if (!on) this.hush(); },
+    set(enabled, percent) { const was = on; on = enabled; volume = percent / 100; if (master) master.gain.value = volume; if (was && !on) this.hush(); },
     get on() { return on; },
     play(name, ...args) {
       if (!on || !volume) return;
-      if (blocked()) return void away('sfx', { name, args, volume });
+      if (blocked()) { sent = true; return void away('sfx', { name, args: args.map((a) => (typeof a === 'string' && a.includes(' ') ? 'x'.repeat(a.length) : a)), volume }); } // a mumble only needs to know how long a line is, so its words stay in this tab
       if (!context) open();
       if (context.state === 'suspended') context.resume();
       if (!bus) { bus = context.createGain(); bus.connect(master); bus.connect(room); }
       SOUNDS[name](context, bus, context.currentTime + 0.01, ...args);
     },
     // Fades out whatever is playing or still scheduled.
-    hush() { if (blocked()) away('hush'); if (!bus) return; const old = bus; bus = null; old.gain.setTargetAtTime(0, context.currentTime, 0.03); setTimeout(() => old.disconnect(), 250); },
+    hush() { if (sent) { sent = false; away('hush'); } if (!bus) return; const old = bus; bus = null; old.gain.setTargetAtTime(0, context.currentTime, 0.03); setTimeout(() => old.disconnect(), 250); },
     rest() { context?.suspend(); }, // frees the speakers between moves
   };
 })();

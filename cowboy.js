@@ -30,7 +30,7 @@ const Toon = (() => {
     const o = OUTFITS[outfit], now = performance.now(), reach = ([a, b]) => Math.cos(a) * LEG + Math.cos(b) * LEG, up = Math.PI - pose.lean;
     const hip = [0, -Math.max(reach(pose.legF), reach(pose.legB), 3) - 5], neck = joint(hip, up, 25 * TALL), shoulder = joint(hip, up, 20.5 * TALL), head = to.head ?? joint(neck, up - (pose.lean > 0.5 ? 0.15 : 0), (11 + talk * 0.8) * mix(1, 1.62, baby));
     y -= lift; g.save(); g.translate(x, y); g.rotate(rot);
-    if (!rot) { g.fillStyle = 'rgb(0 0 0 / 0.2)'; g.beginPath(); g.ellipse(0, 1 + lift, 17 * (1 - Math.min(lift / 80, 0.55)) * size * (1 + squash), 3.4, 0, 0, TAU); g.fill(); }
+    if (!rot) { g.fillStyle = 'rgb(0 0 0 / 0.2)'; g.beginPath(); g.ellipse(0, 1 + lift, 17 * (1 - Math.min(lift / 80, 0.55)) * size * (1 + squash), 2.8 * size, 0, 0, TAU); g.fill(); }
     g.scale(dir * size * (1 + squash * 0.6), size * (1 - squash)); g.lineCap = g.lineJoin = 'round';
 
     // Everything is collected first, so one light halo can go behind the whole body.
@@ -42,7 +42,7 @@ const Toon = (() => {
     const back = joint(shoulder, up + Math.PI / 2, 2.5), front = joint(shoulder, up - Math.PI / 2, 1.5);
     if (o.scarf) for (const k of [0, 1]) { const a = -1.25 - clamp(wind, -0.4, 1.3) * 0.6 + Math.sin(now / 110 + k * 1.7) * (0.08 + Math.abs(wind) * 0.22) + k * 0.35, m = joint(neck, a, 8), e = joint(m, a + Math.sin(now / 90 + k) * (0.1 + Math.abs(wind) * 0.4), 8), p = new Path2D(); p.moveTo(...neck); p.quadraticCurveTo(...m, ...e); parts.push({ p, width: 4 - k, color: o.scarf }); }
     if (to.head) limb(neck, [0, 0], 0, 7, o.skin, to.head); // his neck stretches too
-    arm(back, pose.armB, o.check ?? '#48688a', to.armB, 'armB'); leg([hip[0] - 1.6, hip[1]], pose.legB, o.pantsDark, to.legB); leg([hip[0] + 1.8, hip[1]], pose.legF, o.pants, to.legF);
+    const first = parts.length; arm(back, pose.armB, o.check ?? '#48688a', to.armB, 'armB'); const rear = parts.length; leg([hip[0] - 1.6, hip[1]], pose.legB, o.pantsDark, to.legB); leg([hip[0] + 1.8, hip[1]], pose.legF, o.pants, to.legF);
     const torso = shape(move(TORSO, ...hip, pose.lean, WIDE, TALL), o.shirt), behind = parts.length;
     const hand = arm(front, pose.armF, o.shirt, to.armF, 'armF');
     const tilt = pose.lean * 0.55 - rot * 0.1 + (to.head ? 0.45 : 0), HM = new DOMMatrix().translate(...head).rotate((tilt * 180) / Math.PI).scale(HEAD), jaw = 11.8 + talk * 2.6, skull = P(`M-10.500-3C-10.500-13 10.500-13 11-3 ${11.6 + baby * 2.4} ${5 + baby * 2.5} 8.500 ${jaw} 1.500 ${jaw} -6 ${jaw} ${-10.5 - baby * 2.4} ${5 + baby * 2.5} -10.500-3z`);
@@ -67,6 +67,7 @@ const Toon = (() => {
     // Head. A baby's arms go behind it, or they'd cover his big face.
     const under = baby > 0.5 && !cover; if (under) parts.slice(behind).forEach(paint); // cover: he holds them in front of it
     g.save(); g.translate(...head); g.rotate(tilt); g.scale(HEAD, HEAD); mug(g, o, skull, face, { blink, mouth, talk, gaze, high, pupil, now, baby, stache, paci });
+    if (hat && baby > 0.5) brows(g, o, face, baby, true); // under the brim
     if (hat) {
       g.save(); g.translate(0, -8.6 - tip * 11); g.rotate(flop - tip * 0.5); g.strokeStyle = INK; g.lineWidth = 1.3; g.fillStyle = hat;
       if (o.hard) { g.fill(HELMET); g.stroke(HELMET); g.fillStyle = 'rgb(255 255 255 / 0.35)'; g.beginPath(); g.ellipse(-3, -7, 2, 3.4, 0.5, 0, TAU); g.fill(); g.fillStyle = hat; g.fill(PEAK); g.stroke(PEAK); }
@@ -76,14 +77,15 @@ const Toon = (() => {
       }
       g.restore();
     } else { g.fillStyle = o.hair; g.strokeStyle = INK; g.lineWidth = 1.2; const tuft = P('M-10-5C-11-13-4-14-2-11-1-15 4-14 4-11 8-14 11-10 10.500-6 5-9-4-9-10-5z'); g.fill(tuft); g.stroke(tuft); }
-    brows(g, o, face, baby); g.restore();
+    if (!hat || baby <= 0.5) brows(g, o, face, baby); g.restore();
+    if (baby > 0.5 && cover) parts.slice(first, rear).forEach(paint); // both arms, not just the near one
     if (!under) parts.slice(behind).forEach(paint);
     g.restore();
-    const hx = hand[0] * dir * size, hy = hand[1] * size; return [x + hx * Math.cos(rot) - hy * Math.sin(rot), y + hx * Math.sin(rot) + hy * Math.cos(rot)];
+    const hx = hand[0] * dir * size * (1 + squash * 0.6), hy = hand[1] * size * (1 - squash); return [x + hx * Math.cos(rot) - hy * Math.sin(rot), y + hx * Math.sin(rot) + hy * Math.cos(rot)];
   }
 
-  function brows(g, o, f, baby = 0) {
-    const y = -5.2 - f.lift * 1.8 + baby * 0.6; g.lineCap = 'round';
+  function brows(g, o, f, baby = 0, low = false) {
+    const y = Math.max(-5.2 - f.lift * 1.8 + baby * 0.6, low ? -5 : -99); g.lineCap = 'round';
     for (const [color, width] of baby > 0.5 ? [[o.hair, 1.5]] : [[INK, 3.8], [o.hair, 2.4]]) { g.strokeStyle = color; g.lineWidth = width; g.beginPath(); for (const [outer, inner] of [[-2.4, 2.4], [9.8, 5.6]]) { g.moveTo(outer, y - f.brow * 1.1); g.quadraticCurveTo((outer + inner) / 2, y - 0.9 - f.lift * 0.6, inner, y + f.brow * 1.7); } g.stroke(); }
   }
   function mug(g, o, skull, f, { blink, mouth, talk, gaze, high = 0, pupil = 1, now, baby = 0, stache = 1, paci = false }) {
@@ -132,7 +134,7 @@ const Toon = (() => {
   function moustache(g, x, y, turn, size) { g.save(); g.translate(x, y); g.rotate(turn); g.scale(size, size); g.lineJoin = 'round'; g.strokeStyle = '#fff'; g.lineWidth = 3.4; g.stroke(STACHE); g.fillStyle = OUTFITS.foreman.hair; g.fill(STACHE); g.strokeStyle = INK; g.lineWidth = 1.1; g.stroke(STACHE); g.restore(); }
   // Just the hat, for when it leaves his head. (x, y) is the middle of its brim.
   function hat(g, x, y, turn, size, color = '#7a4a2c') {
-    g.save(); g.translate(x, y); g.rotate(turn); g.scale(size, size); g.lineJoin = 'round'; g.strokeStyle = 'rgb(255 255 255 / 0.88)'; g.lineWidth = 4.8; g.stroke(CROWN); g.stroke(BRIM); g.strokeStyle = INK; g.lineWidth = 1.3;
+    g.save(); g.translate(x, y); g.rotate(turn); g.scale(size, size); g.lineJoin = 'round'; g.strokeStyle = 'rgb(255 255 255 / 0.88)'; g.lineWidth = 2.5; g.stroke(CROWN); g.stroke(BRIM); g.strokeStyle = INK; g.lineWidth = 1.3;
     g.fillStyle = color; g.fill(CROWN); g.save(); g.clip(CROWN); g.fillStyle = 'rgb(0 0 0 / 0.22)'; g.fillRect(-12, -17, 6.5, 20); g.fillStyle = '#2f1a0e'; g.fillRect(-12, -4.4, 24, 3.6); g.restore(); g.stroke(CROWN); g.fillStyle = color; g.fill(BRIM); g.stroke(BRIM); g.restore();
   }
   return { figure, moustache, hat };

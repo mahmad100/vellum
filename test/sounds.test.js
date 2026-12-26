@@ -19,3 +19,7 @@ test('every sound that is asked for exists, and every feeling has one', () => {
   const feelings = [...draw.match(/const MOODS_OF_EVENT = \{([\s\S]*?)\n  \};/)[1].matchAll(/(\w+): \{/g)].map((m) => m[1]);
   assert.ok(feelings.length >= 11); for (const f of feelings) assert.ok(SOUNDS[noises[f]], `${f} is silent`);
 });
+test('no sound silently replaces another with the same name', () => {
+  const text = require('node:fs').readFileSync(`${__dirname}/../sounds.js`, 'utf8'), names = [...text.slice(text.indexOf('SOUNDS')).split('const Sfx')[0].matchAll(/^    (\w+)(?:: \(|,$|\()/gm)].map((m) => m[1]);
+  assert.ok(names.length > 60); assert.deepEqual(names.filter((n, i) => names.indexOf(n) !== i), []);
+});

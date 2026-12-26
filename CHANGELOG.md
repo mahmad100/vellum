@@ -1,5 +1,19 @@
 # Changelog
 
+## 0.28.1 (2026-12-26)
+A check of the whole project, and the bugs it turned up.
+- Cowork: with his keyboard off his arms stay with him, he stays where he is, and he doesn't get it out again by himself. He's also quiet while you write.
+- Cowork: Enter and Space work in menus and on checkboxes, clicking him no longer takes the cursor out of your text, and Esc closes Google's windows first.
+- Cowork: he sulks once instead of repeating himself, never scrolls your calendar without being asked, moves out of the way of open lists, and finishes what he starts: the cousins run on, his hat fits again, and he comes down from the ceiling.
+- Google may redraw an event in the middle of a move: he now follows the new one. If you delete it, he stops. Marks stay on the event when you scroll, and other calendar tabs see them too.
+- He no longer whips an event that was going on already when you opened the calendar. Switching him off ends what he was doing.
+- His warning that an event is about to start works, and so does the end of Battleship: both used to crash.
+- The crew's whistle and hammers sound like themselves again. Bubbles stay up until the line is over. Stopping also stops sounds from before your first click. Live AI voices wake up again after a break. Key sounds are more even.
+- The theme doesn't flash when you reload, and the clock keeps going after Vellum is updated. Gold, Outline and Neon work with your own color, and text on custom colors is easier to read.
+- Menus, the popup and its rules work better with a keyboard, in high contrast and on right-to-left pages.
+- The stick figure can stick out his tongue, cry and use a pacifier. New icons for Dance, Banana, Too close and Bring it back.
+- For developers: a guide in `docs/`, a test page in `tools/playground/`, and stronger tests.
+
 ## 0.28.0 (2026-12-26)
 - Cowork: the Foreman throws away his moustache, turns into a baby cowboy and pulls a keyboard out of his pocket. He throws it down in the middle of the calendar, sits beside it and mocks you by name, half baby and half office worker, while you work, until the current event ends (or for 25 minutes). His hands stretch to every key you press in the calendar tab; if both are holding a key, his head and feet help.
 - Drag the keyboard, or turn it with the brass dial in its wood, and he gets up and walks after it. It stays where you put it, also next time. Drag him to seat him somewhere else.

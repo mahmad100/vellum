@@ -68,11 +68,12 @@ const Voice = (() => {
   function prepare(lines) {
     if (kind === 'acted') ask('fetch', { clips: lines.map(([text, who]) => clipOf(text, who)).filter(Boolean) });
     if (kind === 'live' && ai.state === 'ready') ask('prepare', { lines: lines.map(([text, who, how]) => plan(text, who, how)) }); }
-  function sayAI(track, text, who, how, clip) {
+  function sayAI(track, text, who, how, clip, missed) {
     if (current) { current.over = true; if (current.held.length) speechSynthesis.cancel(); } current = track; // the engine cuts off its own last line
     const id = `${asked}-${++count}`, line = clip ? { clip, gain: 1 } : plan(text, who, how);
     ask('speak', { id, ...line, gain: line.gain * volume * (clip ? 2 : 1.9) }).then((r) => {
       if (!clip && r.state !== 'ready') ai = r;
+      if (!clip && r.state === 'idle' && !track.over) { warm(listener); track.at = now(); track.levels = undefined; setTimeout(() => { track.over = true; }, (text.length / track.pace) * 1000); return void missed(); } // the hidden page had closed: mumble this one and wake it for the next
       if (track.over) return; if (!r.length) { track.over = true; return; }
       Object.assign(track, { at: now(), asked: now(), levels: r.levels, length: r.length * 1000 }); setTimeout(() => { track.over = true; }, r.length * 1000);
     });
@@ -88,10 +89,10 @@ const Voice = (() => {
     return local[0] ?? null;
   }
   // Starts a line and returns a function that tells how open the mouth is right now, from 0 to 1.
-  function say(text, who = 'foreman', { quiet = false, name = '', tone = [1, 1], feel = 'stern' } = {}) {
-    const part = PARTS[who], loud = kind !== 'off' && volume && !quiet, clip = loud && kind === 'acted' ? clipOf(text, who) : null, smart = clip || (loud && kind === 'live' && ai.state === 'ready'), voice = loud && !smart && (kind === 'mac' || (kind === 'live' && ai.state === 'failed')) ? choose(part.names) : null; // the Mac's voices step in if the AI ones can't start
+  function say(text, who = 'foreman', { quiet = false, name = '', tone = [1, 1], feel = 'stern', missed = () => {} } = {}) {
+    const part = PARTS[who], loud = kind !== 'off' && volume && !quiet, clip = loud && kind === 'acted' ? clipOf(text, who) : null, smart = clip || (loud && kind === 'live' && ai.state === 'ready'), voice = loud && !smart && (kind === 'mac' || (kind === 'live' && ai.state === 'failed')) && globalThis.navigator?.userActivation?.hasBeenActive !== false ? choose(part.names) : null; // the Mac's voices step in if the AI ones can't start. Chrome keeps them silent until you click in the page
     const track = { words: spoken(text, name), index: 0, at: voice || smart ? null : now(), pace: 17, over: false, asked: now(), held: [] };
-    if (smart) sayAI(track, text, who, { name, tone, feel }, clip);
+    if (smart) sayAI(track, text, who, { name, tone, feel }, clip, missed);
     if (voice) {
       stop(); current = track; const phrases = perform(text, name, feel, text.length < 34 && Math.random() < 0.45);
       phrases.forEach((p, i) => {

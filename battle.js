@@ -12,6 +12,7 @@ const Battle = (() => {
   // ---------- Damage ----------
   // Marks belong to events, so one that lands on empty calendar hangs on to the closest event.
   function land(x, y, radius, power, kind, extra) {
+    if (!sea) return []; // the battle is over
     const all = kit.chips().map((chip) => ({ chip, d: distance(Marks.restBox(chip), x, y) })).sort((a, b) => a.d - b.d);
     if (all[0]) kit.mark(kind, all[0].chip, x, y, extra);
     const struck = all.filter((e) => e.d <= radius).map((e) => e.chip);
@@ -31,7 +32,7 @@ const Battle = (() => {
     for (const chip of chips) Marks.tilt(chip, pick([-1, 1]) * rand(4, 6));
     setTimeout(() => kit.effect(2000, (p) => shout(kit.g, `YOU SUNK ${name.toUpperCase()}!`, clamp(b.x, 240, innerWidth - 240), clamp(b.top - 14, 150, innerHeight - 160), 32, '#1f5fa8', p)), nuking ? 1500 : 250);
   }
-  const verdict = (x, y, struck) => kit.effect(900, (p) => shout(kit.g, struck.length ? 'HIT!' : 'MISS!', x, y - 34, 26, struck.length ? '#e2371b' : '#6b7a8c', p));
+  const verdict = (x, y, struck) => sea && kit.effect(900, (p) => shout(kit.g, struck.length ? 'HIT!' : 'MISS!', x, y - 34, 26, struck.length ? '#e2371b' : '#6b7a8c', p));
 
   // ---------- Weapons ----------
   const FIRE = {
@@ -41,7 +42,7 @@ const Battle = (() => {
       kit.effect(time * 1000, (p) => {
         const g = kit.g, t = p * time, px = from[0] + vx * t, py = from[1] + vy * t + (World.GRAVITY * t * t) / 2;
         g.fillStyle = '#26262b'; g.strokeStyle = 'rgb(255 255 255 / 0.8)'; g.lineWidth = 2; g.beginPath(); g.arc(px, py, 6, 0, TAU); g.stroke(); g.fill();
-        if (p === 1 && !landed) { landed = true; kit.sfx('boom'); kit.explosion(x, y, 1.1); const s = land(x, y, 6, 1, 'crater', { size: rand(26, 34) }); verdict(x, y, s); }
+        if (p === 1 && !landed && sea) { landed = true; kit.sfx('boom'); kit.explosion(x, y, 1.1); const s = land(x, y, 6, 1, 'crater', { size: rand(26, 34) }); verdict(x, y, s); }
       });
     },
     plane(x, y) {
@@ -61,7 +62,7 @@ const Battle = (() => {
         const cx = mix(mix(side > 0 ? innerWidth + 140 : -140, hx, enter), side > 0 ? innerWidth + 160 : -160, leave), cy = mix(mix(70, hy, enter), 50, leave) + Math.sin(now / 260) * 4, tilt = (0.16 * (1 - enter) - 0.2 * leave) * side;
         Draw.chopper(g, cx, cy, leave > 0.05 ? side : -side, tilt, now);
         const due = Math.floor(clamp((p - 0.3) / 0.42, 0, 1) * 18);
-        while (rounds < due) {
+        while (sea && rounds < due) {
           rounds++; const bx = x + rand(-44, 44), by = y + rand(-26, 26), nose = [cx - 44 * side, cy + 14]; kit.sfx('gun');
           kit.casing(cx, cy + 20, water(), side); const odd = rounds % 2, final = rounds === 18;
           kit.shoot(nose, [bx, by], (way) => { kit.sparks(bx, by, 4, ['#ffe27a', '#ff9b21'], 0.45, [-way[0], -way[1]]); if (odd) { const s = land(bx, by, 0, 0.5, 'bullet', {}); any = any.concat(s); s.forEach((c) => kit.hit(c, [bx, by], way, 150)); } if (final) verdict(x, y, any); });
@@ -80,6 +81,7 @@ const Battle = (() => {
     },
   };
   function blast(x, y) {
+    if (!sea) { nuking = false; return; }
     kit.sfx('nuke'); const radius = 150;
     const edge = Array.from({ length: 40 }, () => rand(0.84, 1.1));
     land(x, y, radius, SINK, 'hole', { size: radius, edge }); kit.blast(x, y, 1300, 240, 900); // the ring and the push travel together

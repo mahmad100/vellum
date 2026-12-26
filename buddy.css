@@ -2,6 +2,8 @@
 #vellum-buddy-canvas, #vellum-buddy-marks { position: fixed; inset: 0; width: 100vw; height: 100vh; pointer-events: none; }
 #vellum-buddy-marks { z-index: 10; }    /* above events, below Google's menus and event details */
 #vellum-buddy-canvas { z-index: 2000; }
+#vellum-buddy-canvas, #vellum-buddy-marks, #vellum-buddy-keyboard { direction: ltr; } /* a keyboard isn't mirrored in Hebrew or Arabic, and his English keeps its punctuation */
+#vellum-buddy-menu:focus, #vellum-logo-picker:focus { outline: 0; }
 #vellum-buddy { position: fixed; top: 0; left: 0; z-index: 2001; width: 72px; height: 110px; padding: 0; border: 0; border-radius: 16px; background: none; cursor: pointer; touch-action: none; }
 #vellum-buddy:active { cursor: grabbing; }
 #vellum-buddy:focus-visible { outline: 2px solid var(--vl-accent); }
@@ -132,7 +134,7 @@ html.vellum header .gb_jd > img, #vellum-logo, html.vellum header [data-vellum-n
 /* How the writing beside the logo is dressed up */
 header [data-vellum-effect="glow"] { text-shadow: 0 0 10px currentColor, 0 0 22px currentColor; }
 header [data-vellum-effect="neon"] { color: #fff !important; text-shadow: 0 0 3px #fff, 0 0 8px var(--name, #ff3b8d), 0 0 16px var(--name, #ff3b8d), 0 0 30px var(--name, #ff3b8d); }
-header [data-vellum-effect="gold"] { color: transparent !important; background: linear-gradient(100deg, #b57b1c, #ffe9a3 30%, #d99a2b 50%, #fff2bf 70%, #b57b1c) 0 0 / 200% 100% text; }
+header [data-vellum-effect="gold"] { color: transparent !important; background: linear-gradient(100deg, #b57b1c, #ffe9a3 30%, #d99a2b 50%, #fff2bf 70%, #b57b1c) 0 0 / 200% 100%; -webkit-background-clip: text; background-clip: text; }
 header [data-vellum-effect="outline"] { color: transparent !important; -webkit-text-stroke: 1.2px var(--name, var(--vl-desk-accent, #ff4f81)); }
 header [data-vellum-effect="shadow"] { text-shadow: 1.5px 1.5px 0 rgb(0 0 0 / 0.55), 3px 3px 0 var(--vl-desk-accent, #ff4f81); }
 @media (prefers-reduced-motion: no-preference) {

@@ -3,6 +3,7 @@
 let settings = null;
 let status = null;
 let fading = false; // a theme crossfade is running
+let looked = false, last = null; // looked: today's column has been on screen. last: the theme your rules chose most recently, and when
 let seen = { key: null, events: [] }; // last look at today, kept for month view or other weeks
 
 // Google numbers each day column: years since 1970, month and day packed into one integer.
@@ -15,6 +16,7 @@ function todaysEvents(date) {
   const box = column?.getBoundingClientRect();
   if (Buddy.moving) return seen.events; // he may be shaking the events we'd measure
   if (!box || box.height < 600) return seen.events; // only day and week columns are drawn to scale
+  looked = true;
   const toTime = (y) => Math.round((((y - box.top) / box.height) * 1440 + 1) / 5) * 5;
   seen.events = [...column.querySelectorAll('[data-eventchip]')].map((chip) => {
     const r = Marks.restBox(chip); // ignores whatever the Foreman is doing to it
@@ -68,26 +70,39 @@ function drawUpNext(minutes, { current, next }) {
 
 // False once Vellum has been reloaded or updated: this copy can no longer read or save settings.
 const connected = () => Boolean(chrome.runtime?.id);
+// Saves settings from this page. Chrome refuses if there are too many changes in a minute; then it tries again a little later.
+let refused = {}, retry = 0;
+function store(changes) {
+  if (!connected()) return;
+  for (const key of Object.keys(changes)) delete refused[key]; // a newer choice counts
+  chrome.storage.sync.set(changes).catch(() => { refused = { ...changes, ...refused }; clearTimeout(retry); retry = setTimeout(() => { const all = refused; refused = {}; store(all); }, 20_000); });
+}
+// Google draws the events a moment after the page. Until then, stay with the theme from just before the reload, or it would flash.
+function steady(found) {
+  if (!settings.enabled || !settings.auto) return found;
+  if (!looked || (!seen.events.length && performance.now() < 5000)) return performance.now() < 5000 && last && Date.now() - last.at < 15 * 60_000 && THEMES.some((t) => t.id === last.theme) ? { ...found, theme: last.theme } : found;
+  if (connected() && (last?.theme !== found.theme || Date.now() - last.at > 5 * 60_000)) { last = { theme: found.theme, at: Date.now() }; chrome.storage.local.set({ last }).catch(() => {}); }
+  return found;
+}
 
 function update() {
   if (!settings) return;
-  if (!connected()) return Buddy.stop(); // refreshing the page brings in the new copy
   const root = document.documentElement;
   const now = new Date();
   const minutes = now.getHours() * 60 + now.getMinutes();
   const events = settings.enabled ? todaysEvents(now) : [];
-  status = pickTheme(settings, minutes, events);
+  status = steady(pickTheme(settings, minutes, events));
   const agenda = upNext(minutes, events);
   drawUpNext(minutes, agenda);
   for (const old of document.querySelectorAll('[data-vellum-current]')) if (old !== agenda.current?.chip) delete old.dataset.vellumCurrent;
   if (agenda.current) agenda.current.chip.dataset.vellumCurrent = '';
   root.classList.toggle('vellum', settings.enabled);
   const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
-  if (settings.enabled && settings.buddy && settings.animate && !reduced) {
+  if (connected() && settings.enabled && settings.buddy && settings.animate && !reduced) { // after an update of Vellum he waits for a refresh; the theme and the clock carry on
     Sfx.set(settings.sound, settings.volume); Voice.set(settings.sound ? settings.voice : 'off', settings.volume);
-    Buddy.start(settings, (changes) => { if (!connected()) return; Object.assign(settings, changes); chrome.storage.sync.set(changes); });
+    Buddy.start(settings, (changes) => { if (!connected()) return; Object.assign(settings, changes); store(changes); });
     Buddy.greet(settings.opening !== 'off');
-    if (settings.buddyReacts) Buddy.notice(minutes, agenda);
+    if (settings.buddyReacts && looked) Buddy.notice(minutes, agenda);
   } else { Buddy.greet(false); Buddy.stop(); }
   Object.assign(root.dataset, {
     vellumHide: settings.enabled && settings.declutter ? settings.hidden.join(' ') : '',
@@ -117,8 +132,9 @@ function update() {
 }
 
 const load = () => chrome.storage.sync.get(DEFAULTS).then((s) => { if (s.voice === 'ai') s.voice = 'acted'; settings = s; update(); }); // 'ai' is from before the recordings
-load();
-chrome.storage.onChanged.addListener(load);
+chrome.storage.local.get('last').then((saved) => { last = saved?.last ?? null; }, () => {}).then(load);
+setTimeout(update, 5100); // by now the calendar has its events, or this view has none
+chrome.storage.onChanged.addListener((_, area) => { if (area !== 'local') load(); }); // his marks are saved in 'local', several times a second
 chrome.runtime.onMessage.addListener((message, _sender, reply) => {
   if (message === 'vellum-status') { update(); reply(status); }
 });

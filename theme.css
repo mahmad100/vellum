@@ -1,0 +1,186 @@
+/* Shared rules for every theme. Colors and fonts come from themes.css.
+   Sections 1-4 use attributes and named variables, which tend to last.
+   Section 5 holds every selector that relies on Google's generated class names.
+   If something stops working after a Google update, look there first. */
+
+/* 1. Feed the theme into Google's own color variables */
+html.vellum { color-scheme: var(--vl-scheme); }
+html.vellum body {
+  --gm3-sys-color-background: var(--vl-paper) !important;
+  --gm3-sys-color-background-rgb: var(--vl-paper-rgb) !important;
+  --gm3-sys-color-surface: var(--vl-paper) !important;
+  --gm3-sys-color-surface-rgb: var(--vl-paper-rgb) !important;
+  --gm3-sys-color-surface-bright: var(--vl-paper) !important;
+  --gm3-sys-color-surface-container-lowest: var(--vl-paper) !important;
+  --gm3-sys-color-surface-container-low: var(--vl-raised) !important;
+  --gm3-sys-color-surface-container: var(--vl-raised) !important;
+  --gm3-sys-color-surface-container-high: var(--vl-raised) !important;
+  --gm3-sys-color-surface-container-highest: var(--vl-line) !important;
+  --gm3-sys-color-surface-variant: var(--vl-raised) !important;
+  --gm3-sys-color-on-background: var(--vl-ink) !important;
+  --gm3-sys-color-on-surface: var(--vl-ink) !important;
+  --gm3-sys-color-on-surface-rgb: var(--vl-ink-rgb) !important;
+  --gm3-sys-color-on-surface-variant: var(--vl-soft) !important;
+  --gm3-sys-color-on-surface-variant-rgb: var(--vl-ink-rgb) !important;
+  --gm3-sys-color-outline: var(--vl-soft) !important;
+  --gm3-sys-color-outline-variant: var(--vl-line) !important;
+  --gm3-sys-color-primary: var(--vl-accent) !important;
+  --gm3-sys-color-on-primary: var(--vl-on-accent) !important;
+  --gm3-sys-color-primary-container: var(--vl-hi) !important;
+  --gm3-sys-color-on-primary-container: var(--vl-ink) !important;
+  --gm3-sys-color-secondary-container: var(--vl-hi) !important;
+  --gm3-sys-color-on-secondary-container: var(--vl-ink) !important;
+  background-color: var(--vl-desk) !important;
+}
+/* The header and sidebar sit on the desk, which can be dark while the sheet is light */
+html.vellum header[role="banner"],
+html.vellum .QQYuzf /* sidebar; generated name */ {
+  --gm3-sys-color-background: var(--vl-desk-raised) !important;
+  --gm3-sys-color-surface: var(--vl-desk-raised) !important;
+  --gm3-sys-color-surface-container-lowest: var(--vl-desk-raised) !important;
+  --gm3-sys-color-surface-container-low: var(--vl-desk-raised) !important;
+  --gm3-sys-color-surface-container: var(--vl-desk-raised) !important;
+  --gm3-sys-color-surface-container-high: var(--vl-desk-raised) !important;
+  --gm3-sys-color-surface-container-highest: var(--vl-desk-hi) !important;
+  --gm3-sys-color-on-background: var(--vl-desk-ink) !important;
+  --gm3-sys-color-on-surface: var(--vl-desk-ink) !important;
+  --gm3-sys-color-on-surface-variant: var(--vl-desk-soft) !important;
+  --gm3-sys-color-outline: var(--vl-desk-soft) !important;
+  --gm3-sys-color-primary: var(--vl-desk-accent) !important;
+  --gm3-sys-color-on-primary: var(--vl-desk-on-accent) !important;
+  --gm3-sys-color-primary-container: var(--vl-desk-hi) !important;
+  --gm3-sys-color-on-primary-container: var(--vl-desk-ink) !important;
+  --gm3-sys-color-secondary-container: var(--vl-desk-hi) !important;
+  --gm3-sys-color-on-secondary-container: var(--vl-desk-ink) !important;
+  color: var(--vl-desk-ink) !important;
+}
+
+/* 2. The sheet */
+html.vellum [role="main"] [role="grid"] {
+  background: var(--vl-sheet-image), var(--vl-sheet) !important;
+  color: var(--vl-ink);
+}
+html.vellum [role="main"] [role="columnheader"] h2,
+html.vellum [role="main"] [role="columnheader"] h2 *,
+html.vellum [role="main"] [role="columnheader"] button {
+  font-family: var(--vl-display) !important;
+}
+html.vellum [role="main"] [role="gridcell"],
+html.vellum [role="main"] [data-datekey] {
+  border-color: var(--vl-line) !important;
+}
+
+/* 3. Events: Google sets the event color inline as background-color. A translucent
+   veil sits over it, stopping short of the left side so the raw color shows as an edge.
+   Edge styles cut gaps in that edge by painting veil over parts of it. */
+html.vellum :is([data-eventchip], [data-stacked-layout-chip]) { --vl-edge-gaps: linear-gradient(transparent, transparent); --vl-edge-tile: 100%; }
+html.vellum[data-vellum-edge="dashed"] :is([data-eventchip], [data-stacked-layout-chip]) { --vl-edge-gaps: linear-gradient(transparent 60%, var(--vl-veil) 60%); --vl-edge-tile: 10px; }
+html.vellum[data-vellum-edge="dotted"] :is([data-eventchip], [data-stacked-layout-chip]) { --vl-edge-gaps: radial-gradient(circle closest-side, transparent 80%, var(--vl-veil)); --vl-edge-tile: calc(var(--vl-edge-width) * 1.7); }
+html.vellum[data-vellum-edge="double"] :is([data-eventchip], [data-stacked-layout-chip]) { --vl-edge-gaps: linear-gradient(90deg, transparent 34%, var(--vl-veil) 34% 66%, transparent 66%); }
+html.vellum[data-vellum-edge="fade"] :is([data-eventchip], [data-stacked-layout-chip]) { --vl-edge-gaps: linear-gradient(transparent, var(--vl-veil)); }
+html.vellum [data-eventchip][role="button"][style*="background-color"],
+html.vellum [data-eventchip] [data-stacked-layout-chip][style*="background-color"] {
+  background-image: linear-gradient(var(--vl-veil), var(--vl-veil)), var(--vl-edge-gaps), linear-gradient(var(--vl-edge-color), var(--vl-edge-color)) !important;
+  background-position: var(--vl-edge-width) 0, 0 0, 0 0 !important;
+  background-size: 100% 100%, var(--vl-edge-width) var(--vl-edge-tile), var(--vl-edge-width) 100% !important;
+  background-repeat: no-repeat, repeat-y, no-repeat !important;
+  border-radius: var(--vl-chip-radius) !important;
+  box-shadow: 0 1px 2px rgb(40 30 15 / 0.12);
+}
+html.vellum [data-eventchip],
+html.vellum [data-eventchip] * {
+  font-family: var(--vl-body) !important;
+}
+html.vellum [data-eventchip][role="button"][style*="background-color"] *,
+html.vellum [data-eventchip] [data-stacked-layout-chip],
+html.vellum [data-eventchip] [data-stacked-layout-chip] * {
+  color: var(--vl-ink) !important;
+}
+html.vellum [data-eventchip]:hover { --vl-veil: var(--vl-veil-hover); }
+/* Google's calendar-color strip, replaced by the edge above */
+html.vellum [data-eventchip] > [aria-hidden="true"]:first-child > div[style*="background-color"] {
+  visibility: hidden;
+}
+html.vellum [data-is-drawer-closed] { background-color: var(--vl-paper) !important; }
+html.vellum [data-is-drawer-closed] button { background-color: transparent !important; }
+
+/* 4. Declutter: selectors that don't need generated names (the rest are in section 5) */
+html[data-vellum-hide~="rail"] [role="complementary"][data-keeps-details-open],
+html[data-vellum-hide~="rail"] [data-keeps-details-open]:has(> [role="button"]),
+html[data-vellum-hide~="upgrade"] header button[role="link"],
+html[data-vellum-hide~="month"] #drawerMiniMonthNavigator { display: none !important; }
+
+/* 5. FRAGILE: generated class names, checked 25 Dec 2026 */
+html.vellum .tEhMVd {                                                           /* page behind the sheet */
+  background: var(--vl-desk-image) center / cover, var(--vl-desk) !important;
+}
+html.vellum .R6TFwe { background-color: transparent !important; }               /* hour labels */
+html.vellum .sJ9Raf::after { border-bottom-color: var(--vl-line) !important; }  /* hour lines */
+html.vellum .EDDeke, html.vellum .ZDEHt, html.vellum .PdjKid { border-color: var(--vl-line) !important; }
+html.vellum header .UyW9db {                                                    /* month title */
+  font-family: var(--vl-display) !important;
+  font-size: var(--vl-title-size) !important;
+}
+html.vellum header .UyW9db::before { content: var(--vl-prefix); color: var(--vl-desk-accent); white-space: pre; }
+html.vellum [data-eventchip].UflSff:not(:hover),
+html.vellum [data-eventchip] .UflSff[data-stacked-layout-chip] { --vl-veil: var(--vl-veil-past); }
+html.vellum [data-eventchip] .UflSff.lhydbb,                                    /* past events, week and day (Google: 0.5) */
+html.vellum [data-eventchip] .UflSff > .nHqeVd { opacity: 0.72 !important; }    /* past events, month and all-day (Google: 0.38) */
+html.vellum [data-eventchip] .PxbABe { opacity: 0.3; }                          /* multi-day arrows, so they don't cover titles */
+html.vellum .rGFpCd {                                                           /* current-time line */
+  height: var(--vl-now-width) !important;
+  margin-top: calc(1px - var(--vl-now-width) / 2) !important;
+  border-top: 0 !important;
+  background: var(--vl-now);
+}
+html.vellum[data-vellum-now="dashed"] .rGFpCd { background: repeating-linear-gradient(90deg, var(--vl-now) 0 7px, transparent 7px 13px); }
+html.vellum[data-vellum-now="dotted"] .rGFpCd { background: radial-gradient(circle closest-side, var(--vl-now) 85%, transparent) 0 0 / calc(var(--vl-now-width) * 3) 100% repeat-x; }
+html.vellum[data-vellum-now="fade"] .rGFpCd { background: linear-gradient(90deg, var(--vl-now), transparent 90%); }
+/* These tint what's underneath (multiply on light themes, screen on dark), so text stays readable */
+html.vellum[data-vellum-now="glow"] .rGFpCd { height: 1px !important; margin-top: 0 !important; opacity: 0.75; }
+html.vellum[data-vellum-now="glow"] .rGFpCd::before {
+  content: "";
+  position: absolute;
+  inset: auto 0 0;
+  height: calc(var(--vl-now-width) * 18);
+  background: linear-gradient(transparent, color-mix(in srgb, var(--vl-now) 26%, transparent));
+}
+html.vellum[data-vellum-now="highlighter"] .rGFpCd {
+  height: calc(var(--vl-now-width) * 5) !important;
+  margin-top: calc(1px - var(--vl-now-width) * 2.5) !important;
+  border-radius: 99px;
+  background: linear-gradient(90deg, color-mix(in srgb, var(--vl-now) 42%, transparent), color-mix(in srgb, var(--vl-now) 20%, transparent));
+  mix-blend-mode: var(--vl-blend);
+}
+html.vellum[data-vellum-now="comet"] .rGFpCd {
+  height: calc(var(--vl-now-width) * 3) !important;
+  margin-top: calc(1px - var(--vl-now-width) * 1.5) !important;
+  background: linear-gradient(90deg, var(--vl-now), color-mix(in srgb, var(--vl-now) 25%, transparent) 35%, color-mix(in srgb, var(--vl-now) 12%, transparent));
+  clip-path: polygon(0 0, 100% 42%, 100% 58%, 0 100%);
+  mix-blend-mode: var(--vl-blend);
+}
+html.vellum[data-vellum-now="none"] .rGFpCd { display: none; }
+html.vellum .LvQ60d { background-color: var(--vl-now) !important; }             /* current-time dot */
+html.vellum[data-vellum-marker="none"] .LvQ60d { display: none; }
+html.vellum[data-vellum-marker="time"] .LvQ60d {                                /* a tag showing the time */
+  width: auto !important;
+  height: 18px !important;
+  margin: -8px 0 0 !important;
+  left: auto !important;
+  right: 100% !important;
+  padding: 0 7px;
+  border-radius: 9px !important;
+}
+html.vellum[data-vellum-marker="time"] .LvQ60d::after { content: var(--vl-time); color: var(--vl-now-text); font: 600 11px/18px system-ui, sans-serif; white-space: nowrap; }
+html.vellum [role="gridcell"].F262Ye { background-color: var(--vl-today) !important; } /* today */
+html.vellum li.F262Ye { background-color: transparent !important; }
+html[data-vellum-hide~="people"] .TBA7qc,
+html[data-vellum-hide~="booking"] .qOsM1d.f477s,
+html[data-vellum-hide~="footer"] .erDb5d,
+html[data-vellum-hide~="logo"] header .gb_jd,
+html[data-vellum-hide~="help"] header .h8Aqhb,
+html[data-vellum-hide~="tasks"] header .wc0xVe,
+html[data-vellum-hide~="weeks"] header .NHNHRd,
+html[data-vellum-hide~="weeks"] #drawerMiniMonthNavigator :is(th.f1QMue, tr:first-child > th:first-child),
+html[data-vellum-hide~="others"] .GSVYRe.d9d2Ue,
+html[data-vellum-hide~="others"] .GSVYRe.d9d2Ue ~ * { display: none !important; }

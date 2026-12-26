@@ -1,0 +1,133 @@
+# Vellum for Calendar
+
+Version 0.24.1, last updated December 26, 2026.
+
+A Chrome extension that gives Google Calendar themes, and can switch them by itself depending on the time or what's on your calendar right now.
+
+![The Foreman whips an event, and it answers back](docs/foreman.jpg)
+
+## Install
+
+1. Open `chrome://extensions` and turn on **Developer mode**.
+2. Click **Load unpacked** and choose this `vellum` folder.
+3. Refresh Google Calendar.
+
+After changing a file, click the reload arrow on Vellum's card, then refresh the calendar.
+
+## Themes
+
+| Theme | Look |
+|---|---|
+| Vellum | Calm off-white paper, serif dates |
+| Notebook | Study notes: wooden desk, blue ink, red margin line, handwriting |
+| Outlaw | Red sunset, amber accents, Western lettering. Inspired by my all-time favorite game, Red Dead Redemption 2 |
+| Python | Dark code editor with a `>>>` prompt |
+| Jupyter | White cells, orange accent, `In [ ]:` prompt |
+| Terminal | Black trading screen, amber type |
+| Broadsheet | Salmon newsprint, claret accent |
+
+## Switching
+
+Click the Vellum icon. Pick a theme to keep it, or turn on **Switch automatically** to use rules:
+
+- **Words:** matches the title of a timed event happening right now. Separate words with commas. Whole words only, in any case.
+- **Time:** a daily time range. It can run past midnight.
+
+The first matching rule from the top wins; ↑ moves a rule up. If nothing matches, the "rest of the time" theme is used.
+
+Today's events can only be read in Day or Week view with today showing. In other views Vellum uses what it last saw in that tab. All-day events are ignored, and the computer and calendar should be in the same time zone.
+
+## Time line and event edge
+
+In the popup, **Time line and event edge** changes the current-time line (style, thickness, color, time or dot marker) and the colored left edge of events (style, thickness, color).
+
+## Declutter, extras and animations
+
+- **Declutter:** choose which of 11 parts of Google Calendar to hide.
+- **Now and next:** the header shows the current event, time left, and what's next. Needs a window wider than 1400 px.
+- **Spotlight today:** dims the other days until you point at them.
+- **Animations:** events drift in when you change week, lift when you point at them, and themes crossfade. Some themes have their own touch, such as a blinking cursor in Python. Turns itself off if your Mac is set to reduce motion.
+
+## Calendar icon and name
+
+Click the icon at the top left of the calendar, the word beside it, or **Logo** in the Foreman's menu.
+
+- **Icon:** 12 designs, with your own color. **Match theme** changes the design with the theme.
+- **Writing:** your own words (up to 40 characters), 30 cheeky ready-made ones, or a new one every day. 19 fonts, bold, italic, size, color and 7 styles such as neon, gold and wiggle. Long lines shrink so Google's buttons stay on screen. **Back to plain "Calendar"** undoes it all.
+
+The writing is always visible, also when you share your screen.
+
+## The Foreman
+
+A cartoon cowboy who lives in the corner and bosses your events around. He works on whatever is happening now; pick another event in his menu, or drag him onto one.
+
+- **Click** him (or press ⌥F) for his 21 moves. Click him again, or press Esc, to stop a move.
+- **Battleship** is a small game: pick the cannon, plane, helicopter or nuke (keys 1 to 4) and click the calendar to strike. Four hits sink an event. Press Done or Esc to leave.
+- **Hostage:** a bandit grabs your lunch, nap or weekend. Promise to do the task, twice, because he won't believe you the first time.
+- **At start** in his menu: one random move each time the calendar opens, with sound, silent, or not at all. It leaves no marks, and Thirsty and No Shame use the cowboy's normal lines for it.
+- **Voice** in his menu: Voice actors (recorded, the default), live AI, the Mac's voices, or off. **Sound** mutes everything.
+- **Drag** him to an empty spot to give him a new home.
+- **Mood** in his menu changes how he talks: Cowboy, Smooth Talker, The Boss, Thirsty and No Shame (both innuendo, nothing explicit), Hothead, or Mood Swings (a mix). When he speaks up on his own, the two spicy moods fall back to his normal lines, in case someone else can see your screen.
+- **Thirsty and No Shame** come with a wah-wah guitar when he struts in, a sleazy saxophone after his last word, pleased noises, a record scratch on "EXCUSE me?!", and now and then suspicious squeaking before he hangs a Wanted poster. In these two moods the event talks like a stuffy accountant; in all the others it's an anime heroine ("KYAAA!", "BAKA!").
+- **The event answers back** when it gets hurt: it grows a face for a moment and says something, then he gets the last word. Its lines are `CRIES` in `lines.js`.
+- **Marks stay** on the event (whip marks, craters, posters, campfires, holes) until you press the broom button next to him. They survive a refresh.
+
+He also reacts when an event starts or the next one is five minutes away. Then he is silent and leaves no marks. Your events only look like they move; he never changes the calendar. Mute him in his menu, or switch him off under **Extras**.
+
+## Privacy
+
+No server, account, analytics or tracking. Event titles and times are read from the page, stay in the tab's memory, and are never saved or sent. Settings are kept in Chrome sync; the Foreman's marks stay on this computer. The full policy is in [PRIVACY.md](PRIVACY.md).
+
+## Files
+
+- `themes.js`: theme list, default rules, and the logic that picks a theme (`node --test` runs its tests)
+- `themes.css`: each theme's colors and fonts
+- `theme.css`: shared styling. Section 5 holds selectors that use Google's generated class names, so check there first if an update breaks something
+- `extras.css`: now/next line, spotlight and animations
+- `lines.js`: everything he says: short scripts for each move, by mood
+- `cowboy.js`: how he is drawn, a cartoon cowboy on the same skeleton as the old stick figure (His look in the popup switches back)
+- Hostage and Javelin are in `buddy.js` like the other moves; the answer buttons are `answer()`. `greet()` plays one random move each time the calendar opens, with or without sound (At start in his menu)
+- `logopicker.js`: click the calendar logo (or Logo in his menu) to pick another one, or the writing beside it to change the words, font, size, color and style. The ready-made cheeky ones are in `NAMES`
+- `voice.js`: moves mouths and says lines with feeling, using the recordings, live AI voices, the Mac's own voices, or none (Voice in his menu)
+- `voices/`: every line, recorded once with Qwen3-TTS (Apache 2.0) and filed under a code made from who says it and the line in `lines.js`; `clips.js` lists the codes. A line you change or add has no recording, so it's mumbled until it is recorded. Lines with an event's name are recorded without it
+- `tools/voices/`: records new lines (see below)
+- `ai/`: plays the recordings, and holds the live AI voices, borrowed from the Wren extension. `engine.js` is a hidden page that runs the Kokoro model on the graphics chip. The first use downloads the model from Hugging Face (about 330 MB, then kept); lines and event names never leave the computer. `background.js` connects it to the calendar. The bundled code includes eSpeak NG (GPL-3.0, see `ai/NOTICES.md`)
+- `physics.js`: weight, speed, spin and gravity for events and debris
+- `sounds.js`: his sound effects, generated in code
+- `buddy.js`, `buddy.css`: the Foreman, his moves and menu
+- `battle.js`: the Battleship game
+- `marks.js`: what he leaves behind
+- `logo.js`: calendar icon designs
+- `icons.js`: line icons for his menu and the popup
+- `draw.js`: shared drawing code
+- `content.js`: applies the theme to the page
+- `test/`: tests, run with `node --test`. One fails if any line has no recording by the right character
+- `docs/`: the picture above, taken on a test page with made-up events
+- `assets/`: Rye font (OFL) and the Outlaw wallpaper (see Credits)
+
+## Recording new lines
+
+All 832 lines are recorded. If you change or add one in `lines.js`, it is mumbled until you record it. In short, from `tools/voices/`:
+
+1. Once: make a Python environment, `pip install mlx-audio` (0.6.13 was used) and download `mlx-community/Qwen3-TTS-12Hz-1.7B-VoiceDesign-8bit` (3.1 GB) with `HF_HOME=hf`, so it lands in `tools/voices/hf`. Needs a Mac with Apple silicon. Delete `hf` and the environment afterwards, so they don't sync to OneDrive.
+2. `node script.js ../..` lists every line. A line with `{task}` or `{n}` also needs a version without it under `NAMELESS` in that file.
+3. `python record.py` records only what's missing, about 5 to 12 seconds a line. To redo a line, take its code out of `info.json` and `steady.json` first.
+4. `python tighten.py` shortens long silent gaps, then `python pack.py ../../voices` adds the new recordings to Vellum, then `node audit.js ../..` shows what is still missing.
+
+Who sounds like what is written in `voice.py` (`OLD` is the Foreman) and `record.py` (`HER` is the anime heroine, `grump` the accountant). Every Foreman line is asked for as the same deep old man and checked by pitch, or he drifts into a younger voice.
+
+## Development
+
+There is no build step. `npm test` (or `node --test`) runs the tests and needs Node 20 or later; there is nothing to install. Changes are listed in `CHANGELOG.md`. When you change the version, change it in `manifest.json`, `package.json` and at the top of this file.
+
+## License
+
+GPL-3.0-or-later (see `LICENSE`), because the bundled speech code includes eSpeak NG, which requires it. Third-party parts keep their own licenses: see `ai/NOTICES.md` and `assets/rye-OFL.txt`.
+
+## Credits
+
+The Outlaw theme and the Foreman are inspired by my all-time favorite game, **Red Dead Redemption 2** by Rockstar Games. The Outlaw wallpaper (`assets/outlaw.jpg`, also visible in `docs/foreman.jpg`) is artwork from that game. It belongs to Rockstar Games and is **not** covered by this project's license. If you are the rights holder and want it removed, please open an issue.
+
+This is a free, non-commercial fan project. It is not affiliated with or endorsed by Rockstar Games, Take-Two Interactive or Google. Red Dead Redemption and Google Calendar are trademarks of their owners.
+
+The voices were made with Qwen3-TTS; live speech uses Kokoro. Details are in `ai/NOTICES.md`.

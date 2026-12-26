@@ -1,0 +1,20 @@
+# System files
+.DS_Store
+*.log
+
+# Node and Python
+node_modules/
+__pycache__/
+*.pyc
+
+# Voice recording: the speech model, its Python environment and raw recordings (large, can be made again)
+tools/voices/hf/
+tools/voices/env/
+tools/voices/.venv/
+tools/voices/rec/
+
+# Secrets and packed extensions
+.env*
+*.pem
+*.crx
+*.zip

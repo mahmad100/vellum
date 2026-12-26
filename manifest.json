@@ -1,0 +1,75 @@
+{
+  "manifest_version": 3,
+  "name": "Vellum for Calendar",
+  "version": "0.24.1",
+  "description": "Themes for Google Calendar that change with the time of day or what you are working on.",
+  "minimum_chrome_version": "116",
+  "permissions": [
+    "storage",
+    "offscreen"
+  ],
+  "background": {
+    "service_worker": "background.js"
+  },
+  "content_security_policy": {
+    "extension_pages": "script-src 'self' 'wasm-unsafe-eval'; object-src 'self'"
+  },
+  "content_scripts": [
+    {
+      "matches": [
+        "https://calendar.google.com/*"
+      ],
+      "css": [
+        "themes.css",
+        "theme.css",
+        "extras.css",
+        "buddy.css"
+      ],
+      "js": [
+        "themes.js",
+        "icons.js",
+        "logo.js",
+        "sounds.js",
+        "lines.js",
+        "voices/clips.js",
+        "voice.js",
+        "draw.js",
+        "cowboy.js",
+        "physics.js",
+        "marks.js",
+        "battle.js",
+        "logopicker.js",
+        "buddy.js",
+        "content.js"
+      ],
+      "run_at": "document_start"
+    }
+  ],
+  "action": {
+    "default_title": "Vellum",
+    "default_popup": "popup.html",
+    "default_icon": {
+      "16": "icons/icon16.png",
+      "32": "icons/icon32.png",
+      "48": "icons/icon48.png",
+      "128": "icons/icon128.png"
+    }
+  },
+  "icons": {
+    "16": "icons/icon16.png",
+    "32": "icons/icon32.png",
+    "48": "icons/icon48.png",
+    "128": "icons/icon128.png"
+  },
+  "web_accessible_resources": [
+    {
+      "resources": [
+        "assets/rye.ttf",
+        "assets/outlaw.jpg"
+      ],
+      "matches": [
+        "https://calendar.google.com/*"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,8 @@
+* text=auto
+*.m4a binary
+*.wasm binary
+*.jpg binary
+*.png binary
+*.ttf binary
+ai/kokoro.bundle.js linguist-vendored -diff
+ai/ort/** linguist-vendored -diff

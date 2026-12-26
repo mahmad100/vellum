@@ -1,0 +1,95 @@
+/* The Foreman: canvases, click target and menu. He is drawn in buddy.js, his marks in marks.js. */
+#vellum-buddy-canvas, #vellum-buddy-marks { position: fixed; inset: 0; width: 100vw; height: 100vh; pointer-events: none; }
+#vellum-buddy-marks { z-index: 10; }    /* above events, below Google's menus and event details */
+#vellum-buddy-canvas { z-index: 2000; }
+#vellum-buddy { position: fixed; top: 0; left: 0; z-index: 2001; width: 72px; height: 110px; padding: 0; border: 0; border-radius: 16px; background: none; cursor: pointer; touch-action: none; }
+#vellum-buddy:active { cursor: grabbing; }
+#vellum-buddy:focus-visible { outline: 2px solid var(--vl-accent); }
+#vellum-buddy-broom { position: fixed; top: 0; left: 0; z-index: 2001; width: 36px; height: 36px; padding: 7px; border: 1px solid var(--vl-line); border-radius: 50%; background: var(--vl-paper); color: var(--vl-accent); cursor: pointer; box-shadow: 0 3px 10px rgb(0 0 0 / 0.2); animation: vellum-pop 0.35s cubic-bezier(0.3, 1.6, 0.5, 1); }
+#vellum-buddy-broom[hidden] { display: none; }
+#vellum-buddy-broom:hover { scale: 1.15; }
+html.vellum [data-eventchip][data-vellum-drop] { outline: 3px dashed var(--vl-accent); outline-offset: 2px; }
+
+#vellum-buddy-menu { position: fixed; z-index: 2002; box-sizing: border-box; width: 336px; padding: 14px; border: 1px solid var(--vl-line); border-radius: 26px; background: var(--vl-paper); color: var(--vl-ink); font: 13px system-ui, sans-serif; box-shadow: 0 16px 48px rgb(0 0 0 / 0.3); animation: vellum-pop 0.38s cubic-bezier(0.25, 1.35, 0.5, 1); }
+#vellum-buddy-menu.closing { pointer-events: none; opacity: 0; scale: 0.92; transition: opacity 0.15s ease-in, scale 0.15s ease-in; }
+#vellum-buddy-menu .target { display: flex; align-items: center; gap: 8px; margin: 0 2px 10px; color: var(--vl-soft); }
+#vellum-buddy-menu .target span { flex: none; width: 54px; white-space: nowrap; }
+body:has(> #vellum-buddy-menu) #vellum-buddy-canvas { z-index: 2003; } /* keeps his speech bubble in front of the menu */
+#vellum-buddy-menu select { flex: 1; min-width: 0; padding: 7px 8px; border: 1px solid var(--vl-line); border-radius: 14px; background: var(--vl-raised); color: var(--vl-ink); font: 600 13px system-ui, sans-serif; }
+#vellum-buddy-menu .acts { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
+#vellum-buddy-menu button { border: 0; border-radius: 16px; background: var(--vl-raised); color: var(--vl-ink); font: 11.5px/1.2 system-ui, sans-serif; cursor: pointer; transition: background-color 0.18s, color 0.18s, scale 0.18s cubic-bezier(0.3, 1.8, 0.5, 1); }
+#vellum-buddy-menu .acts button { display: flex; flex-direction: column; align-items: center; gap: 5px; padding: 9px 3px 8px; animation: vellum-rise 0.36s cubic-bezier(0.2, 0.9, 0.3, 1) backwards; animation-delay: calc(40ms + var(--i) * 16ms); }
+#vellum-buddy-menu .acts .full { grid-column: 1 / -1; flex-direction: row; justify-content: center; padding: 8px; }
+#vellum-buddy-menu .acts .wide { grid-column: span 2; }
+#vellum-buddy-menu svg { flex: none; width: 24px; height: 24px; color: var(--vl-accent); transition: scale 0.25s cubic-bezier(0.3, 2, 0.5, 1), rotate 0.25s, color 0.18s; }
+#vellum-buddy-menu button:is(:hover, :focus-visible):not(:disabled) svg { color: inherit; }
+#vellum-buddy-menu .foot svg { width: 18px; height: 18px; }
+#vellum-buddy-broom svg { display: block; width: 100%; height: 100%; }
+#vellum-buddy-menu button:is(:hover, :focus-visible):not(:disabled) { outline: 0; background: var(--vl-accent); color: var(--vl-on-accent); }
+#vellum-buddy-menu button:hover svg { scale: 1.22; rotate: -7deg; }
+#vellum-buddy-menu button:active { scale: 0.95; }
+#vellum-buddy-menu button:disabled { opacity: 0.45; cursor: default; }
+#vellum-buddy-menu .foot { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-top: 10px; }
+#vellum-buddy-menu .foot button { display: flex; align-items: center; justify-content: center; gap: 5px; padding: 9px 4px; font-size: 12px; white-space: nowrap; }
+/* Battleship: a sheet that catches your clicks so events don't open, and the weapon bar */
+#vellum-buddy-sea { position: fixed; inset: 0; z-index: 1999; cursor: none; touch-action: none; }
+#vellum-buddy-hud { position: fixed; top: 66px; left: 50%; z-index: 2002; display: flex; align-items: center; gap: 6px; padding: 8px; translate: -50% 0; border: 1px solid var(--vl-line); border-radius: 24px; background: var(--vl-paper); color: var(--vl-ink); font: 12.5px system-ui, sans-serif; white-space: nowrap; box-shadow: 0 12px 36px rgb(0 0 0 / 0.3); animation: vellum-pop 0.38s cubic-bezier(0.25, 1.35, 0.5, 1); }
+#vellum-buddy-hud button { display: flex; align-items: center; gap: 7px; padding: 9px 13px; border: 0; border-radius: 16px; background: var(--vl-raised); color: inherit; font: inherit; cursor: pointer; transition: background-color 0.18s, color 0.18s, scale 0.18s; }
+#vellum-buddy-hud svg { width: 20px; height: 20px; color: var(--vl-accent); }
+#vellum-buddy-hud button:is(:hover, :focus-visible):not(:disabled) { outline: 2px solid var(--vl-accent); }
+#vellum-buddy-hud button:active { scale: 0.95; }
+#vellum-buddy-hud button:disabled { opacity: 0.4; cursor: default; }
+#vellum-buddy-hud button:is([aria-pressed="true"], .leave) { background: var(--vl-accent); color: var(--vl-on-accent); }
+#vellum-buddy-hud [aria-pressed="true"] svg { color: inherit; }
+#vellum-buddy-hud output { min-width: 96px; padding: 0 8px; text-align: center; font-weight: 600; font-variant-numeric: tabular-nums; }
+@keyframes vellum-pop { from { opacity: 0; scale: 0.6; } }
+@keyframes vellum-rise { from { opacity: 0; translate: 0 10px; scale: 0.8; } }
+
+/* Your answer to the bandit */
+#vellum-buddy-answer { position: fixed; z-index: 2003; translate: -50% -50%; display: flex; gap: 8px; padding: 10px 10px 14px; border-radius: 18px; background: var(--vl-paper); border: 1px solid var(--vl-line); box-shadow: 0 12px 34px rgb(0 0 0 / 0.35); animation: vellum-pop 0.3s cubic-bezier(0.3, 1.6, 0.5, 1); overflow: hidden; }
+#vellum-buddy-answer button { padding: 9px 14px; border: 1px solid var(--vl-line); border-radius: 12px; background: transparent; color: var(--vl-ink); font: 600 13px system-ui, sans-serif; white-space: nowrap; cursor: pointer; }
+#vellum-buddy-answer button:first-child { background: var(--vl-accent); color: var(--vl-paper); border-color: transparent; }
+#vellum-buddy-answer button:hover { scale: 1.05; }
+#vellum-buddy-answer i { position: absolute; left: 0; bottom: 0; height: 4px; width: 100%; background: var(--vl-accent); transform-origin: left; animation: vellum-fuse linear forwards; }
+@keyframes vellum-fuse { to { transform: scaleX(0); } }
+#vellum-buddy-menu { max-height: calc(100vh - 16px); overflow-y: auto; scrollbar-width: none; }
+
+/* Logo picker */
+html.vellum header .gb_jd > img, #vellum-logo, html.vellum header [data-vellum-name] { cursor: pointer; }
+#vellum-logo-picker { --lg: var(--vl-logo, var(--vl-desk-accent)); --lg-on: var(--vl-logo-on, var(--vl-desk-on-accent)); position: fixed; z-index: 2003; box-sizing: border-box; width: 316px; padding: 12px; border: 1px solid var(--vl-line); border-radius: 24px; background: var(--vl-paper); color: var(--vl-ink); font: 13px system-ui, sans-serif; box-shadow: 0 16px 48px rgb(0 0 0 / 0.3); transform-origin: 20px 0; animation: vellum-pop 0.3s cubic-bezier(0.3, 1.5, 0.5, 1); }
+#vellum-logo-picker .designs { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin-bottom: 10px; }
+#vellum-logo-picker button { border: 0; border-radius: 14px; background: var(--vl-raised); color: inherit; font: 11px/1.2 system-ui, sans-serif; cursor: pointer; }
+#vellum-logo-picker .designs button { display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 8px 2px 7px; }
+#vellum-logo-picker button[aria-pressed="true"] { box-shadow: 0 0 0 2px var(--vl-accent); }
+#vellum-logo-picker svg { width: 40px; height: 40px; }
+#vellum-logo-picker label { display: flex; align-items: center; gap: 8px; margin: 8px 4px 0; }
+#vellum-logo-picker label > span { width: 48px; color: var(--vl-soft); }
+#vellum-logo-picker input[type="text"] { flex: 1; min-width: 0; padding: 8px 10px; border: 1px solid var(--vl-line); border-radius: 12px; background: var(--vl-raised); color: inherit; font: inherit; }
+#vellum-logo-picker input[type="color"] { width: 40px; height: 30px; padding: 2px; border: 1px solid var(--vl-line); border-radius: 10px; background: none; cursor: pointer; }
+#vellum-logo-picker label button { padding: 8px 12px; }
+#vellum-logo-picker { max-height: calc(100vh - 80px); overflow-y: auto; scrollbar-width: none; }
+#vellum-logo-picker .tabs { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-bottom: 10px; }
+#vellum-logo-picker .tabs button { padding: 9px; font-size: 12.5px; font-weight: 600; }
+#vellum-logo-picker .ideas { display: flex; flex-wrap: wrap; gap: 6px; max-height: 142px; overflow-y: auto; margin: 10px 0; padding: 3px; }
+#vellum-logo-picker .ideas button { padding: 7px 10px; font-size: 11.5px; }
+#vellum-logo-picker .daily { gap: 8px; color: var(--vl-soft); cursor: pointer; }
+#vellum-logo-picker .daily input { accent-color: var(--vl-accent); }
+#vellum-logo-picker select { flex: 1; min-width: 0; padding: 7px 8px; border: 1px solid var(--vl-line); border-radius: 12px; background: var(--vl-raised); color: inherit; font: inherit; }
+#vellum-logo-picker input[type="range"] { flex: 1; accent-color: var(--vl-accent); }
+#vellum-logo-picker .nameBold { font-weight: 800; font-size: 13px; } #vellum-logo-picker .nameItalic { font: italic 14px Georgia, serif; }
+#vellum-logo-picker .reset { width: 100%; margin-top: 12px; padding: 9px; }
+
+/* How the writing beside the logo is dressed up */
+header [data-vellum-effect="glow"] { text-shadow: 0 0 10px currentColor, 0 0 22px currentColor; }
+header [data-vellum-effect="neon"] { color: #fff !important; text-shadow: 0 0 3px #fff, 0 0 8px var(--name, #ff3b8d), 0 0 16px var(--name, #ff3b8d), 0 0 30px var(--name, #ff3b8d); }
+header [data-vellum-effect="gold"] { color: transparent !important; background: linear-gradient(100deg, #b57b1c, #ffe9a3 30%, #d99a2b 50%, #fff2bf 70%, #b57b1c) 0 0 / 200% 100% text; }
+header [data-vellum-effect="outline"] { color: transparent !important; -webkit-text-stroke: 1.2px var(--name, var(--vl-desk-accent, #ff4f81)); }
+header [data-vellum-effect="shadow"] { text-shadow: 1.5px 1.5px 0 rgb(0 0 0 / 0.55), 3px 3px 0 var(--vl-desk-accent, #ff4f81); }
+@media (prefers-reduced-motion: no-preference) {
+  html.vellum[data-vellum-animate="true"] header [data-vellum-effect="gold"] { animation: vellum-shine 5s linear infinite; }
+  html.vellum[data-vellum-animate="true"] header [data-vellum-effect="wiggle"] { animation: vellum-wiggle 1.6s ease-in-out infinite; transform-origin: 50% 70%; }
+  html.vellum[data-vellum-animate="true"] header [data-vellum-effect="neon"] { animation: vellum-flicker 7s infinite; }
+}
+@keyframes vellum-shine { from { background-position: 200% 0; } }
+@keyframes vellum-wiggle { 0%, 100% { rotate: -2.2deg; } 50% { rotate: 2.2deg; } }
+@keyframes vellum-flicker { 0%, 91%, 93.500%, 96%, 100% { opacity: 1; } 92.500%, 95% { opacity: 0.45; } }

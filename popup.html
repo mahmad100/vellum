@@ -1,0 +1,133 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<title>Vellum</title>
+<style>
+  /* popup.js swaps these for the colors of the theme on your calendar */
+  :root { --paper: #fbf7ee; --ink: #2f2a23; --accent: #8c4a32; color-scheme: light;
+    --soft: color-mix(in srgb, var(--ink) 72%, var(--paper)); --line: color-mix(in srgb, var(--ink) 13%, var(--paper)); --card: color-mix(in srgb, var(--ink) 5%, var(--paper)); --field: color-mix(in srgb, var(--ink) 9%, var(--paper)); }
+  html { scrollbar-width: none; } /* a scroll bar would squeeze the layout sideways */
+  * { box-sizing: border-box; }
+  body { width: 392px; margin: 0; padding: 18px 16px 16px; background: var(--paper); color: var(--ink); font: 13px/1.4 system-ui, sans-serif; transition: background-color 0.3s, color 0.3s; }
+  [hidden] { display: none !important; }
+  :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  svg { flex: none; width: 19px; height: 19px; color: var(--accent); }
+  h1 { margin: 0; font: 25px/1.1 "Iowan Old Style", Palatino, Georgia, serif; }
+  h2 { margin: 14px 0 4px; font-size: 12px; color: var(--soft); }
+  small, #status { color: var(--soft); }
+  small { font-size: 11px; }
+  header { display: flex; justify-content: space-between; align-items: center; padding: 0 4px; }
+  #status { margin: 3px 0 0; }
+
+  #themes { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin: 16px 0 12px; }
+  .card { position: relative; display: flex; flex-direction: column; padding: 5px; border: 0; border-radius: 18px; background: var(--card); color: inherit; font: inherit; text-align: left; cursor: pointer; transition: background-color 0.2s, box-shadow 0.2s, translate 0.2s; }
+  .card:hover { translate: 0 -2px; background: var(--field); }
+  .card:is([aria-pressed="true"], :has(:checked)) { box-shadow: 0 0 0 2px var(--accent); }
+  .card:has(:focus-visible) { outline: 2px solid var(--accent); outline-offset: 4px; }
+  .art { display: block; height: 44px; padding: 8px 8px 0; overflow: hidden; border-radius: 13px; box-shadow: inset 0 0 0 1px rgb(128 128 128 / 0.22); }
+  .sheet { display: block; height: 36px; padding: 8px; border-radius: 8px 8px 0 0; }
+  .sheet i { display: block; height: 4px; margin-bottom: 5px; border-radius: 2px; }
+  .label { display: block; padding: 6px 5px 4px; font-size: 12.5px; font-weight: 600; }
+  .label small { display: block; font-size: 10.5px; font-weight: 400; white-space: nowrap; }
+  .card input { position: absolute; opacity: 0; }
+  .card .round { display: grid; place-items: center; height: 44px; border-radius: 13px; background: var(--field); }
+  .card .round svg { width: 23px; height: 23px; transition: rotate 0.5s; }
+  .card:hover .round svg { rotate: 180deg; }
+
+  section, details { margin-top: 8px; border-radius: 18px; background: var(--card); }
+  section { padding: 2px 14px 12px; }
+  summary { display: flex; align-items: center; gap: 10px; padding: 12px 14px; border-radius: 18px; font-weight: 600; cursor: pointer; list-style: none; transition: background-color 0.2s; }
+  summary:hover { background: var(--field); }
+  summary::after { content: ""; width: 7px; height: 7px; margin: 0 4px 0 auto; border: solid var(--soft); border-width: 0 1.7px 1.7px 0; border-radius: 1px; rotate: -45deg; transition: rotate 0.25s; }
+  [open] > summary::after { rotate: 45deg; }
+  .inside { padding: 0 14px 10px; }
+  .inside h2:first-child { margin-top: 2px; }
+  @supports (interpolate-size: allow-keywords) { :root { interpolate-size: allow-keywords; } details::details-content { height: 0; overflow: clip; transition: height 0.28s ease, content-visibility 0.28s allow-discrete; } details[open]::details-content { height: auto; } }
+
+  #logos { --lg: var(--accent); --lg-on: var(--on-accent, #fff); display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin-bottom: 6px; }
+  #logos button { display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 8px 2px 7px; border: 0; border-radius: 15px; background: var(--field); color: inherit; font: 11px/1.2 system-ui, sans-serif; cursor: pointer; transition: background-color 0.2s; }
+  #logos button:hover { background: var(--line); }
+  #logos button[aria-pressed="true"] { box-shadow: 0 0 0 2px var(--accent); }
+  #logos svg { width: 42px; height: 42px; transition: rotate 0.4s cubic-bezier(0.3, 2.4, 0.5, 1); }
+  #logos button:hover svg { rotate: -8deg; }
+  .hint { margin: 8px 2px 0; font-size: 12px; opacity: 0.7; }
+  #logoText { flex: 0 0 170px; }
+  .field, .rest { display: flex; align-items: center; gap: 8px; min-height: 36px; }
+  .field label, .rest span { flex: 1; }
+  .rest { margin-top: 8px; }
+  input[type="checkbox"]:not(.card *) { appearance: none; flex: none; position: relative; width: 36px; height: 22px; margin: 0; border-radius: 11px; background: color-mix(in srgb, var(--ink) 28%, var(--paper)); cursor: pointer; transition: background-color 0.2s; }
+  input[type="checkbox"]:not(.card *)::after { content: ""; position: absolute; top: 3px; left: 3px; width: 16px; height: 16px; border-radius: 50%; background: var(--paper); transition: translate 0.25s cubic-bezier(0.3, 1.5, 0.5, 1); }
+  input[type="checkbox"]:not(.card *):checked { background: var(--accent); }
+  input[type="checkbox"]:not(.card *):checked::after { translate: 14px 0; }
+  .rule { display: flex; align-items: center; gap: 5px; margin-bottom: 6px; }
+  .rule > span:not(.what) { width: 38px; color: var(--soft); }
+  .rule .what { flex: 1; min-width: 0; display: flex; align-items: center; gap: 4px; }
+  input[type="text"], input[type="time"], select { flex: 1; min-width: 0; height: 32px; padding: 0 9px; border: 0; border-radius: 11px; background: var(--field); color: inherit; font: inherit; font-size: 12px; }
+  input[type="time"] { padding: 0 5px; }
+  input[type="time"]::-webkit-calendar-picker-indicator { display: none; }
+  select { flex: 0 0 104px; }
+  option { background: var(--paper); color: var(--ink); }
+  .rule button { width: 24px; height: 28px; padding: 0; border: 0; border-radius: 9px; background: none; color: var(--soft); font: 15px/1 system-ui, sans-serif; cursor: pointer; }
+  .rule button:hover:not(:disabled) { background: var(--field); }
+  .rule button:disabled { opacity: 0.35; cursor: default; }
+  .add { margin: 4px 6px 0 0; padding: 7px 13px; border: 0; border-radius: 12px; background: var(--field); color: inherit; font: inherit; cursor: pointer; }
+  .add:hover { background: var(--line); }
+  .field .add { margin: 0; padding: 5px 11px; font-size: 12px; }
+  input[type="range"] { width: 130px; accent-color: var(--accent); }
+  input[type="color"] { width: 34px; height: 28px; padding: 0; border: 0; border-radius: 10px; background: none; overflow: hidden; cursor: pointer; }
+  input[type="color"]::-webkit-color-swatch-wrapper { padding: 0; }
+  input[type="color"]::-webkit-color-swatch { border: 1px solid var(--line); border-radius: 10px; }
+  @media (prefers-reduced-motion: reduce) { *, ::after, ::details-content { transition: none !important; } }
+</style>
+<header><div><h1>Vellum</h1><div id="status" role="status"></div></div><input type="checkbox" id="enabled" aria-label="Vellum on or off"></header>
+<div id="themes"><label class="card" title="Changes theme by your rules. Picking a theme turns this off."><input type="checkbox" id="auto"><span class="round" data-icon="auto"></span><span class="label">Auto<small>By your rules</small></span></label></div>
+<section id="rules-section">
+  <h2>Rules <small>The first match from the top wins</small></h2>
+  <div id="rules"></div>
+  <button class="add" data-add="words">Add words</button><button class="add" data-add="time">Add time</button>
+  <label class="rest"><span>The rest of the time</span><select id="fallback"></select></label>
+</section>
+<details>
+  <summary data-icon="calendar">Calendar icon</summary><div class="inside">
+  <div id="logos"></div>
+  <div class="field"><label for="logoText">Name</label><input type="text" id="logoText" maxlength="40" placeholder="Calendar"></div>
+  <p class="hint">Click the logo or the writing in your calendar for fonts, sizes, colors and ideas.</p>
+  <div class="field"><label for="logoColor">Color</label><button class="add" data-reset="logoColor">Use theme color</button><input type="color" id="logoColor"></div>
+</div></details>
+<details>
+  <summary data-icon="clock">Time line and event edge</summary><div class="inside">
+  <h2>Current-time line</h2>
+  <div class="field"><label for="nowStyle">Style</label><select id="nowStyle"><option value="glow">Glow<option value="highlighter">Highlighter<option value="comet">Comet<option value="dotted">Dotted<option value="dashed">Dashed<option value="solid">Solid<option value="fade">Fading<option value="none">No line</select></div>
+  <div class="field"><label for="nowWidth">Thickness</label><input type="range" id="nowWidth" min="1" max="6"></div>
+  <div class="field"><label for="nowColor">Color</label><button class="add" data-reset="nowColor">Use theme color</button><input type="color" id="nowColor"></div>
+  <div class="field"><label for="nowMarker">Marker</label><select id="nowMarker"><option value="time">Time<option value="dot">Dot<option value="none">None</select></div>
+  <h2>Event edge</h2>
+  <div class="field"><label for="edgeStyle">Style</label><select id="edgeStyle"><option value="solid">Solid<option value="dashed">Dashed<option value="dotted">Dotted<option value="double">Double<option value="fade">Fading</select></div>
+  <div class="field"><label for="edgeWidth">Thickness <small>0 hides it</small></label><input type="range" id="edgeWidth" min="0" max="7"></div>
+  <div class="field"><label for="edgeColor">Color</label><button class="add" data-reset="edgeColor">Use event color</button><input type="color" id="edgeColor"></div>
+</div></details>
+<details>
+  <summary data-icon="broom">Declutter</summary><div class="inside">
+  <div class="field"><label for="declutter"><b>Hide the items switched on below</b></label><input type="checkbox" id="declutter"></div>
+  <div id="clutter"></div>
+</div></details>
+<details>
+  <summary data-icon="sparkle">Extras</summary><div class="inside">
+  <div class="field"><label for="upNext">Show what’s on now and next</label><input type="checkbox" id="upNext"></div>
+  <div class="field"><label for="spotlight">Spotlight today <small>dims the other days</small></label><input type="checkbox" id="spotlight"></div>
+  <div class="field"><label for="animate">Animations</label><input type="checkbox" id="animate"></div>
+  <div class="field"><label for="buddy">The Foreman <small>needs animations on</small></label><input type="checkbox" id="buddy"></div>
+  <div class="field"><label for="buddyReacts">Let him react on his own</label><input type="checkbox" id="buddyReacts"></div>
+  <div class="field"><label for="opening">When I open my calendar</label><select id="opening"><option value="sound">Random scene, with sound</option><option value="silent">Random scene, silent</option><option value="off">Nothing</option></select></div>
+  <div class="field"><label for="look">His look</label><select id="look"><option value="toon">Cartoon cowboy</option><option value="stick">Stick figure</option></select></div>
+  <div class="field"><label for="mood">His mood <small>how he talks</small></label><select id="mood"></select></div>
+  <div class="field"><label for="sound">Sound effects <small>only for moves you start</small></label><input type="checkbox" id="sound"></div>
+  <div class="field"><label for="voice">His voice <small>needs sound effects on</small></label><select id="voice"><option value="acted">Voice actors</option><option value="live">Live AI (330 MB, once)</option><option value="mac">Robot (your Mac’s)</option><option value="off">Off</option></select></div>
+  <div class="field"><label for="volume">Volume</label><input type="range" id="volume" min="5" max="100" step="5"></div>
+</div></details>
+<script src="themes.js"></script>
+<script src="icons.js"></script>
+<script src="lines.js"></script>
+<script src="logo.js"></script>
+<script src="popup.js"></script>
+</html>

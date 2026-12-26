@@ -1,0 +1,74 @@
+/* One block per theme. theme.css turns these into the look of the page.
+   desk = header and sidebar, sheet = the calendar itself, veil = the layer over event colors. */
+@font-face { font-family: "Vellum Rye"; src: url("chrome-extension://__MSG_@@extension_id__/assets/rye.ttf"); }
+
+html.vellum {
+  --vl-now: var(--vl-accent); --vl-now-text: var(--vl-on-accent); --vl-blend: multiply; --vl-now-width: 2px; --vl-edge-width: 3px; --vl-edge-color: transparent; /* set from the popup */
+  --vl-scheme: light;
+  --vl-desk: #f1ebde; --vl-desk-image: none; --vl-desk-ink: #2f2a23; --vl-desk-soft: #6b6255; --vl-desk-raised: #f3eddf; --vl-desk-hi: #e8dcc6; --vl-desk-accent: #8c4a32; --vl-desk-on-accent: #fdfaf3;
+  --vl-paper: #fbf7ee; --vl-paper-rgb: 251,247,238; --vl-sheet: var(--vl-paper); --vl-sheet-image: none;
+  --vl-ink: #2f2a23; --vl-ink-rgb: 47,42,35; --vl-soft: #6b6255; --vl-line: #e6decd; --vl-raised: #f3eddf; --vl-hi: #e8dcc6;
+  --vl-accent: #8c4a32; --vl-on-accent: #fdfaf3; --vl-today: rgb(140 74 50 / 0.035);
+  --vl-veil: rgb(253 250 243 / 0.76); --vl-veil-past: rgb(253 250 243 / 0.76); --vl-veil-hover: rgb(253 250 243 / 0.62); --vl-chip-radius: 4px;
+  --vl-display: "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif; --vl-title-size: 25px; --vl-body: inherit; --vl-prefix: none;
+}
+/* CFA notes: blue ink on a taped page, on a wooden desk */
+html.vellum[data-vellum-theme="notebook"] {
+  --vl-desk: #6f4327;
+  --vl-desk-image: radial-gradient(120% 100% at 50% 40%, transparent 45%, rgb(20 10 4 / 0.4)), repeating-linear-gradient(90deg, rgb(0 0 0 / 0.07) 0 2px, transparent 2px 17px, rgb(255 255 255 / 0.025) 17px 23px, transparent 23px 41px), linear-gradient(#7d4c2e, #5f3920);
+  --vl-desk-ink: #fbf3e2; --vl-desk-soft: #ecdcc3; --vl-desk-raised: #5a3620; --vl-desk-hi: #51301c; --vl-desk-accent: #fbe77a; --vl-desk-on-accent: #1f3a68;
+  --vl-paper: #fbf8ef; --vl-paper-rgb: 251,248,239; --vl-sheet-image: linear-gradient(90deg, transparent 54px, #e8a0a0 54px 56px, transparent 56px);
+  --vl-ink: #1f3a68; --vl-ink-rgb: 31,58,104; --vl-soft: #4b5d78; --vl-line: #d5e1ee; --vl-raised: #f3f1e8; --vl-hi: #fbe77a;
+  --vl-accent: #b3352b; --vl-on-accent: #fff; --vl-today: rgb(251 231 122 / 0.16);
+  --vl-veil: rgb(255 254 249 / 0.76); --vl-veil-past: rgb(255 254 249 / 0.74); --vl-veil-hover: rgb(255 254 249 / 0.6); --vl-chip-radius: 3px;
+  --vl-display: Caveat, "Bradley Hand", Noteworthy, cursive; --vl-title-size: 29px; --vl-body: Kalam, Noteworthy, "Bradley Hand", cursive;
+}
+/* My TV: red sunset, amber clock, western lettering */
+html.vellum[data-vellum-theme="outlaw"] {
+  --vl-scheme: dark; --vl-blend: screen;
+  --vl-desk: #8f1014; --vl-desk-image: linear-gradient(rgb(20 6 5 / 0.62), rgb(20 6 5 / 0.35)), url("chrome-extension://__MSG_@@extension_id__/assets/outlaw.jpg"), linear-gradient(#a81217, #d9531e 62%, #120807 63%);
+  --vl-desk-ink: #f6ecda; --vl-desk-soft: #e6d6bf; --vl-desk-raised: #3a1512; --vl-desk-hi: #5a1d17; --vl-desk-accent: #ffb347; --vl-desk-on-accent: #24100b;
+  --vl-paper: #1c100d; --vl-paper-rgb: 28,16,13; --vl-sheet: rgb(24 13 10 / 0.86);
+  --vl-ink: #ede3d1; --vl-ink-rgb: 237,227,209; --vl-soft: #c3b09a; --vl-line: rgb(255 179 71 / 0.16); --vl-raised: #2a1813; --vl-hi: #5a2a1a;
+  --vl-accent: #ffb347; --vl-on-accent: #24100b; --vl-today: rgb(255 179 71 / 0.06);
+  --vl-veil: rgb(30 17 13 / 0.66); --vl-veil-past: rgb(30 17 13 / 0.86); --vl-veil-hover: rgb(30 17 13 / 0.5); --vl-chip-radius: 6px;
+  --vl-display: "Vellum Rye", Rockwell, Georgia, serif; --vl-title-size: 22px;
+}
+/* Python: a dark editor with a >>> prompt */
+html.vellum[data-vellum-theme="python"] {
+  --vl-scheme: dark; --vl-blend: screen;
+  --vl-desk: #161b26; --vl-desk-ink: #d7deea; --vl-desk-soft: #a3afc2; --vl-desk-raised: #222a3a; --vl-desk-hi: #2b4a68; --vl-desk-accent: #ffd43b; --vl-desk-on-accent: #1b2130;
+  --vl-paper: #1e2430; --vl-paper-rgb: 30,36,48;
+  --vl-ink: #d7deea; --vl-ink-rgb: 215,222,234; --vl-soft: #a3afc2; --vl-line: #2d3646; --vl-raised: #283040; --vl-hi: #2b4a68;
+  --vl-accent: #ffd43b; --vl-on-accent: #1b2130; --vl-today: rgb(75 139 190 / 0.09);
+  --vl-veil: rgb(26 32 43 / 0.66); --vl-veil-past: rgb(26 32 43 / 0.86); --vl-veil-hover: rgb(26 32 43 / 0.5); --vl-chip-radius: 3px;
+  --vl-display: "JetBrains Mono", "SF Mono", Menlo, Consolas, monospace; --vl-title-size: 19px; --vl-body: var(--vl-display); --vl-prefix: ">>> ";
+}
+/* Jupyter: white cells, grey surround, orange accent */
+html.vellum[data-vellum-theme="jupyter"] {
+  --vl-desk: #eeeeee; --vl-desk-ink: #212121; --vl-desk-soft: #5c5c5c; --vl-desk-raised: #f7f7f7; --vl-desk-hi: #fbd9c0; --vl-desk-accent: #c4500c; --vl-desk-on-accent: #fff;
+  --vl-paper: #ffffff; --vl-paper-rgb: 255,255,255;
+  --vl-ink: #212121; --vl-ink-rgb: 33,33,33; --vl-soft: #5c5c5c; --vl-line: #e3e3e3; --vl-raised: #f5f5f5; --vl-hi: #fbd9c0;
+  --vl-accent: #c4500c; --vl-on-accent: #fff; --vl-today: rgb(243 119 38 / 0.05);
+  --vl-veil: rgb(250 250 250 / 0.78); --vl-veil-past: rgb(250 250 250 / 0.76); --vl-veil-hover: rgb(250 250 250 / 0.62); --vl-chip-radius: 2px;
+  --vl-display: "JetBrains Mono", "SF Mono", Menlo, Consolas, monospace; --vl-title-size: 19px; --vl-prefix: "In [ ]: ";
+}
+/* Terminal: black screen, amber type */
+html.vellum[data-vellum-theme="terminal"] {
+  --vl-scheme: dark; --vl-blend: screen;
+  --vl-desk: #000; --vl-desk-ink: #ff9f1c; --vl-desk-soft: #d08a2e; --vl-desk-raised: #161616; --vl-desk-hi: #3a2606; --vl-desk-accent: #ff9f1c; --vl-desk-on-accent: #000;
+  --vl-paper: #0b0b0b; --vl-paper-rgb: 11,11,11;
+  --vl-ink: #e8e2d4; --vl-ink-rgb: 232,226,212; --vl-soft: #d08a2e; --vl-line: #262626; --vl-raised: #191919; --vl-hi: #3a2606;
+  --vl-accent: #ff9f1c; --vl-on-accent: #000; --vl-today: rgb(255 159 28 / 0.06);
+  --vl-veil: rgb(8 8 8 / 0.66); --vl-veil-past: rgb(8 8 8 / 0.86); --vl-veil-hover: rgb(8 8 8 / 0.48); --vl-chip-radius: 0;
+  --vl-display: "SF Mono", Menlo, Consolas, monospace; --vl-title-size: 19px; --vl-body: var(--vl-display);
+}
+/* Broadsheet: salmon newsprint, claret accent */
+html.vellum[data-vellum-theme="broadsheet"] {
+  --vl-desk: #f6e3d3; --vl-desk-ink: #33302e; --vl-desk-soft: #66605c; --vl-desk-raised: #fbeadb; --vl-desk-hi: #ecd0bb; --vl-desk-accent: #990f3d; --vl-desk-on-accent: #fff;
+  --vl-paper: #fff1e5; --vl-paper-rgb: 255,241,229;
+  --vl-ink: #33302e; --vl-ink-rgb: 51,48,46; --vl-soft: #66605c; --vl-line: #e6d3c3; --vl-raised: #f9e6d7; --vl-hi: #ecd0bb;
+  --vl-accent: #990f3d; --vl-on-accent: #fff; --vl-today: rgb(153 15 61 / 0.035);
+  --vl-veil: rgb(255 246 238 / 0.76); --vl-veil-past: rgb(255 246 238 / 0.76); --vl-veil-hover: rgb(255 246 238 / 0.6); --vl-chip-radius: 0;
+  --vl-display: Didot, "Bodoni 72", "Playfair Display", Georgia, serif; --vl-title-size: 27px; --vl-body: Georgia, serif;
+}

@@ -29,10 +29,10 @@ test('every line has a recording by whoever says it', { skip: !require('node:fs'
   const others = [...source.match(/const OTHERS = \{(.*)\};/)[1].matchAll(/(\w+): \['(\w+)'/g)].reduce((all, [, beat, who]) => ({ ...all, [beat]: who }), {}), silent = [];
   const check = (who, line) => { if (!CLIPS.has(Voice.idOf(who, line))) silent.push(`${who}: ${line}`); };
   for (const v of Object.values(VOICES)) {
-    const event = v.discreet ? 'grump' : 'event';
+    const event = v.partner ?? 'event';
     for (const [move, scripts] of Object.entries(v.scenes)) for (const script of scripts) script.forEach((line, i) => { const who = others[BEATS[move][i]] ?? 'foreman'; check(who === 'event' ? event : who, line); });
     for (const line of Object.values(v.lines).flat()) check('foreman', line);
-    for (const line of [...Object.values(CRIES).flatMap((c) => c[event] ?? []), ...HURT.flatMap(([, lines]) => lines)]) check(event, line);
+    for (const line of [...Object.values(CRIES).flatMap((c) => c[event] ?? []), ...(event === 'diva' ? [] : HURT.flatMap(([, lines]) => lines))]) check(event, line);
   }
   for (const line of Object.values(YELLS)) check('event', line);
   assert.deepEqual(silent, []);

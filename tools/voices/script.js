@@ -15,11 +15,11 @@ const add=(who,feel,mood,line)=>{let text=SPOKEN[line]??line; if(/\{/.test(line)
  const k=id(who,line); if(!out.has(k))out.set(k,{id:k,who,feel,mood,line,text})};
 const feelFor=(key,v,text)=>(v.hot?'furious':v.faces&&!/^(scared|shocked)$/.test(FEEL[key])?v.faces[text.length%v.faces.length]:FEEL[key]??'stern');
 for(const [mood,v] of Object.entries(VOICES)){
- for(const [move,scripts] of Object.entries(v.scenes))for(const s of scripts)s.forEach((line,i)=>{const beat=BEATS[move][i],key=`${move}.${beat}`; let [who,feel]=OTHERS[beat]??['foreman',feelFor(key,v,line.replace('{task}','this'))]; if(v.hot&&!['foreman'].includes(who)&&who!=='event')feel='furious'; add(who==='event'&&v.discreet?'grump':who,feel,mood,line)});
+ for(const [move,scripts] of Object.entries(v.scenes))for(const s of scripts)s.forEach((line,i)=>{const beat=BEATS[move][i],key=`${move}.${beat}`; let [who,feel]=OTHERS[beat]??['foreman',feelFor(key,v,line.replace('{task}','this'))]; if(v.hot&&!['foreman'].includes(who)&&who!=='event')feel='furious'; add(who==='event'?v.partner??who:who,feel,mood,line)});
  for(const [key,list] of Object.entries(v.lines))for(const line of list)add('foreman',feelFor(key,v,line),mood,line);
 }
 for(const [,l] of HURT)for(const t of l){add('event','hurt','classic',t);add('grump','hurt','shameless',t)} for(const t of Object.values(require(V+'/lines.js').YELLS))add('event','hurt','classic',t);
-for(const [mv,c] of Object.entries(require(V+'/lines.js').CRIES))for(const [w,ls] of Object.entries(c))for(const t of ls)add(w,mv==='done'?'joy':'hurt',w==='grump'?'shameless':'classic',t);
-for(const t of ['Not your lunch!','Not your nap!','Not your weekend!'])add('foreman','shocked','classic',t); add('foreman','stern','classic','No events here to boss around.');
+for(const [mv,c] of Object.entries(require(V+'/lines.js').CRIES))for(const [w,ls] of Object.entries(c))for(const t of ls)add(w,mv==='done'||mv==='sworn'?'joy':'hurt',w==='event'?'classic':'shameless',t);
+for(const t of ['My beans!','My guitar!','My boots!'])add('foreman','shocked','classic',t); add('foreman','stern','classic','No events here to boss around.');
 if(missing.length){console.error('MISSING',missing);process.exit(1)}
 const all=[...out.values()]; fs.writeFileSync('lines.json',JSON.stringify(all)); const n={}; for(const l of all)n[l.who+' '+l.feel]=(n[l.who+' '+l.feel]||0)+1; console.log(all.length,n); console.log(all.filter((_,i)=>i%97===0).map(l=>l.who+'/'+l.feel+': '+l.text));

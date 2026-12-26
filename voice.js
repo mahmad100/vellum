@@ -5,7 +5,8 @@ const Voice = (() => {
   const PARTS = {
     foreman: { names: ['Rocko', 'Ralph', 'Reed', 'Fred', 'Alex', 'Daniel'], pitch: 0.75, rate: 1.05, ai: ['am_fenrir', 0.96, 1] },
     event: { names: ['Junior', 'Kathy', 'Flo', 'Samantha'], pitch: 1.3, rate: 1.15, ai: ['af_bella', 1.1, 1.05] },
-    grump: { names: ['Grandpa', 'Albert', 'Daniel'], pitch: 1, rate: 1.05, ai: ['bm_fable', 1.04, 1.05] }, // the event in the suggestive moods
+    grump: { names: ['Grandpa', 'Albert', 'Daniel'], pitch: 1, rate: 1.05, ai: ['bm_fable', 1.04, 1.05] }, // the event in Thirsty
+    diva: { names: ['Grandma', 'Moira', 'Samantha'], pitch: 0.8, rate: 0.95, ai: ['bf_emma', 0.94, 0.95] }, // the event in No Shame
     rival: { names: ['Albert', 'Grandpa', 'Fred', 'Daniel'], pitch: 0.9, rate: 0.85, ai: ['bm_fable', 1, 0.92] },
     bandit: { names: ['Fred', 'Ralph', 'Daniel'], pitch: 0.6, rate: 0.95, ai: ['bm_george', 0.97, 1] },
     worker: { names: ['Eddy', 'Fred', 'Daniel'], pitch: 1.1, rate: 1.05, ai: ['am_michael', 1, 1] },

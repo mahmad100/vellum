@@ -107,6 +107,11 @@ const SOUNDS = (() => {
         noise(c, o, t + at, { from: f * 5, q: 0.8, peak: 0.02, length, attack: 0.04 });
       }
     },
+    // Dun dun DUNNN: a soap-opera organ after a shocking line.
+    organ: (c, o, t) => {
+      const pipes = filter(c, o, 'lowpass', 1900, 0.8);
+      for (const [at, length, notes, peak] of [[0, 0.2, [147, 175, 220], 0.12], [0.26, 0.2, [147, 175, 220], 0.12], [0.54, 1.7, [104, 147, 208, 247, 294], 0.13]]) for (const n of notes) for (const [k, part] of [[1, 1], [2, 0.5], [3.01, 0.22]]) tone(c, pipes, t + at, { type: 'triangle', from: n * k, peak: peak * part, length, attack: 0.02 });
+    },
     // Bow-chicka-wow-wow: a funky guitar through a wah pedal.
     wah: (c, o, t) => {
       const strum = (at, length, from, to, peak, chord = [196, 247, 294, 349]) => { const f = filter(c, o, 'bandpass', from, 3.2); f.frequency.setValueAtTime(from, t + at); f.frequency.exponentialRampToValueAtTime(to, t + at + length * 0.55); f.frequency.exponentialRampToValueAtTime(from, t + at + length); for (const n of chord) tone(c, f, t + at, { type: 'sawtooth', from: n, peak, length, attack: 0.012 }); };

@@ -38,6 +38,6 @@ test('spicy moods turn into the cowboy when he speaks up on his own', () => {
 });
 
 test('the event answers in every move where it gets hurt', () => {
-  for (const [move, cries] of Object.entries(CRIES)) { assert.ok(BEATS[move], move); for (const line of Object.values(cries).flat()) assert.ok(line.length <= 44, line); }
+  for (const [move, cries] of Object.entries(CRIES)) { assert.ok(BEATS[move] || ['sworn', 'refused'].includes(move), move); for (const line of Object.values(cries).flat()) assert.ok(line.length <= 44, line); }
   assert.ok(CRIES.whip.event.includes(Lines.cry('whip', 'event'))); assert.notEqual(Lines.cry('whip', 'grump'), Lines.cry('whip', 'grump')); assert.equal(Lines.cry('sword', 'event'), null);
 });

@@ -1,6 +1,6 @@
 # Vellum for Calendar
 
-Version 0.24.1, last updated December 26, 2026.
+Version 0.25.0, last updated December 26, 2026.
 
 A Chrome extension that gives Google Calendar themes, and can switch them by itself depending on the time or what's on your calendar right now.
 
@@ -63,13 +63,13 @@ A cartoon cowboy who lives in the corner and bosses your events around. He works
 
 - **Click** him (or press ⌥F) for his 21 moves. Click him again, or press Esc, to stop a move.
 - **Battleship** is a small game: pick the cannon, plane, helicopter or nuke (keys 1 to 4) and click the calendar to strike. Four hits sink an event. Press Done or Esc to leave.
-- **Hostage:** a bandit grabs your lunch, nap or weekend. Promise to do the task, twice, because he won't believe you the first time.
+- **Hostage:** a bandit sent by the Deadline ties up the cowboy's beans, guitar and boots until you agree to do the task. Promise twice, because he won't believe you the first time. The beans go first.
 - **At start** in his menu: one random move each time the calendar opens, with sound, silent, or not at all. It leaves no marks, and Thirsty and No Shame use the cowboy's normal lines for it.
 - **Voice** in his menu: Voice actors (recorded, the default), live AI, the Mac's voices, or off. **Sound** mutes everything.
 - **Drag** him to an empty spot to give him a new home.
 - **Mood** in his menu changes how he talks: Cowboy, Smooth Talker, The Boss, Thirsty and No Shame (both innuendo, nothing explicit), Hothead, or Mood Swings (a mix). When he speaks up on his own, the two spicy moods fall back to his normal lines, in case someone else can see your screen.
-- **Thirsty and No Shame** come with a wah-wah guitar when he struts in, a sleazy saxophone after his last word, pleased noises, a record scratch on "EXCUSE me?!", and now and then suspicious squeaking before he hangs a Wanted poster. In these two moods the event talks like a stuffy accountant; in all the others it's an anime heroine ("KYAAA!", "BAKA!").
-- **The event answers back** when it gets hurt: it grows a face for a moment and says something, then he gets the last word. Its lines are `CRIES` in `lines.js`.
+- **Thirsty and No Shame** come with a wah-wah guitar when he struts in, a sleazy saxophone after his last word, pleased noises, a record scratch on "EXCUSE me?!", and now and then suspicious squeaking before he hangs a Wanted poster. In Thirsty the event is a stuffy accountant, in No Shame a soap-opera diva in her fifties with her own organ sting; in all the other moods it's an anime heroine ("KYAAA!", "BAKA!").
+- **The event answers back** and acts: while he works on it, it has a face, arms and legs. It watches him nervously, flinches when hit, then cries, sulks, sees stars or cheers, depending on the move. Its lines are `CRIES` in `lines.js`, its feelings per move are `ACTING` in `buddy.js`, and the drawings are `mug` and `limbs` in `draw.js`.
 - **Marks stay** on the event (whip marks, craters, posters, campfires, holes) until you press the broom button next to him. They survive a refresh.
 
 He also reacts when an event starts or the next one is five minutes away. Then he is silent and leaves no marks. Your events only look like they move; he never changes the calendar. Mute him in his menu, or switch him off under **Extras**.
@@ -107,14 +107,14 @@ No server, account, analytics or tracking. Event titles and times are read from 
 
 ## Recording new lines
 
-All 832 lines are recorded. If you change or add one in `lines.js`, it is mumbled until you record it. In short, from `tools/voices/`:
+All 875 lines are recorded. If you change or add one in `lines.js`, it is mumbled until you record it. In short, from `tools/voices/`:
 
 1. Once: make a Python environment, `pip install mlx-audio` (0.6.13 was used) and download `mlx-community/Qwen3-TTS-12Hz-1.7B-VoiceDesign-8bit` (3.1 GB) with `HF_HOME=hf`, so it lands in `tools/voices/hf`. Needs a Mac with Apple silicon. Delete `hf` and the environment afterwards, so they don't sync to OneDrive.
 2. `node script.js ../..` lists every line. A line with `{task}` or `{n}` also needs a version without it under `NAMELESS` in that file.
 3. `python record.py` records only what's missing, about 5 to 12 seconds a line. To redo a line, take its code out of `info.json` and `steady.json` first.
 4. `python tighten.py` shortens long silent gaps, then `python pack.py ../../voices` adds the new recordings to Vellum, then `node audit.js ../..` shows what is still missing.
 
-Who sounds like what is written in `voice.py` (`OLD` is the Foreman) and `record.py` (`HER` is the anime heroine, `grump` the accountant). Every Foreman line is asked for as the same deep old man and checked by pitch, or he drifts into a younger voice.
+Who sounds like what is written in `voice.py` (`OLD` is the Foreman) and `record.py` (`HER` is the anime heroine, `grump` the accountant, `diva` the soap-opera star). Every Foreman line is asked for as the same deep old man and checked by pitch, or he drifts into a younger voice.
 
 ## Development
 

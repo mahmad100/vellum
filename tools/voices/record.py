@@ -32,6 +32,16 @@ for l in G:
         if d<.1: break
     d,x,i=best; i['odd']=bool(bad(l,i)); save(l,x,i)
 print('GRUMP DONE',len(G),flush=True)
+WHO['diva']="A glamorous, mature soap-opera diva, a woman in her late fifties. Deep, smoky, husky contralto voice, theatrical and grand, rolling every word, wildly melodramatic, comedic. "
+D=[l for l in L if l['who']=='diva' and l['id'] not in info]
+for l in D:
+    best=None
+    for sd in (7,11,23,42):
+        x,i=take(l,sd); p=max(i['pitch'],40); d=max(0,np.log2(130/p),np.log2(p/245))*3+(5 if bad(l,i) else 0)
+        if best is None or d<best[0]: best=(d,x,i)
+        if d<.1: break
+    d,x,i=best; i['odd']=bool(bad(l,i)); save(l,x,i)
+print('DIVA DONE',len(D),flush=True)
 NOISES={'Ohhh yeah.','Mmm-mmm-MMM.','Ahhh. That’s the spot.','What? I’m hangin’ a sign.','Loose nail. Why, what’d you think?'}
 WHIP=set(json.load(open('whip.json')))
 F=sorted([l for l in L if l['who']=='foreman' and l['id'] not in done],key=rank); print('foreman lines',len(F),'urgent',sum(rank(l)[0]<=0 for l in F),flush=True)

@@ -4,7 +4,7 @@ const id=(w,t)=>{let h=2166136261;for(const c of `${w}|${t}`)h=Math.imul(h^c.cod
 const have=new Set(fs.readdirSync(V+'/voices').map(f=>f.replace('.m4a',''))),planned=new Set(JSON.parse(fs.readFileSync('lines.json')).map(l=>l.id)),miss=new Set();
 const {CRIES}=require(V+'/lines.js');
 for(const [m,v] of Object.entries(VOICES)){let n=0,gone=[];const see=(w,t)=>{n++;const k=id(w,t);if(!have.has(k)){gone.push(`${w}: ${t}${planned.has(k)?'':'  <-- NOT PLANNED'}`);if(process.argv[3]?.split(',').includes(m))miss.add(k)}};
- for(const [mv,ss] of Object.entries(v.scenes))for(const s of ss)s.forEach((t,i)=>{const w=(OTHERS[BEATS[mv][i]]??['foreman'])[0];see(w==='event'&&v.discreet?'grump':w,t)});for(const l of Object.values(v.lines).flat())see('foreman',l);
- for(const c of Object.values(CRIES))for(const t of c[v.discreet?'grump':'event']??[])see(v.discreet?'grump':'event',t);
+ for(const [mv,ss] of Object.entries(v.scenes))for(const s of ss)s.forEach((t,i)=>{const w=(OTHERS[BEATS[mv][i]]??['foreman'])[0];see(w==='event'?v.partner??w:w,t)});for(const l of Object.values(v.lines).flat())see('foreman',l);
+ for(const c of Object.values(CRIES))for(const t of c[v.partner??'event']??[])see(v.partner??'event',t);
  console.log(m,`${n-gone.length}/${n}`,gone.length<16?gone:'')}
 fs.writeFileSync('first.json',JSON.stringify([...miss]));console.log('to do first',miss.size)

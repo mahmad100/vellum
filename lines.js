@@ -24,7 +24,7 @@ const VOICES = {
     duel: [['Just five more minutes…', 'Your five minutes are up.'], ['We could start tomorrow…', 'Tomorrow’s cancelled. Go on.'], ['One more video first…', 'Show’s over. Get to it.']],
     shootout: [['Cover me! I’m goin’ in!', 'It’s shootin’ BACK?!', '{task} won’t bother you again.'], ['Behind the tree! Quick!', 'Who gave it a GUN?!', 'Good tree. Great tree.']],
     slap: [['C’mere a second.', 'What was THAT for?!', 'That’s for the snooze button.'], ['Look at me when I’m talkin’.', 'My FACE!', 'Now you’re payin’ attention.']],
-    hostage: [['Easy now, partner…', 'Do your task or LUNCH gets it!', 'I don’t believe you.', 'PROMISE me.', 'Hm. Pleasure doin’ business.', 'You gave your word. Get to it.'], ['He’s got the weekend!', 'Start workin’ or they all go!', 'That’s what you said yesterday.', 'Say it like you mean it.', 'Fine. I’ll be watchin’.', 'Well? A promise is a promise.']],
+    hostage: [['He’s got my BEANS! Say yes!', 'Do your task, or the BEANS get it!', 'I don’t believe you.', 'PROMISE me.', 'Hm. Pleasure doin’ business.', 'You gave your word. Get to it.'], ['He works for the Deadline! Say yes!', 'Start workin’, or his stuff gets it!', 'That’s what you said yesterday.', 'Say it like you mean it.', 'Fine. I’ll be watchin’.', 'Well? A promise is a promise.']],
     javelin: [['Heads up! Comin’ in long!', 'Bullseye. Ish.'], ['Stand clear of the deadline!', 'That’s a new county record.']],
     sword: [['Too big to do in one go…', 'Now it’s two small tasks.'], ['One clean cut…', 'Half now. Half after a snack.']],
     backstab: [['Proud of you, {task}.', 'Aw, thanks!', 'Et tu, cowboy?!', 'Nothin’ personal. It’s a deadline.'], ['You and me, pals forever.', 'Really? Pals?', 'We were PALS!', 'I got a schedule to keep.']],
@@ -38,7 +38,7 @@ const VOICES = {
     ],
     battle: [['Permission to come aboard!', 'Click to fire. Start with {task}!', 'Uh… captain? That’s the big one.', '{n} hits. Productivity restored.', 'Didn’t hit a thing. Relatable.'], ['Man the cannons!', '{task}, dead ahead. Click to fire!', 'Everybody down!', '{n} hits! Drinks are on you.', 'The fish are terrified. Good job.']],
   }, lines: {
-    refused: ['You monster. That was LUNCH.', 'A small funeral. Then back to work.'],
+    refused: ['You monster. Those were my BEANS.', 'A small funeral. Then back to work.'],
     grab: ['Put me DOWN!', 'Whoa! Watch the hat!'], stop: ['Alright, alright!', 'Fine. I’ll stop.'], home: ['Fine. I live here now.'], drop: ['{task}? Say no more.'], now: ['{task}. NOW.', 'It’s time. {task}. Go.'], soon: ['{task} in {n} min. Boots on!'], range: ['Out of range, sailor.'], hello: ['Howdy, partner.'],
     quip: ['Quit starin’. Start doin’.', 'That tab ain’t gonna close itself.', 'I’ve seen glaciers work faster.', 'Coffee break’s over, partner.', 'You call that a schedule?', 'I’m watchin’ you.'],
   } },
@@ -57,7 +57,7 @@ const VOICES = {
     duel: [['Stay in bed with me…', 'Back off. They’re with me.'], ['Ditch work. Pick me…', 'I treat you better than that one.']],
     shootout: [['I’ll protect you, darlin’!', 'Jealous little thing, isn’t it?', 'Nobody shoots at my sweetheart.'], ['Blow me a kiss for luck!', 'It’s jealous of us!', 'That kiss worked.']],
     slap: [['Rude to keep you waitin’.', 'Who’s waiting?!', 'My favorite person, that’s who.'], ['Eyes off my darlin’.', 'I’m an EVENT!', 'And they’re out of your league.']],
-    hostage: [['Careful, that’s my lunch date…', 'Do your task or LUNCH gets it!', 'Cute. I don’t believe you.', 'Look me in the eyes. Promise.', 'Aw. You had me at “promise”.', 'My hero. Now go be busy.'], ['Let ’em go, handsome…', 'Work, or the weekend gets it!', 'You say that to everybody.', 'Promise me. Pinky out.', 'Okay, okay. I’m a softie.', 'Keepin’ promises looks good on you.']],
+    hostage: [['That’s our dinner, darlin’! Say yes!', 'Do your task, or the BEANS get it!', 'Cute. I don’t believe you.', 'Look me in the eyes. Promise.', 'Aw. You had me at “promise”.', 'My hero. Now go be busy.'], ['Not the guitar! I play it for you!', 'Start workin’, or his stuff gets it!', 'You say that to everybody.', 'Promise me. Pinky out.', 'Okay, okay. I’m a softie.', 'Keepin’ promises looks good on you.']],
     javelin: [['Watch my form, darlin’.', 'Straight to the heart.'], ['This one’s for you, sugar.', 'Did you see that? Say yes.']],
     sword: [['Let me lighten your load.', 'Half for you, half for me.'], ['Sharp. Like your outfit.', 'More free time. For us.']],
     backstab: [['Well, don’t you look lovely.', 'Oh! Thank you!', 'You said I was LOVELY!', 'Only got eyes for one.'], ['We should talk, sweetie.', 'Is it good news?', 'It was NOT good news!', 'My heart was already taken.']],
@@ -85,7 +85,7 @@ const VOICES = {
     duel: [['Can we talk about this…', 'No.'], ['Maybe later…', 'I don’t do later.']],
     shootout: [['Hold position. On my mark.', 'It’s resisting. Hold the line.', '{task}. Resolved.'], ['We finish this today.', 'It wants to argue. Fine.', 'Argument over.']],
     slap: [['We need to talk.', 'About WHAT?!', 'Your attitude.'], ['You were warned.', 'I was NOT!', 'Consider this the warning.']],
-    hostage: [['Stay calm. We negotiate.', 'Start the task or LUNCH gets it.', 'Not convincing. Try again.', 'I need a commitment. Promise.', 'Terms accepted. Release them.', 'You committed. Begin now.'], ['Nobody moves.', 'One task. Or the weekend goes.', 'Your record says otherwise.', 'Give me your word.', 'Good. That’s an agreement.', 'Agreement made. Execute.']],
+    hostage: [['Stay calm. We negotiate.', 'Start the task, or the BEANS get it.', 'Not convincing. Try again.', 'I need a commitment. Promise.', 'Terms accepted. Release them.', 'You committed. Begin now.'], ['Nobody moves. Those are MY boots.', 'One task. Or his things go.', 'Your record says otherwise.', 'Give me your word.', 'Good. That’s an agreement.', 'Agreement made. Execute.']],
     javelin: [['Target acquired. Throwing.', 'On point.'], ['Distance: far. Excuses: none.', 'Personal best. Your turn.']],
     sword: [['Break it down.', 'Two parts. Start with the first.'], ['Too much scope. Cutting it.', 'Now it’s realistic.']],
     backstab: [['Good work so far, {task}.', 'Thank you, boss!', 'So far?!', 'You’re being replaced. By results.'], ['Let’s do your review.', 'I’ve been so good!', 'That’s my REVIEW?!', 'Needs improvement.']],
@@ -99,7 +99,7 @@ const VOICES = {
     quip: ['Pick one thing. Finish it.', 'You’re better than this tab.', 'Decide. Then move.', 'I expect progress.'],
   } },
 
-  thirsty: { name: 'Thirsty', faces: ['hot', 'love'], rest: 'calm', tone: [0.95, 1.1], hearts: true, discreet: true, scenes: {
+  thirsty: { name: 'Thirsty', faces: ['hot', 'love'], rest: 'calm', tone: [0.95, 1.1], hearts: true, discreet: true, partner: 'grump', scenes: {
     whip: [['Oh, we’re usin’ the WHIP tonight?', 'I need to sit down. Wow.'], ['Is it hot in here, or is it leather?', 'It’s the leather. Definitely.']],
     ultra: [['I’ve been buildin’ up to this ALL day.', '…I need a cold shower.'], ['I can’t hold it much longer!', 'Whew. Gonna need a minute.']],
     airstrike: [['Oh, they’re comin’ in hot!', 'Not as hot as you. Good lord.'], ['Get down! Lower! Oh my.', 'You can get up. Or don’t.']],
@@ -109,11 +109,11 @@ const VOICES = {
     poster: [['I want you. It says so right here.', 'Wanted. Badly. Any time.'], ['Up against the wall. The POSTER.', 'I need some air.']],
     brand: [['Hot. So hot. The iron, too.', 'That sizzle was me.'], ['Where do you want it?', 'Mark me next. Please.']],
     camp: [['One sleepin’ bag. Oh no.', 'We could still share it…'], ['Body heat’s important out here.', 'I’m still warm. Real warm.']],
-    crew: [['Shirts off, boys. It’s hot out.', 'It’s December, boss.', 'I said what I said.'], ['Look at those tool belts.', 'He’s staring again.', 'I’m supervisin’. Closely.']],
+    crew: [['Shirts off, boys. It’s hot out.', 'There’s a DRESS code, boss.', 'I said what I said.'], ['Look at those tool belts.', 'He’s staring again.', 'I’m supervisin’. Closely.']],
     duel: [['Come back to bed…', 'I was considerin’ it, too.'], ['Lie down with me…', 'Only one gets to lie down with me.']],
     shootout: [['Hold me! I mean, cover me!', 'It’s feisty. I like feisty.', 'Danger gets me goin’.'], ['Squeeze in behind this tree!', 'Closer! It’s dangerous out there!', 'We could stay back here…']],
     slap: [['C’mere. Bend a little.', 'EXCUSE me?!', '…do me next.'], ['My hand’s been itchin’.', 'OW! My side!', 'Look at that color. Mmm.']],
-    hostage: [['Not the lunch! I’m starvin’ here…', 'Work, or LUNCH gets it!', 'Mmm… not convinced.', 'Beg. I mean, promise.', 'Whew. Is it hot in here?', 'I love a person of their word…'], ['I’m a sucker for a mask…', 'Start, or the weekend gets it!', 'Say it slower. I doubt it.', 'Promise me. Breathe it.', 'That… did somethin’ to me.', 'I need a cold drink. Go work.']],
+    hostage: [['Not my beans! I’m starvin’ here…', 'Work, or the BEANS get it!', 'Mmm… not convinced.', 'Beg. I mean, promise.', 'Whew. Is it hot in here?', 'I love a person of their word…'], ['I’m a sucker for a mask…', 'Start, or his stuff gets it!', 'Say it slower. I doubt it.', 'Promise me. Breathe it.', 'That… did somethin’ to me.', 'I need a cold drink. Go work.']],
     javelin: [['Look at the length of this thing.', 'All the way in. Nice.'], ['I’ve been stretchin’ for this…', 'Stuck the landin’. And I’m sweatin’.']],
     sword: [['Look how long it is. The SWORD.', 'Smooth all the way through.'], ['I polished it all mornin’.', 'Worth all that polishin’.']],
     backstab: [['Mmm. Look at you.', 'Um… thanks?', 'I felt that!', 'I was just gettin’ close.'], ['Come a little closer…', 'Like this?', 'Not THAT close!', 'I get carried away.']],
@@ -127,7 +127,7 @@ const VOICES = {
     noise: ['Ohhh yeah.', 'Mmm-mmm-MMM.'], sit: ['Ahhh. That’s the spot.'], caught: ['What? I’m hangin’ a sign.', 'Loose nail. Why, what’d you think?'],
   } },
 
-  shameless: { name: 'No Shame', faces: ['smug', 'wink', 'hot'], rest: 'smug', tone: [0.82, 0.85], hearts: true, discreet: true, scenes: {
+  shameless: { name: 'No Shame', faces: ['smug', 'wink', 'hot'], rest: 'smug', tone: [0.82, 0.85], hearts: true, discreet: true, partner: 'diva', scenes: {
     whip: [['You’ve been bad. Real bad.', 'Say thank you.'], ['Safe word’s “deadline”.', 'You never said it. Noted.']],
     ultra: [['Deep breath. This one’s intense.', 'Was it good for you, too?'], ['I only do this on the third date.', 'So… breakfast?']],
     airstrike: [['I called some friends. Hope that’s okay.', 'They always finish so fast.'], ['On your back! Look at the sky!', 'You can stay down there, sugar.']],
@@ -140,15 +140,15 @@ const VOICES = {
     crew: [['All three of you. Get on it.', 'We charge by the hour.', 'Worth every penny.'], ['Work it, boys. Harder.', 'He’s talking to US, right?', 'I’m talkin’ to everybody.']],
     duel: [['I can make you feel good…', 'Not as good as I can.'], ['Nobody has to know…', 'I’d know. I’d want to watch.']],
     shootout: [['My gun’s always loaded.', 'It gives as good as it gets!', 'Now I need a cigarette.'], ['Up against the tree. Now.', 'Rough! I like it!', 'I’ve still got bark on my back.']],
-    slap: [['Turn around, sweetheart.', 'HEY! Hands off!', 'Some folks pay extra for that.'], ['Somebody asked for a spankin’.', 'It wasn’t ME!', 'My mistake. Who was it? You?']],
-    hostage: [['Tied up? Without me?', 'Work, or LUNCH gets it!', 'You’re teasin’. I can tell.', 'On your knees and promise.', 'Good. I like ’em obedient.', 'Now go do as you’re told.'], ['He brought rope. I’m listenin’.', 'Start, or the weekend gets it!', 'Mm. Fake. I know fake.', 'Promise. And say please.', 'That’s what I like to hear.', 'A promise? I’m all worked up.']],
+    slap: [['Turn around, sweetheart.', 'Do you know who I AM?!', 'Some folks pay extra for that.'], ['Somebody asked for a spankin’.', 'It was my evil TWIN!', 'My mistake. Who was it? You?']],
+    hostage: [['Tied up? Without me?', 'Work, or the BEANS get it!', 'You’re teasin’. I can tell.', 'On your knees and promise.', 'Good. I like ’em obedient.', 'Now go do as you’re told.'], ['He brought rope. I’m listenin’.', 'Start, or his stuff gets it!', 'Mm. Fake. I know fake.', 'Promise. And say please.', 'That’s what I like to hear.', 'A promise? I’m all worked up.']],
     javelin: [['It’s all in the hips.', 'Deep. Real deep.'], ['Long, hard, and airborne.', 'Right where I wanted it.']],
     sword: [['Wait till you see me unsheathe it.', 'I’m very good with my sword.'], ['One long, slow stroke…', 'Leaves ’em in pieces every time.']],
-    backstab: [['I love watchin’ you from behind.', 'Who said that?', 'From BEHIND?!', 'I told you. My favorite angle.'], ['Relax. Let me rub your back.', 'Ohh, that’s nice.', 'That’s NOT a massage!', 'Deep tissue costs extra.']],
+    backstab: [['I love watchin’ you from behind.', 'Who said that?', 'From BEHIND?!', 'I told you. My favorite angle.'], ['Relax. Let me rub your back.', 'Finally. Some SERVICE.', 'That’s NOT a massage!', 'Deep tissue costs extra.']],
     done: [['Now THAT is a happy ending.'], ['Finished. Together, like always.']],
     nap: [['I sleep naked. Just so you know.', 'Pass me my hat. And… my pants.'], ['Bed’s warm. Get in.', 'You stole the covers. Worth it.']],
     clean: [['Clean enough to get filthy again.'], ['I even changed the sheets.']],
-    drive: [['Oh. I know these three. VERY well.', 'We heard you like it rough.', 'The masks stay ON.', 'EVERYBODY UNLOAD!', 'I did NOT consent to this!', 'We always finish together!', 'They never stay for breakfast.'], ['The back seat has stories.', 'Room for one more in here.', 'It’s a tight squeeze.', 'HOLD ON TO SOMETHIN’!', 'Mind the PAINT!', 'Same time tomorrow? Wear less!', 'I’ll wear nothin’.']],
+    drive: [['Oh. I know these three. VERY well.', 'We heard you like it rough.', 'The masks stay ON.', 'EVERYBODY UNLOAD!', 'This gown is a RENTAL!', 'We always finish together!', 'They never stay for breakfast.'], ['The back seat has stories.', 'Room for one more in here.', 'It’s a tight squeeze.', 'HOLD ON TO SOMETHIN’!', 'Not the HAIR!', 'Same time tomorrow? Wear less!', 'I’ll wear nothin’.']],
     battle: [['Welcome to the love boat.', 'Tell me where you want it.', 'I’ve never had one this big.', '{n} times. Not even my record.', 'It happens to everybody, sugar.']],
   }, lines: {
     grab: ['Mmm. Harder.', 'Buy me dinner first. Or don’t.'], stop: ['Fine. I’ll finish on my own.'], home: ['I like this position.'], drop: ['On top of it already.'], range: ['Longer reach than that, sugar.'], hello: ['My place or your calendar?'],
@@ -169,9 +169,9 @@ const VOICES = {
     duel: [['Calm down, five minutes…', 'DON’T TELL ME TO CALM DOWN!'], ['What’s the rush…', 'THE RUSH IS THE DEADLINE!']],
     shootout: [['COME OUT AND FIGHT!', 'OH, YOU WANT SOME TOO?!', 'AND STAY DOWN!'], ['You picked the WRONG cowboy!', 'NOT THE TREE! I LIKE THE TREE!', 'That was for the TREE!']],
     slap: [['COME HERE!', 'Why are you YELLING?!', 'I’M NOT YELLING!'], ['You said FIVE MINUTES!', 'I said FIFTEEN!', 'SAME THING!']],
-    hostage: [['PUT! THE LUNCH! DOWN!', 'WORK! OR LUNCH GETS IT!', 'LIAR! I DON’T BELIEVE YOU!', 'PROMISE! OUT LOUD!', 'FINE! TAKE ’EM!', 'YOU PROMISED! SO MOVE!'], ['WHO LET HIM IN HERE?!', 'START! OR NO MORE WEEKENDS!', 'YOU SAID THAT LAST TIME!', 'SWEAR IT! NOW!', 'OKAY! I’M CALM! I’M CALM!', 'NO MORE EXCUSES! GO!']],
+    hostage: [['PUT! THE BEANS! DOWN!', 'WORK! OR THE BEANS GET IT!', 'LIAR! I DON’T BELIEVE YOU!', 'PROMISE! OUT LOUD!', 'FINE! TAKE ’EM!', 'YOU PROMISED! SO MOVE!'], ['WHO LET HIM IN HERE?!', 'START! OR I SHOOT HIS STUFF!', 'YOU SAID THAT LAST TIME!', 'SWEAR IT! NOW!', 'OKAY! I’M CALM! I’M CALM!', 'NO MORE EXCUSES! GO!']],
     javelin: [['CATCH THIS!', 'STAY! DOWN!'], ['I’M DONE WITH THIS TASK!', 'AND DON’T COME BACK!']],
-    sword: [['TOO! MUCH! WORK!', 'THERE! Now there’s LESS!'], ['I’ll cut this meeting SHORT!', 'IS THAT SHORT ENOUGH?!']],
+    sword: [['TOO! MUCH! WORK!', 'THERE! Now there’s LESS!'], ['I’ll cut this one SHORT!', 'IS THAT SHORT ENOUGH?!']],
     backstab: [['Great. Job. {task}.', 'Are you okay?', 'You’re NOT okay!', 'I’M FINE!'], ['I’m not even mad.', 'Oh, good!', 'You LIED!', 'OF COURSE I’M MAD!']],
     done: [['FINALLY! {task}! DONE!'], ['DONE! Was that so HARD?!']],
     nap: [['Nobody. Wake. Me.', 'WHO WOKE ME?!'], ['I’m going to my QUIET PLACE!', 'It was LOUD in there!']],
@@ -185,23 +185,26 @@ const VOICES = {
 };
 const MOODS = [...Object.entries(VOICES).map(([id, v]) => [id, v.name]), ['mix', 'Mood Swings']];
 
-// What an event yells before it finds the words. Only in the decent moods: there it's an anime heroine, in the suggestive ones (discreet) a stuffy accountant.
+// What an event yells before it finds the words. Only in the decent moods: there it's an anime heroine; the suggestive ones have a `partner`: a stuffy accountant or a soap-opera diva.
 const YELLS = { slap: 'KYAAA!', gasp: '*GASP!*', baka: 'BAKA!' };
-// What the event itself says in the moves where nobody else answers him: the anime heroine, or the accountant (grump) in the suggestive moods.
+// What the event itself says in the moves where nobody else answers him: the anime heroine, the accountant (grump, in Thirsty) or the soap-opera diva (No Shame).
 const CRIES = {
-  whip: { event: ['Ow ow OW! I’m UP!', 'I was only RESTING!'], grump: ['I have a BAD back!', 'This is a NEW suit!'] },
-  ultra: { event: ['I saw my ANCESTORS!', 'Was that NECESSARY?!'], grump: ['I’ll be speaking to a MANAGER!', 'My GLASSES!'] },
-  airstrike: { event: ['You brought PLANES?!', 'I just CLEANED in here!'], grump: ['Is this in the BUDGET?!', 'My insurance won’t cover THIS!'] },
-  dynamite: { event: ['My EYEBROWS!', 'I can’t hear ANYTHING!'], grump: ['My SPREADSHEETS!', 'That wall was LOAD-BEARING!'] },
-  ride: { event: ['That horse has no LICENSE!', 'There’s a HOOF on my face!'], grump: ['There’s a HORSE in the office!', 'I got his license PLATE!'] },
-  lasso: { event: ['Hey! Let me GO!', 'I’m not a COW!'], grump: ['I’m calling HR!', 'Unhand me! I have a TWO o’clock!'] },
-  poster: { event: ['That’s my BAD side!', 'I don’t have a MUSTACHE!'], grump: ['Do you have a PERMIT for that?', 'That is NOT my good side.'] },
-  brand: { event: ['Is that PERMANENT?!', 'I wanted a BUTTERFLY!'], grump: ['That’s coming out of your PAY!', 'This was DRY CLEAN ONLY!'] },
-  camp: { event: ['Is something BURNING?!', 'Where are the MARSHMALLOWS?!'], grump: ['Is this up to fire CODE?', 'Smoke alarm. Anyone? No?'] },
-  shootout: { event: ['Okay! I SURRENDER!', 'You shot my SNACKS!'], grump: ['I SURRENDER! Take the stapler!', 'Not my good STAPLER!'] },
-  javelin: { event: ['I’m a SHISH KEBAB!', 'This isn’t the OLYMPICS!'], grump: ['That’s going in my REPORT!', 'There’s a POLE in my paperwork!'] },
-  sword: { grump: ['I’m in TWO meetings now!', 'Half a day? I’ll TAKE it.'] },
-  done: { event: ['I did it! I’m DONE!', 'Confetti! For ME?!'], grump: ['At last. I can RETIRE.', 'Put that in my FILE!'] },
+  whip: { event: ['Ow ow OW! I’m UP!', 'I was only RESTING!'], grump: ['I have a BAD back!', 'This is a NEW suit!'], diva: ['Not in the FACE! It’s insured!', 'I’ve been whipped by BETTER men!'] },
+  ultra: { event: ['I saw my ANCESTORS!', 'Was that NECESSARY?!'], grump: ['I’ll be speaking to a MANAGER!', 'My GLASSES!'], diva: ['I felt that in all my DIVORCES!', 'Somebody catch me. I’m FAINTING.'] },
+  airstrike: { event: ['You brought PLANES?!', 'I just CLEANED in here!'], grump: ['Is this in the BUDGET?!', 'My insurance won’t cover THIS!'], diva: ['PLANES? My ex sent you!', 'I’ve survived WORSE marriages!'] },
+  dynamite: { event: ['My EYEBROWS!', 'I can’t hear ANYTHING!'], grump: ['My SPREADSHEETS!', 'That wall was LOAD-BEARING!'], diva: ['My HAIR! It took four HOURS!', 'That was my third husband’s VASE!'] },
+  ride: { event: ['That horse has no LICENSE!', 'There’s a HOOF on my face!'], grump: ['There’s a HORSE in the office!', 'I got his license PLATE!'], diva: ['Trampled! In THESE heels?!', 'Even the HORSE is leaving me!'] },
+  lasso: { event: ['Hey! Let me GO!', 'I’m not a COW!'], grump: ['I’m calling HR!', 'Unhand me! I have a TWO o’clock!'], diva: ['Unhand me! I have a MATINEE!', 'I was tied down ONCE. Never again.'] },
+  poster: { event: ['That’s my BAD side!', 'I don’t have a MUSTACHE!'], grump: ['Do you have a PERMIT for that?', 'That is NOT my good side.'], diva: ['They used my OLD headshot!', 'Wanted? Darling, I’m ADORED.'] },
+  brand: { event: ['Is that PERMANENT?!', 'I wanted a BUTTERFLY!'], grump: ['That’s coming out of your PAY!', 'This was DRY CLEAN ONLY!'], diva: ['This is VINTAGE, you animal!', 'You’ll hear from my LAWYER. Again.'] },
+  camp: { event: ['Is something BURNING?!', 'Where are the MARSHMALLOWS?!'], grump: ['Is this up to fire CODE?', 'Smoke alarm. Anyone? No?'], diva: ['I don’t camp, darling. I SUFFER.', 'Where is my champagne?'] },
+  shootout: { event: ['Okay! I SURRENDER!', 'You shot my SNACKS!'], grump: ['I SURRENDER! Take the stapler!', 'Not my good STAPLER!'], diva: ['Shot! In my FINAL season!', 'Tell Ricardo… I never loved him!'] },
+  javelin: { event: ['I’m a SHISH KEBAB!', 'This isn’t the OLYMPICS!'], grump: ['That’s going in my REPORT!', 'There’s a POLE in my paperwork!'], diva: ['Impaled! And before my CLOSE-UP!', 'Is there a doctor? A RICH one?'] },
+  sword: { grump: ['I’m in TWO meetings now!', 'Half a day? I’ll TAKE it.'], diva: ['Now I can play my own TWIN!', 'Half of me wants a DIVORCE!'] },
+  hostage: { event: ['I only take a MINUTE!', 'Just say YES already!'], grump: ['I’m a very SHORT task!', 'Just say YES. I have a three o’clock.'], diva: ['Say yes! I’m not getting any YOUNGER!', 'I’ve been left waiting by BETTER men.'] },
+  sworn: { event: ['Yay! It’s finally MY turn!', 'You promised! I HEARD it!'], grump: ['At last. Somebody read my MEMO.', 'I’ll want that in WRITING.'], diva: ['At last! A man who COMMITS!', 'I’ll believe it at the ALTAR.'] },
+  refused: { event: ['Nobody EVER picks me!', 'Fine. I’ll just… wait here.'], grump: ['I’ll be in the BREAK room.', 'Noted. This goes in the MINUTES.'], diva: ['Left again. Fetch my wine.', 'You’ll regret this in SEASON TWO.'] },
+  done: { event: ['I did it! I’m DONE!', 'Confetti! For ME?!'], grump: ['At last. I can RETIRE.', 'Put that in my FILE!'], diva: ['Thank you! I’d like to thank ME.', 'And… SCENE. Flowers, please.'] },
 };
 // What an event says when it gets hurt, if its name tells what it is.
 const HURT = [
@@ -239,7 +242,7 @@ const Lines = (() => {
   // Its own complaint if its name gives one, or one that fits the move; not the same one twice in a row.
   function cry(move, who, title = '') {
     const pool = CRIES[move]?.[who]; if (!pool) return null;
-    const own = move === 'done' ? null : hurt(title); if (own && Math.random() < 0.2) return own;
+    const own = ['done', 'camp', 'hostage', 'sworn', 'refused'].includes(move) || who === 'diva' ? null : hurt(title); if (own && Math.random() < 0.2) return own;
     const name = `${who} ${move}`, i = (turn.get(name) ?? Math.floor(Math.random() * pool.length)) + 1; turn.set(name, i); return pool[i % pool.length];
   }
   return { open, hurt, cry, written: (said) => written.get(said) ?? said };

@@ -32,15 +32,29 @@ const Buddy = (() => {
   // Where its face goes, from the middle (parts of its width and height, then size), when the move leaves something in the middle.
   const ASIDE = { poster: [-0.24, 0, 0.85], brand: [0.2, -0.25, 0.8], crew: [0.2, -0.24, 0.8], duel: [-0.2, 0, 0.9] };
   let task = null, playing = '';
-  function cast(chip) { const now = performance.now(), base = ACTING[playing]?.[0] ?? 'wary'; task = { chip, base, feel: base, since: now, until: 0, born: now, mouth: null, talking: 0, up: false, leaving: 0 }; }
+  // The noise it makes with each feeling, and after how many ms it may do it again (up to twice) if the feeling lasts.
+  const NOISES = { wary: ['gulp'], scared: ['chatter', 2600], ouch: ['yelp'], cry: ['sob', 2900], dizzy: ['birds', 1900], mad: ['grumble', 3400], shock: ['gasp'], joy: ['giggle', 3000], hopeful: ['sparkle'], cozy: ['sigh', 4200], strain: ['strain', 1700] };
+  const partner = () => (scene?.voice ?? VOICES[mood])?.partner, pitch = () => ({ grump: 0.55, diva: 0.8 }[partner()] ?? 1.15);
+  let heard = {};
+  // The same sound twice within a moment is just louder, so the second one is dropped.
+  function once(name, gap, ...args) { const now = performance.now(); if (now - (heard[name] ?? -1e4) < gap) return; heard[name] = now; sfx(name, ...args); }
+  // It never makes noises over its own words, and doesn't repeat itself while someone else talks.
+  function noises(now) {
+    if (task.leaving || now < task.talking || (task.since === task.born && now - task.born < 700)) return; const [name, again] = NOISES[task.feel] ?? []; if (!name) return;
+    if (task.voiced !== task.since && name !== 'yelp' && (now - task.since < 400 || me.line?.mouth.live())) return; // only pain is instant: the rest waits until the hitting and talking stop
+    if (task.voiced !== task.since) { task.voiced = task.since; task.times = 0; } else if (!again || task.times > 2 || now - task.noise < again || me.line?.mouth.live()) return;
+    task.times++; task.noise = now; once(name, name === 'yelp' ? 900 : 300, pitch());
+  }
+  function cast(chip) { const now = performance.now(), base = ACTING[playing]?.[0] ?? 'wary'; task = { chip, base, feel: base, since: now, until: 0, born: now, mouth: null, talking: 0, up: false, leaving: 0, voiced: 0, times: 0, noise: now }; once('wake', 300, pitch()); }
   // Changes how it feels: for a moment, or from now on.
   function feels(feel, ms = 0) { if (!task) return; const now = performance.now(); if (!ms) task.base = feel; if (feel !== task.feel || feel === 'ouch') task.since = now; task.feel = feel; task.until = ms ? now + ms : 0; }
   function drawTask(now) {
     if (!task) return; if (task.leaving && now - task.leaving > 260 || !task.chip.isConnected) { task = null; return; }
     if (task.until && now > task.until) { task.until = 0; if (task.feel !== task.base) { task.feel = task.base; task.since = now; } }
+    noises(now);
     const box = Marks.boxOf(task.chip), rest = Marks.restBox(task.chip), [ax, ay, as] = rest.h < 44 && rest.w > 90 ? [0.26, 0, 1] : ASIDE[playing] ?? [0, 0, 1], size = clamp(Math.min(rest.h / 54, rest.w / 66), 0.62, 1.5) * as, since = (now - task.since) / 1000, y = clamp(box.y, 170, innerHeight - 40) - box.y + 3 * size;
     const grow = task.leaving ? 1 - (now - task.leaving) / 260 : spring(Math.min(1, (now - task.born) / 380)), pop = 1 + 0.22 * Math.exp(-7 * since) * Math.cos(20 * since), k = Math.max(0.01, grow * pop);
-    const dx = me.x - box.x, dy = me.y - 60 - box.y, far = Math.hypot(dx, dy) || 1, gaze = task.up ? [clamp(dx / far, -1, 1) * 0.4, -1] : [dx / far, clamp(dy / far, -1, 1)], who = { grump: 'clerk', diva: 'diva' }[(scene?.voice ?? VOICES[mood])?.partner] ?? 'star';
+    const dx = me.x - box.x, dy = me.y - 60 - box.y, far = Math.hypot(dx, dy) || 1, gaze = task.up ? [clamp(dx / far, -1, 1) * 0.4, -1] : [dx / far, clamp(dy / far, -1, 1)], who = { grump: 'clerk', diva: 'diva' }[partner()] ?? 'star';
     g.save(); g.translate(box.x, box.y); g.rotate((((parseFloat(task.chip.style.rotate) || 0) + World.degrees(Marks.keyOf(task.chip))) * Math.PI) / 180);
     const small = clamp(Math.min(rest.h, rest.w) / 62, 0.5, 1.15); g.globalAlpha = clamp(grow, 0, 1); Draw.limbs(g, rest.w, rest.h, small * clamp(grow, 0.01, 1.1), task.feel, clamp(y + 6, -rest.h / 2, rest.h / 2 - 6), who); const hair = who === 'diva'; g.translate(ax * rest.w, y + clamp(ay * rest.h, -34, 34) + (hair && !ay ? 9 * size : 0)); // room for her hair
     Draw.mug(g, size * k * (hair ? 0.84 : 1), task.feel, { talk: now < task.talking ? task.mouth?.() ?? 0 : 0, gaze, who, since }); g.restore();
@@ -115,14 +129,15 @@ const Buddy = (() => {
       for (const m of motion) m.effect.setKeyframes([now, now]);
     }, () => { for (const m of motion ?? []) m.cancel(); }, (v) => landed(chip, v));
     const turn = World.push(body, clamp(x - box.x, -box.w / 2, box.w / 2), clamp(y - box.y, -box.h / 2, box.h / 2), (toward[0] / long) * speed, (toward[1] / long) * speed);
+    if (task?.chip === chip && toward[1] < 0 && speed >= 250) once('launch', 400, clamp(speed / 900 / body.mass, 0.15, 1));
     if (!aloud || own || !lasting) return;
     const was = parseFloat(chip.style.rotate) || 0, now = clamp(was + clamp(turn * 1.3, -2.4, 2.4), -3, 3);
     body.a += ((was - now) * TAU) / 360; Marks.tilt(chip, now); // it doesn't jump: it settles into the new angle
   }
   // An event comes down hard: dust shoots out from under it, and the ones around it feel the thump. Those hops are too small to set off more.
   function landed(chip, speed) {
+    if (speed > 150 && chip.isConnected) once('land', speed > 350 ? 70 : 220, clamp((speed - 100) / 700, 0.05, 1)); // every touchdown, softer each bounce
     if (speed < 260 || !chip.isConnected) return; const b = Marks.restBox(chip), k = clamp((speed - 200) / 600, 0.1, 1) * clamp((b.w * b.h) / 18700, 0.6, 1.5);
-    if (k > 0.25) sfx('thud');
     for (let i = 0; i < 4 + 8 * k; i++) { const side = i % 2 ? 1 : -1; World.add({ shape: 'smoke', x: b.x + side * b.w * rand(0.2, 0.5), y: b.bottom, vx: side * rand(40, 190) * k, vy: rand(-45, -5), size: rand(8, 16), life: rand(0.45, 0.9), weight: -0.03, drag: 3.6, color: '#c9b08c', alpha: 0.8 * Math.min(1, k + 0.3) }); }
     for (const other of chips()) { if (other === chip) continue; const o = Marks.restBox(other), d = Math.hypot(o.x - clamp(o.x, b.left, b.right), o.y - clamp(o.y, b.top, b.bottom)) - Math.min(o.w, o.h) / 2; if (d < 90) World.after(Math.max(0, d) / 900, () => hit(other, [o.x + (b.x - o.x) * 0.3, o.top], [0, -1], 95 * k * (1 - Math.max(0, d) / 120))); }
   }
@@ -647,7 +662,7 @@ const Buddy = (() => {
     if (busy) await halt();
     const mine = stage; busy = true; closeMenu();
     scene = Lines.open(mood, !aloud || own); playing = act.name; task = null; rehearse(act);
-    try { await act(...args); await encore(act); await play(350); } catch (e) { if (e !== STOPPED) console.error('Vellum: a move failed', e); } // he still walks home
+    try { await act(...args); await encore(act); await play(350); if (task) once('tuck', 300, pitch()); } catch (e) { if (e !== STOPPED) console.error('Vellum: a move failed', e); } // he still walks home
     finally { Battle.close(); if (task) task.leaving = performance.now(); if (stage === mine) Object.assign(me, { hidden: null, before: null, saddle: null, after: null, rope: null, pull: null, rot: 0, lift: 0, shake: 0, tip: 0, blink: false, quick: false, mouth: null, look: FACES[resting()], pose: STAND }); }
     if (stage !== mine) return;
     try { await walkTo(...spot(), 0.7); me.dir = 1; } catch (e) { if (e !== STOPPED) throw e; }

@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.27.0 (2026-12-26)
+- The event makes its own noises: it gulps, chatters its teeth, yelps, sobs, giggles, grumbles, gasps, sighs and strains, and birds tweet when it's dizzy. High for the heroine, low for the accountant, in between for the diva.
+- It whistles through the air when it's hit, and lands with a thud and a boing that fit how hard it came down. It pops up when he starts on it and tucks itself away when he's done.
+
 ## 0.26.0 (2026-12-26)
 - He walks properly. His knees bent on the wrong leg and his feet slid forward, like a moonwalk; now a foot on the ground stays put. Over longer distances he runs: long steps, both feet off the ground, a skid when he brakes. He turns around instead of flipping over.
 - Events have weight: they stretch in flight, flatten and bounce when they land, kick up dust, and make the events around them hop.

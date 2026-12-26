@@ -1,6 +1,6 @@
 # Vellum for Calendar
 
-Version 0.26.0, last updated December 26, 2026.
+Version 0.27.0, last updated December 26, 2026.
 
 A Chrome extension that gives Google Calendar themes, and can switch them by itself depending on the time or what's on your calendar right now.
 
@@ -70,6 +70,7 @@ A cartoon cowboy who lives in the corner and bosses your events around. He works
 - **Mood** in his menu changes how he talks: Cowboy, Smooth Talker, The Boss, Thirsty and No Shame (both innuendo, nothing explicit), Hothead, or Mood Swings (a mix). When he speaks up on his own, the two spicy moods fall back to his normal lines, in case someone else can see your screen.
 - **Thirsty and No Shame** come with a wah-wah guitar when he struts in, a sleazy saxophone after his last word, pleased noises, a record scratch on "EXCUSE me?!", and now and then suspicious squeaking before he hangs a Wanted poster. In Thirsty the event is a stuffy accountant, in No Shame a soap-opera diva in her fifties with her own organ sting; in all the other moods it's an anime heroine ("KYAAA!", "BAKA!").
 - **The event answers back** and acts: while he works on it, it has a face, arms and legs. It watches him nervously, flinches when hit, then cries, sulks, sees stars or cheers, depending on the move. Its lines are `CRIES` in `lines.js`, its feelings per move are `ACTING` in `buddy.js`, and the drawings are `mug` and `limbs` in `draw.js`.
+- **The event makes noises** for each feeling (gulps, yelps, sobs, giggles, tweeting birds), and when it flies and lands. They follow the Sound button, and stay quiet when he reacts to an event starting. They are `NOISES` in `buddy.js`.
 - **Everything has weight:** he walks, runs and skids to a stop; events bounce when they land and make the ones around them hop; smoke drifts, debris rolls and confetti settles.
 - **Marks stay** on the event (whip marks, craters, posters, campfires, holes) until you press the broom button next to him. They survive a refresh.
 
@@ -95,7 +96,7 @@ No server, account, analytics or tracking. Event titles and times are read from 
 - `ai/`: plays the recordings, and holds the live AI voices, borrowed from the Wren extension. `engine.js` is a hidden page that runs the Kokoro model on the graphics chip. The first use downloads the model from Hugging Face (about 330 MB, then kept); lines and event names never leave the computer. `background.js` connects it to the calendar. The bundled code includes eSpeak NG (GPL-3.0, see `ai/NOTICES.md`)
 - `motion.js`: how people walk, run, speed up and brake. Feet are placed first and the knees follow
 - `physics.js`: weight, speed, spin, bounce and gravity for events, debris, smoke and confetti
-- `sounds.js`: his sound effects, generated in code
+- `sounds.js`: all sound effects, his and the event's, generated in code
 - `buddy.js`, `buddy.css`: the Foreman, his moves and menu
 - `battle.js`: the Battleship game
 - `marks.js`: what he leaves behind
@@ -103,7 +104,7 @@ No server, account, analytics or tracking. Event titles and times are read from 
 - `icons.js`: line icons for his menu and the popup
 - `draw.js`: shared drawing code
 - `content.js`: applies the theme to the page
-- `test/`: tests, run with `node --test`. One fails if any line has no recording by the right character, another if a foot slides while he walks
+- `test/`: tests, run with `node --test`. One fails if any line has no recording by the right character, another if a foot slides while he walks, another if one of the event's feelings has no sound
 - `docs/`: the picture above, taken on a test page with made-up events
 - `assets/`: Rye font (OFL) and the Outlaw wallpaper (see Credits)
 

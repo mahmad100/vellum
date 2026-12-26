@@ -42,6 +42,10 @@ const SOUNDS = (() => {
     v.gain.setValueAtTime(peak, t); v.gain.setValueAtTime(peak, t + length * 0.7); v.gain.linearRampToValueAtTime(0, t + length);
     source.buffer = buffer; source.connect(v).connect(out); source.start(t);
   }
+  // A wordless voice: a buzz shaped by the two resonances of a mouth. `open` is how open the mouth is, in hertz.
+  function vowel(c, out, t, { from, to = from, open = 700, peak, length, attack = 0.03, wobble = 0, rate = 7 }) {
+    for (const [hz, k] of [[open, 1], [open * 2.3, 0.5]]) tone(c, filter(c, out, 'bandpass', hz, 2.2), t, { type: 'sawtooth', from, to, peak: peak * k, length, attack, wobble, rate });
+  }
   // Slow, absent-minded whistling: one voice sliding from note to note, with some breath in it.
   function whistle(c, out, t) {
     const o = c.createOscillator(), v = c.createGain(), w = c.createOscillator(), depth = c.createGain();
@@ -122,6 +126,23 @@ const SOUNDS = (() => {
     scratch: (c, o, t) => { noise(c, o, t, { from: 900, to: 3600, q: 1.6, peak: 0.7, length: 0.16, attack: 0.02 }); noise(c, o, t + 0.15, { from: 3800, to: 500, q: 1.6, peak: 0.8, length: 0.32, attack: 0.02 }); tone(c, filter(c, o, 'bandpass', 1200, 1), t + 0.02, { type: 'sawtooth', from: 280, to: 1100, peak: 0.25, length: 0.14 }); tone(c, filter(c, o, 'bandpass', 1200, 1), t + 0.16, { type: 'sawtooth', from: 1200, to: 120, peak: 0.28, length: 0.3 }); },
     // An old spring, down or up.
     squeak: (c, o, t, up) => tone(c, filter(c, o, 'bandpass', 1500, 1.6), t, { type: 'sawtooth', from: up ? 760 : 1050, to: up ? 1180 : 690, peak: 0.55, length: 0.2, attack: 0.04, wobble: 26, rate: 38 }),
+    // ---- The event itself. p is the pitch of whoever plays it: high for the heroine, low for the accountant. ----
+    wake: (c, o, t, p = 1) => { tone(c, o, t, { from: 190 * p, to: 640 * p, peak: 0.26, length: 0.17, wobble: 30, rate: 22 }); tone(c, o, t + 0.13, { from: 880 * p, peak: 0.1, length: 0.16 }); },
+    tuck: (c, o, t, p = 1) => tone(c, o, t, { from: 620 * p, to: 170 * p, peak: 0.2, length: 0.16 }),
+    gulp: (c, o, t, p = 1) => { tone(c, o, t, { from: 270 * p, to: 130 * p, peak: 0.36, length: 0.13 }); tone(c, o, t + 0.13, { from: 150 * p, to: 360 * p, peak: 0.3, length: 0.12 }); },
+    chatter: (c, o, t, p = 1) => { for (let i = 0; i < 11; i++) noise(c, o, t + i * 0.062, { from: i % 2 ? 2300 : 3000, q: 3, peak: 0.55, length: 0.035, attack: 0.002 }); vowel(c, o, t + 0.05, { from: 430 * p, to: 390 * p, open: 480, peak: 0.16, length: 0.65, attack: 0.1, wobble: 26, rate: 15 }); },
+    yelp: (c, o, t, p = 1) => { vowel(c, o, t, { from: 400 * p, to: 720 * p, open: 850, peak: 0.5, length: 0.11, attack: 0.01 }); vowel(c, o, t + 0.08, { from: 720 * p, to: 330 * p, open: 900, peak: 0.5, length: 0.26, attack: 0.02 }); },
+    sob: (c, o, t, p = 1) => { for (const at of [0, 0.17]) noise(c, o, t + at, { from: 1500, to: 3000, q: 1.6, peak: 0.24, length: 0.14, attack: 0.08 }); [0.42, 0.72, 0.98].forEach((at, i) => vowel(c, o, t + at, { from: (520 - i * 45) * p, to: (400 - i * 45) * p, open: 620, peak: 0.36, length: 0.25, attack: 0.04, wobble: 16, rate: 11 })); },
+    birds: (c, o, t) => { for (let i = 0; i < 6; i++) tone(c, o, t + i * 0.17 + (i % 2 ? -0.05 : 0), { from: rand(2300, 2700), to: rand(3200, 3900), peak: 0.17, length: 0.08, attack: 0.012 }); },
+    grumble: (c, o, t, p = 1) => { [[0, 175], [0.2, 150], [0.36, 185]].forEach(([at, f]) => vowel(c, o, t + at, { from: f * p, to: f * 0.82 * p, open: 430, peak: 0.42, length: 0.19, wobble: 14, rate: 27 })); noise(c, o, t + 0.55, { from: 3600, to: 5200, q: 0.7, peak: 0.12, length: 0.4, attack: 0.04 }); }, // and steam
+    gasp: (c, o, t, p = 1) => { noise(c, o, t, { from: 700, to: 2700, q: 1.3, peak: 0.42, length: 0.36, attack: 0.26 }); vowel(c, o, t + 0.05, { from: 420 * p, to: 640 * p, open: 900, peak: 0.16, length: 0.3, attack: 0.2 }); },
+    giggle: (c, o, t, p = 1) => { for (let i = 0; i < 5; i++) vowel(c, o, t + i * 0.115, { from: (590 + (i % 2) * 70 - i * 18) * p, to: (490 - i * 18) * p, open: 780, peak: 0.36, length: 0.1, attack: 0.012 }); },
+    sparkle: (c, o, t) => [1568, 2093, 2637, 3136].forEach((f, i) => tone(c, o, t + i * 0.075, { from: f, peak: 0.075, length: 0.5, attack: 0.004 })),
+    sigh: (c, o, t, p = 1) => { vowel(c, o, t, { from: 390 * p, to: 240 * p, open: 560, peak: 0.24, length: 0.75, attack: 0.14 }); noise(c, o, t + 0.1, { from: 1100, to: 600, q: 0.9, peak: 0.07, length: 0.7, attack: 0.2 }); },
+    strain: (c, o, t, p = 1) => vowel(c, o, t, { from: 200 * p, to: 290 * p, open: 400, peak: 0.44, length: 0.6, attack: 0.12, wobble: 13, rate: 21 }),
+    // Off it goes, and down it comes. k is how hard, 0 to 1: heavier landings are lower, longer and louder.
+    launch: (c, o, t, k = 0.5) => { tone(c, o, t, { from: 330, to: 620 + 800 * k, peak: 0.13, length: 0.2 + 0.2 * k, attack: 0.03, wobble: 12, rate: 9 }); noise(c, o, t, { from: 500, to: 1900, q: 1, peak: 0.2 * k, length: 0.25, attack: 0.08 }); },
+    land: (c, o, t, k = 0.5) => { tone(c, o, t, { from: 230 - 80 * k, to: 80 - 30 * k, peak: 0.2 + 0.45 * k, length: 0.12 + 0.12 * k, attack: 0.003 }); noise(c, o, t, { type: 'lowpass', from: 1200, to: 200, peak: 0.1 + 0.3 * k, length: 0.09 + 0.1 * k, attack: 0.003 }); tone(c, o, t + 0.03, { type: 'triangle', from: 210 - 60 * k, to: 150 - 45 * k, peak: 0.12 + 0.08 * k, length: 0.22 + 0.2 * k, wobble: 34, rate: 13 }); }, // with a boing in it
     // Soft, low nonsense, about one murmur per syllable, shaped by the two resonances of a mouth.
     mumble: (c, o, t, text = '') => { const count = Math.min(7, Math.max(1, Math.round(text.length / 4.5))), warm = filter(c, o, 'lowpass', 850, 0.5); for (let i = 0; i < count; i++) { const f = rand(108, 140) * (1 - i * 0.015), open = rand(360, 560); for (const [hz, peak] of [[open, 0.26], [open * 2.1, 0.07]]) tone(c, filter(c, warm, 'bandpass', hz, 1.8), t + i * 0.145, { type: 'triangle', from: f * 1.03, to: f * 0.93, peak: peak * 1.5, length: 0.2, attack: 0.06 }); } },
   };
@@ -156,3 +177,4 @@ const Sfx = (() => {
     rest() { context?.suspend(); }, // frees the speakers between moves
   };
 })();
+if (typeof module !== 'undefined') module.exports = { SOUNDS };

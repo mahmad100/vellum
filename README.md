@@ -1,6 +1,6 @@
 # Vellum for Calendar
 
-Version 0.28.0, last updated December 26, 2026.
+Version 0.28.1, last updated December 26, 2026.
 
 A Chrome extension that gives Google Calendar themes, and can switch them by itself depending on the time or what's on your calendar right now.
 
@@ -28,7 +28,7 @@ After changing a file, click the reload arrow on Vellum's card, then refresh the
 
 ## Switching
 
-Click the Vellum icon. Pick a theme to keep it, or turn on **Switch automatically** to use rules:
+Click the Vellum icon. Pick a theme to keep it, or choose **Auto** to use rules:
 
 - **Words:** matches the title of a timed event happening right now. Separate words with commas. Whole words only, in any case.
 - **Time:** a daily time range. It can run past midnight.
@@ -82,7 +82,7 @@ He also reacts when an event starts or the next one is five minutes away. Then h
 
 - **Keyboard:** his hands stretch to every key you press. If both are holding a key, his head and feet help. He only notices keys in the calendar tab. While the keyboard is out, Google's own keyboard shortcuts are off, so a stray key can't delete an event; typing in text boxes works as usual. The button puts it away, so you can reach the events under it.
 - **Moving things:** the first time, they start in the middle of the calendar. The keyboard's place and angle are remembered; **Center it** in Settings puts it back. Drag the keyboard to move it. The brass dial beside the space bar turns it: click for a quarter turn, or turn it to any angle. Let go while it's moving and it slides on. He gets up and walks after it. Drag him to seat him anywhere; his hands still reach. You can throw him, too: he loses his hat, fetches it with a long arm, and presses the keys he lands on. Push the keyboard into him and he's shoved along, or bowled over.
-- **Annoy me** lists his 20 habits, such as counting his money, calling Mama about you and drawing your portrait. He also does them on his own.
+- **Annoy me** lists his 25 habits, such as counting his money, calling Mama about you and drawing you as a potato. He also does them on his own.
 - **Get rid of it** destroys the current event, or the next one, with one of his moves. It's pretend: a tombstone keeps the place, and the event returns with **Bring it back** or when Cowork ends.
 - **Unpredictable:** he does one thing after another, likes the crazy ones best, doesn't stop for your typing, sometimes does something else than you asked, and may get rid of events.
 - **Speaker button** at the end of the bar: mutes everything he does, keys included. It's the same switch as **Sound** in his menu.
@@ -94,7 +94,7 @@ What he says is in his bubble. As a baby he has no words, only soft, lamb-like b
 
 ## Privacy
 
-No server, account, analytics or tracking. Event titles and times are read from the page, stay in the tab's memory, and are never saved or sent. Settings are kept in Chrome sync; the Foreman's marks stay on this computer. The full policy is in [PRIVACY.md](PRIVACY.md).
+No server, account, analytics or tracking. Event titles and times are read from the page, stay on this computer, and are never saved or sent. In Cowork he notices your keys to imitate them, but they are never kept, saved or sent; anyone watching your screen can see them light up. Settings are kept in Chrome sync; the Foreman's marks stay on this computer. The full policy is in [PRIVACY.md](PRIVACY.md).
 
 ## Files
 
@@ -115,19 +115,20 @@ No server, account, analytics or tracking. Event titles and times are read from 
 - `sounds.js`: all sound effects, his and the event's, generated in code
 - `buddy.js`, `buddy.css`: the Foreman, his moves and menu
 - `battle.js`: the Battleship game
-- `cowork.js`: Cowork: the keyboard, his habits (`DO`) and how annoying each level is (`LEVELS`). `banter.js` holds what he says there, by kind of humor
+- `cowork.js`: Cowork: the keyboard, his moods, most of his habits (`DO`) and how annoying each level is (`LEVELS`). `antics.js` holds the big habits: milk, bubbles, crayons and the silly ones. `banter.js` holds what he says there, by kind of humor
 - `marks.js`: what he leaves behind
 - `logo.js`: calendar icon designs
 - `icons.js`: line icons for his menu and the popup
 - `draw.js`: shared drawing code
 - `content.js`: applies the theme to the page
 - `test/`: tests, run with `node --test`. One fails if any line has no recording by the right character, another if a foot slides while he walks, another if one of the event's feelings has no sound
-- `docs/`: the picture above, taken on a test page with made-up events
+- `docs/`: [how Vellum works](docs/architecture.md), [how Cowork works](docs/cowork.md), [testing and adding things](docs/testing.md), and the picture above
+- `tools/playground/`: a stand-in calendar with made-up events, to try and photograph things on
 - `assets/`: Rye font (OFL) and the Outlaw wallpaper (see Credits)
 
 ## Recording new lines
 
-All 875 lines in `lines.js` are recorded; the ones in `banter.js` are not. If you change or add one in `lines.js`, it is mumbled until you record it. In short, from `tools/voices/`:
+All 871 lines in `lines.js`, and four in `buddy.js`, are recorded; the ones in `banter.js` are not. If you change or add one in `lines.js`, it is mumbled until you record it. In short, from `tools/voices/`:
 
 1. Once: make a Python environment, `pip install mlx-audio` (0.6.13 was used) and download `mlx-community/Qwen3-TTS-12Hz-1.7B-VoiceDesign-8bit` (3.1 GB) with `HF_HOME=hf`, so it lands in `tools/voices/hf`. Needs a Mac with Apple silicon. Delete `hf` and the environment afterwards, so they don't sync to OneDrive.
 2. `node script.js ../..` lists every line. A line with `{task}` or `{n}` also needs a version without it under `NAMELESS` in that file.

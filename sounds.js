@@ -46,6 +46,14 @@ const SOUNDS = (() => {
   function vowel(c, out, t, { from, to = from, open = 700, peak, length, attack = 0.03, wobble = 0, rate = 7 }) {
     for (const [hz, k] of [[open, 1], [open * 2.3, 0.5]]) tone(c, filter(c, out, 'bandpass', hz, 2.2), t, { type: 'sawtooth', from, to, peak: peak * k, length, attack, wobble, rate });
   }
+  // A little lamb: a soft, woolly voice behind a mouth that opens and closes. shake is how much it trembles, like a bleat.
+  function bleat(c, out, t, { from, to = from, open = 800, peak, length, shake = 0.3, rate = 9 }) {
+    const wool = filter(c, fade(c, out, t, peak * 0.45, length, Math.min(0.06, length * 0.3)), 'lowpass', 1500, 0.4), trem = c.createGain(), lfo = c.createOscillator(), deep = c.createGain(), bend = c.createGain(), mouth = filter(c, trem, 'bandpass', 380, 0.9);
+    mouth.frequency.setValueAtTime(380, t); mouth.frequency.linearRampToValueAtTime(open, t + length * 0.35); mouth.frequency.linearRampToValueAtTime(420, t + length); // m-eh-m
+    trem.gain.value = 1 - shake / 2; trem.connect(wool); lfo.frequency.value = rate; deep.gain.setValueAtTime(0, t); deep.gain.linearRampToValueAtTime(shake / 2, t + length * 0.4); lfo.connect(deep).connect(trem.gain); bend.gain.value = from * shake * 0.05; lfo.connect(bend);
+    for (const [type, k] of [['triangle', 1], ['sawtooth', 0.28]]) { const o = c.createOscillator(), v = c.createGain(); v.gain.value = k; o.type = type; o.frequency.setValueAtTime(from * 0.94, t); o.frequency.exponentialRampToValueAtTime(from, t + length * 0.25); o.frequency.exponentialRampToValueAtTime(to, t + length); bend.connect(o.frequency); o.connect(v).connect(mouth); o.start(t); o.stop(t + length); }
+    lfo.start(t); lfo.stop(t + length);
+  }
   // Slow, absent-minded whistling: one voice sliding from note to note, with some breath in it.
   function whistle(c, out, t) {
     const o = c.createOscillator(), v = c.createGain(), w = c.createOscillator(), depth = c.createGain();
@@ -143,6 +151,61 @@ const SOUNDS = (() => {
     // Off it goes, and down it comes. k is how hard, 0 to 1: heavier landings are lower, longer and louder.
     launch: (c, o, t, k = 0.5) => { tone(c, o, t, { from: 330, to: 620 + 800 * k, peak: 0.13, length: 0.2 + 0.2 * k, attack: 0.03, wobble: 12, rate: 9 }); noise(c, o, t, { from: 500, to: 1900, q: 1, peak: 0.2 * k, length: 0.25, attack: 0.08 }); },
     land: (c, o, t, k = 0.5) => { tone(c, o, t, { from: 230 - 80 * k, to: 80 - 30 * k, peak: 0.2 + 0.45 * k, length: 0.12 + 0.12 * k, attack: 0.003 }); noise(c, o, t, { type: 'lowpass', from: 1200, to: 200, peak: 0.1 + 0.3 * k, length: 0.09 + 0.1 * k, attack: 0.003 }); tone(c, o, t + 0.03, { type: 'triangle', from: 210 - 60 * k, to: 150 - 45 * k, peak: 0.12 + 0.08 * k, length: 0.22 + 0.2 * k, wobble: 34, rate: 13 }); }, // with a boing in it
+    // ---- The huge keyboard he types along on. ----
+    // A soft, deep "thock": the cap hits the board, the case hums along, and the key ticks as it comes back up.
+    // The key hits the bottom, with a little body under it, and clicks again on the way up.
+    keyClack: (c, o, t) => { const k = rand(0.94, 1.07); noise(c, o, t, { from: 2600 * k, to: 1500, q: 0.8, peak: 0.5, length: 0.03, attack: 0.001 }); noise(c, o, t, { from: 620 * k, to: 380, q: 1.1, peak: 0.5, length: 0.045, attack: 0.001 }); tone(c, o, t, { from: 150 * k, to: 95, peak: 0.09, length: 0.04, attack: 0.002 }); noise(c, o, t + 0.07, { from: 3600 * k, q: 1.4, peak: 0.13, length: 0.016, attack: 0.001 }); },
+    keyType: (c, o, t) => { noise(c, o, t, { from: rand(3000, 3900), to: 1500, q: 0.8, peak: 0.42, length: 0.035, attack: 0.001 }); tone(c, o, t, { type: 'triangle', from: 330, to: 95, peak: 0.28, length: 0.06, attack: 0.002 }); },
+    keyBell: (c, o, t) => { tone(c, o, t, { from: 2350, peak: 0.16, length: 0.9, attack: 0.002 }); tone(c, o, t, { from: 4700, peak: 0.05, length: 0.5, attack: 0.002 }); },
+    keyBanjo: (c, o, t) => pluck(c, o, t, [196, 247, 294, 330, 392, 494, 587][Math.floor(rand(0, 7))], 0.42, 0.7),
+    keyQuack: (c, o, t) => { const f = rand(330, 440); vowel(c, o, t, { from: f * 1.15, to: f * 0.72, open: 1050, peak: 0.42, length: 0.14, attack: 0.012, wobble: 24, rate: 46 }); },
+    keyToot: (c, o, t) => { const f = rand(72, 135); tone(c, filter(c, o, 'bandpass', 420, 0.9), t, { type: 'sawtooth', from: f, to: f * rand(0.7, 1.35), peak: 0.75, length: rand(0.12, 0.34), attack: 0.012, wobble: f * 0.22, rate: rand(24, 38) }); },
+    knock: (c, o, t) => { tone(c, o, t, { from: 420, to: 190, peak: 0.5, length: 0.08, attack: 0.002 }); tone(c, o, t, { from: 1450, to: 1200, peak: 0.12, length: 0.16, attack: 0.002 }); noise(c, o, t, { from: 1800, peak: 0.25, length: 0.03, attack: 0.001 }); },
+    // ---- The baby cowboy ----
+    rip: (c, o, t) => { for (let i = 0; i < 9; i++) noise(c, o, t + i * 0.019, { from: 1700 + i * 260, q: 1.3, peak: 0.5, length: 0.024, attack: 0.001 }); tone(c, o, t + 0.17, { from: 260, to: 900, peak: 0.3, length: 0.12, attack: 0.004 }); },
+    stretch: (c, o, t) => tone(c, o, t, { type: 'triangle', from: 210, to: 430, peak: 0.2, length: 0.3, attack: 0.07, wobble: 9, rate: 24, soft: 900 }),
+    boing: (c, o, t, k = 1) => { tone(c, o, t, { from: 170 * k + 40, to: 340 * k + 50, peak: 0.19, length: 0.26, attack: 0.012, wobble: 26, rate: 17 }); },
+    // A puff of magic, with a little run of bells: up when he gets small, down when he grows again.
+    poof: (c, o, t, up = 1) => { noise(c, o, t, { type: 'lowpass', from: 2600, to: 240, peak: 0.42, length: 0.42, attack: 0.012 }); const bells = [784, 988, 1175, 1568, 1976]; (up > 0.5 ? bells : [...bells].reverse()).forEach((f, i) => { tone(c, o, t + 0.05 + i * 0.055, { from: f, peak: 0.1, length: 0.42, attack: 0.003 }); tone(c, o, t + 0.05 + i * 0.055, { from: f * 3, peak: 0.018, length: 0.18, attack: 0.002 }); }); },
+    unfold: (c, o, t) => { tone(c, o, t, { from: 150, to: 620, peak: 0.26, length: 0.36, attack: 0.05, wobble: 16, rate: 15 }); for (let i = 0; i < 8; i++) noise(c, o, t + 0.1 + i * 0.034, { from: 1300 + i * 120, q: 1.8, peak: 0.24, length: 0.02, attack: 0.001 }); tone(c, o, t + 0.42, { from: 150, to: 82, peak: 0.42, length: 0.13, attack: 0.003 }); },
+    // "Nyah nyah nyah-nyah nyah", the tune every child knows.
+    nyah: (c, o, t) => [[392, 0, 0.2], [330, 0.23, 0.2], [440, 0.46, 0.13], [392, 0.6, 0.18], [330, 0.82, 0.42]].forEach(([f, at, length], i) => bleat(c, o, t + at, { from: f, to: f * 1.03, open: 950, peak: 0.6, length: length + 0.03, shake: i === 4 ? 0.55 : 0.1 })),
+    raspberry: (c, o, t) => { for (let i = 0; i < 26; i++) { const k = Math.sin(((i + 1) / 27) * Math.PI) ** 0.5; noise(c, o, t + i * 0.033 + rand(0, 0.006), { from: rand(330, 520), to: 240, q: 1, peak: 0.1 + 0.62 * k, length: 0.027, attack: 0.003 }); } },
+    wail: (c, o, t) => [[0, 0.8], [1, 0.65], [1.8, 1.1]].forEach(([at, length], i) => { bleat(c, o, t + at, { from: 470 + i * 25, to: 330 - i * 10, open: 980, peak: 0.7, length, shake: 0.7, rate: 7.5 }); noise(c, o, t + at + length, { from: 700, to: 1300, q: 1.2, peak: 0.05, length: 0.14, attack: 0.09 }); }), // sobs, and sniffs in between
+    suck: (c, o, t) => { for (const at of [0, 0.19]) { noise(c, o, t + at, { from: 900, to: 1700, q: 3, peak: 0.13, length: 0.07, attack: 0.03 }); tone(c, o, t + at + 0.06, { from: 330, to: 520, peak: 0.06, length: 0.04, attack: 0.004 }); } },
+    squirt: (c, o, t) => { noise(c, o, t, { from: 2400, to: 4200, q: 1.1, peak: 0.24, length: 0.2, attack: 0.02 }); tone(c, o, t, { from: 620, to: 1250, peak: 0.07, length: 0.12, attack: 0.01 }); },
+    splat: (c, o, t) => { noise(c, o, t, { type: 'lowpass', from: 1500, to: 260, peak: 0.36, length: 0.12, attack: 0.002 }); tone(c, o, t + 0.02, { from: 520, to: 190, peak: 0.14, length: 0.1, attack: 0.004 }); },
+    // The baby has no words, only bleats and hums: one for every few letters, and how he feels is in the tune.
+    babble: (c, o, t, text = '', mood = 'joy') => {
+      const [base, end, length, gap, most, shake] = { joy: [330, 1.12, 0.17, 0.2, 5, 0.15], sad: [345, 0.76, 0.42, 0.47, 3, 0.6], cross: [265, 0.84, 0.19, 0.22, 5, 0.3], shocked: [430, 1.22, 0.2, 0.26, 3, 0.2], sleepy: [235, 0.86, 0.45, 0.6, 2, 0.1] }[mood] ?? [330, 1.12, 0.17, 0.2, 5, 0.15];
+      const count = Math.min(most, Math.max(2, Math.round(String(text).length / 7)));
+      for (let i = 0; i < count; i++) { const last = i === count - 1, f = base * rand(0.93, 1.08) * (i % 2 ? 1.08 : 1); bleat(c, o, t + i * gap + rand(0, 0.02), { from: f, to: f * (last || mood !== 'joy' ? end : rand(0.93, 1.05)), open: rand(620, 980), peak: 0.62, length: length * (last ? 1.9 : 1), shake: last ? Math.max(0.5, shake) : shake }); }
+    },
+    paper: (c, o, t) => { noise(c, o, t, { from: 1500, to: 2600, q: 0.9, peak: 0.13, length: 0.07, attack: 0.015 }); noise(c, o, t + 0.06, { from: 2200, to: 1100, q: 0.9, peak: 0.1, length: 0.09, attack: 0.02 }); },
+    tap: (c, o, t) => { tone(c, o, t, { from: 260, to: 150, peak: 0.14, length: 0.07, attack: 0.004 }); noise(c, o, t, { from: 1100, peak: 0.08, length: 0.03, attack: 0.002 }); },
+// A soap film bursting is hardly more than a tick; big ones are a little lower.
+    bubble: (c, o, t, r = 18) => { noise(c, o, t, { from: 5200 - r * 45, to: 2400, q: 1.2, peak: 0.13, length: 0.022, attack: 0.001 }); tone(c, o, t, { from: 1250 - r * 14, to: 1900 - r * 20, peak: 0.05, length: 0.035, attack: 0.002 }); },
+    breath: (c, o, t, long = 1) => { noise(c, o, t, { from: 620, to: 480, q: 0.7, peak: 0.13, length: long, attack: Math.min(0.2, long * 0.3) }); noise(c, o, t, { from: 1900, to: 1500, q: 0.6, peak: 0.035, length: long, attack: Math.min(0.2, long * 0.3) }); },
+    // Drinking: a wet pull at the teat; and then he swallows, while air glugs into the bottle.
+    suckle: (c, o, t) => { noise(c, o, t, { from: 700, to: 1500, q: 2.2, peak: 0.09, length: 0.13, attack: 0.05 }); noise(c, o, t + 0.13, { from: 2300, peak: 0.05, length: 0.018, attack: 0.002 }); },
+    swig: (c, o, t) => { tone(c, o, t, { from: 185, to: 96, peak: 0.24, length: 0.1, attack: 0.015 }); noise(c, o, t, { type: 'lowpass', from: 420, to: 180, peak: 0.12, length: 0.09, attack: 0.01 }); for (let i = 0; i < 3; i++) { const f = rand(230, 300) + i * 38; tone(c, o, t + 0.13 + i * rand(0.07, 0.1), { from: f, to: f * 1.7, peak: 0.1 - i * 0.02, length: 0.06, attack: 0.01 }); } },
+    ahh: (c, o, t) => { bleat(c, o, t, { from: 330, to: 235, open: 1050, peak: 0.5, length: 0.75, shake: 0.05 }); noise(c, o, t + 0.08, { from: 1300, to: 700, q: 0.7, peak: 0.07, length: 0.75, attack: 0.15 }); },
+    clink: (c, o, t) => { for (const [at, k] of [[0, 1], [0.11, 0.5], [0.19, 0.25]]) { for (const f of [2350, 3720, 5480]) tone(c, o, t + at, { from: f, peak: 0.05 * k, length: 0.13, attack: 0.001 }); tone(c, o, t + at, { from: 420, to: 330, peak: 0.1 * k, length: 0.04, attack: 0.002 }); } },
+    // Wax over paper: a hiss that swells and dies with every movement of his hand, rough because the paper catches the crayon.
+    // One call is one line: how long it takes, how often it changes direction, and how thick it is.
+    crayon: (c, o, t, length = 0.3, turns = 1, width = 2.5) => {
+      const rate = c.sampleRate, size = Math.ceil(rate * length), buffer = c.createBuffer(1, size, rate), d = buffer.getChannelData(0), source = c.createBufferSource(), v = c.createGain(), press = rand(0.8, 1.1); let grain = 0.5, goal = 0.5, wait = 0;
+      for (let i = 0; i < size; i++) { if (--wait <= 0) { wait = rate * rand(0.0006, 0.0035); goal = Math.random() ** 1.6; } grain += (goal - grain) * 0.12; const p = i / size, speed = 0.18 + 0.82 * Math.abs(Math.sin(p * Math.PI * turns)) ** 0.6; d[i] = (Math.random() * 2 - 1) * speed * (0.25 + grain) * Math.min(1, i / 180, (size - i) / 400); }
+      v.gain.value = (0.2 + Math.min(width, 6) * 0.025) * press; v.connect(o); source.buffer = buffer; const body = c.createGain(), hiss = c.createGain(); body.gain.value = 0.8; hiss.gain.value = 0.55; body.connect(v); hiss.connect(v); source.connect(filter(c, body, 'bandpass', 900 + 500 / Math.max(1, width), 0.7)); source.connect(filter(c, hiss, 'bandpass', 3400, 0.5)); source.start(t);
+    },
+    munch: (c, o, t) => { noise(c, o, t, { type: 'lowpass', from: 1300, to: 500, peak: 0.2, length: 0.07, attack: 0.004 }); for (const at of [0.2, 0.36, 0.52]) { noise(c, o, t + at, { from: 620, to: 950, q: 1.6, peak: 0.1, length: 0.07, attack: 0.02 }); tone(c, o, t + at + 0.05, { from: 210, to: 150, peak: 0.05, length: 0.05, attack: 0.01 }); } },
+    achoo: (c, o, t) => { bleat(c, o, t, { from: 520, to: 700, open: 900, peak: 0.6, length: 0.12, shake: 0 }); noise(c, o, t + 0.1, { from: 3400, to: 900, q: 0.5, peak: 0.6, length: 0.42, attack: 0.006 }); bleat(c, o, t + 0.12, { from: 560, to: 240, open: 1200, peak: 0.9, length: 0.4, shake: 0.1 }); },
+    slip: (c, o, t) => { tone(c, o, t, { from: 420, to: 1500, peak: 0.13, length: 0.2, attack: 0.01 }); noise(c, o, t, { from: 1500, to: 3200, q: 2, peak: 0.1, length: 0.16, attack: 0.02 }); },
+    falling: (c, o, t) => tone(c, o, t, { from: 1500, to: 480, peak: 0.1, length: 0.6, attack: 0.03, wobble: 14, rate: 9 }),
+    tada: (c, o, t) => { for (const [at, f] of [[0, 523], [0.13, 523], [0.13, 659], [0.13, 784]]) tone(c, o, t + at, { type: 'triangle', from: f, peak: 0.1, length: at ? 0.5 : 0.11, attack: 0.008 }); },
+    burp: (c, o, t) => bleat(c, o, t, { from: 128, to: 92, open: 620, peak: 1.5, length: 0.6, shake: 0.85, rate: 24 }),
+    ring: (c, o, t) => { for (const at of [0, 0.62]) for (let i = 0; i < 7; i++) tone(c, o, t + at + i * 0.055, { from: i % 2 ? 1175 : 988, peak: 0.09, length: 0.09, attack: 0.004 }); },
+    heehee: (c, o, t) => { for (let i = 0; i < 4; i++) bleat(c, o, t + i * 0.13, { from: 430 - i * 14, to: 385 - i * 14, open: 820, peak: 0.5, length: 0.12, shake: 0 }); },
     // Soft, low nonsense, about one murmur per syllable, shaped by the two resonances of a mouth.
     mumble: (c, o, t, text = '') => { const count = Math.min(7, Math.max(1, Math.round(text.length / 4.5))), warm = filter(c, o, 'lowpass', 850, 0.5); for (let i = 0; i < count; i++) { const f = rand(108, 140) * (1 - i * 0.015), open = rand(360, 560); for (const [hz, peak] of [[open, 0.26], [open * 2.1, 0.07]]) tone(c, filter(c, warm, 'bandpass', hz, 1.8), t + i * 0.145, { type: 'triangle', from: f * 1.03, to: f * 0.93, peak: peak * 1.5, length: 0.2, attack: 0.06 }); } },
   };

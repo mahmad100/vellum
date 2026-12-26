@@ -77,6 +77,7 @@ const World = (() => {
       if (p.shape === 'smoke') continue;
       g.save(); g.globalAlpha = Math.min(1, ((p.life - p.age) / p.life) * 3); g.translate(p.x, p.y); g.fillStyle = p.color;
       if (p.shape === 'spark') { g.strokeStyle = p.color; g.lineWidth = p.size; g.lineCap = 'round'; g.beginPath(); g.moveTo(0, 0); g.lineTo(-p.vx * 0.018, -p.vy * 0.018); g.stroke(); } // streaks along its path
+      else if (p.shape === 'drop') { if (p.vy) { g.rotate(Math.atan2(p.vy, p.vx) - Math.PI / 2); g.scale(1, 1 + Math.min(Math.hypot(p.vx, p.vy) / 700, 0.9)); } else g.scale(1.9, 0.35); g.beginPath(); g.arc(0, 0, p.size, 0, TAU); g.fill(); g.strokeStyle = p.line ?? '#2f7fae'; g.lineWidth = 0.7; g.stroke(); } // long as it falls, flat once it's down
       else if (p.shape === 'shell') { g.rotate(p.turn); g.fillRect(-3.5, -1.5, 7, 3); }
       else if (p.shape === 'paper') { if (p.vy) { g.rotate(p.turn); g.scale(1, Math.cos(p.age * p.sway * 1.7 + p.size)); } else g.scale(1, 0.4); g.fillRect(-p.size / 2, -p.size / 3, p.size, p.size * 0.66); } // lies flat once it's down
       else { g.rotate(p.turn); g.beginPath(); for (const [x, y] of p.edge) g.lineTo(x * p.size, y * p.size); g.closePath(); g.fill(); g.strokeStyle = 'rgb(0 0 0 / 0.35)'; g.lineWidth = 0.8; g.stroke(); }

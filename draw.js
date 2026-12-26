@@ -42,8 +42,9 @@ const Draw = (() => {
     stern: { brow: 1, smile: -0.8 }, calm: { brow: 0, lift: 0.4, smile: 0.1 }, joy: { lift: 1, smile: 1, blush: 0.3, eyes: 'happy' }, smug: { brow: 0.5, lift: 0.5, smile: 0.9, eyes: 'half' },
     wink: { lift: 0.8, smile: 1, blush: 0.6, eyes: 'wink' }, love: { brow: -0.5, lift: 0.8, smile: 0.8, blush: 1, eyes: 'heart' }, hot: { brow: -0.8, lift: 0.8, smile: 0.4, blush: 1, sweat: 1, eyes: 'heart' },
     scared: { brow: -1, lift: 1, smile: -1, sweat: 1, eyes: 'wide' }, shocked: { brow: -0.3, lift: 1.7, smile: -0.4, eyes: 'wide' }, furious: { brow: 1.5, smile: -1, red: 1, eyes: 'wide' },
-    tired: { brow: -0.7, smile: -0.7, eyes: 'half' }, out: { brow: -0.6, smile: -0.9, eyes: 'cross' },
-  }).map(([name, f]) => [name, { brow: 0, lift: 0, smile: 0, red: 0, blush: 0, sweat: 0, eyes: 'dot', ...f }]));
+    tired: { brow: -0.7, smile: -0.7, eyes: 'half' }, out: { brow: -0.6, smile: -0.9, eyes: 'cross' }, puppy: { brow: -1.5, lift: 2.4, smile: -0.2, blush: 1, eyes: 'puppy' },
+    nyah: { brow: 0.3, lift: 1, smile: 0.9, tongue: 1, eyes: 'wink' }, bawl: { brow: -1.5, lift: 0.6, smile: -1, red: 0.35, tears: 1, eyes: 'happy' },
+  }).map(([name, f]) => [name, { brow: 0, lift: 0, smile: 0, red: 0, blush: 0, sweat: 0, tongue: 0, tears: 0, eyes: 'dot', ...f }]));
   // Slides from one face to another; the eyes switch at once, like a blink.
   const blendFace = (a, b, k) => Object.fromEntries(Object.keys(b).map((key) => [key, key === 'eyes' ? b.eyes : mix(a[key], b[key], k)]));
   const HEART = new Path2D('M0 8C-14-2-7-11 0-4 7-11 14-2 0 8z');
@@ -168,20 +169,21 @@ const Draw = (() => {
   // Which look to draw: 'toon' (cowboy.js) or 'stick' (below).
   let style = 'toon';
   const figure = (g, how) => (style === 'toon' && typeof Toon !== 'undefined' ? Toon.figure(g, how) : stick(g, how));
-  function stick(g, { x, y, dir = 1, size = 1.2, pose = STAND, hat = '#7a4a2c', face = FACES.stern, blink = false, rot = 0, tip = 0, mouth = null, talk = 0, gaze = 0, lift = 0 }) {
+  function stick(g, { x, y, dir = 1, size = 1.2, pose = STAND, hat = '#7a4a2c', face = FACES.stern, blink = false, rot = 0, tip = 0, mouth = null, talk = 0, gaze = 0, lift = 0, grab = {}, baby = 0 }) {
+    size *= 1 - baby * 0.36; const to = Object.fromEntries(Object.entries(grab).map(([part, [tx, ty]]) => [part, [(tx - x) / (dir * size), (ty - y + lift) / size]]));
     const reach = ([a, b]) => Math.cos(a) * 15 + Math.cos(b) * 15;
     const hip = [0, -Math.max(reach(pose.legF), reach(pose.legB), 3)];
-    const neck = joint(hip, Math.PI - pose.lean, 25), shoulder = joint(hip, Math.PI - pose.lean, 21), head = joint(neck, Math.PI - pose.lean, 10);
+    const neck = joint(hip, Math.PI - pose.lean, 25), shoulder = joint(hip, Math.PI - pose.lean, 21), head = to.head ?? joint(neck, Math.PI - pose.lean, 10);
     const body = new Path2D();
-    const limb = (from, [a, b], length) => { const mid = joint(from, a, length), end = joint(mid, b, length); body.moveTo(...from); body.quadraticCurveTo(...mid, ...end); return end; };
+    const limb = (from, [a, b], length, goal) => { const mid = joint(from, a, length), end = goal ?? joint(mid, b, length); body.moveTo(...from); body.quadraticCurveTo(...mid, ...end); return end; };
     body.moveTo(...hip); body.lineTo(...neck);
-    limb(hip, pose.legF, 15); limb(hip, pose.legB, 15); limb(shoulder, pose.armB, 11);
-    const hand = limb(shoulder, pose.armF, 11);
+    limb(hip, pose.legF, 15, to.legF); limb(hip, pose.legB, 15, to.legB); limb(shoulder, pose.armB, 11, to.armB); if (to.head) { body.moveTo(...neck); body.lineTo(...head); }
+    const hand = limb(shoulder, pose.armF, 11, to.armF);
     y -= lift; g.save(); g.translate(x, y); g.rotate(rot);
     g.fillStyle = 'rgb(0 0 0 / 0.13)'; if (!rot) { g.beginPath(); g.ellipse(0, 2 + lift, 15 * (1 - Math.min(lift / 80, 0.55)) * size, 3, 0, 0, TAU); g.fill(); }
     g.scale(dir * size, size);
     stroke(g, body, 2.8);
-    g.save(); g.translate(...head); g.scale(1.25, 1.25); visage(g, face, { blink, mouth, talk, gaze });
+    g.save(); g.translate(...head); g.scale(1.25 + baby, 1.25 + baby); visage(g, face, { blink, mouth, talk, gaze });
     if (hat) {
       g.save(); g.translate(0, -7.6 - tip * 9); g.rotate(pose.lean - tip * 0.5);
       g.fillStyle = hat; g.strokeStyle = '#2a1710'; g.lineWidth = 1.2;

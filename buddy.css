@@ -42,6 +42,56 @@ body:has(> #vellum-buddy-menu) #vellum-buddy-canvas { z-index: 2003; } /* keeps 
 #vellum-buddy-hud button:is([aria-pressed="true"], .leave) { background: var(--vl-accent); color: var(--vl-on-accent); }
 #vellum-buddy-hud [aria-pressed="true"] svg { color: inherit; }
 #vellum-buddy-hud output { min-width: 96px; padding: 0 8px; text-align: center; font-weight: 600; font-variant-numeric: tabular-nums; }
+/* Cowork: his keyboard lies in the middle of the calendar, a quarter turn to the right, and runs away from you. The buttons are in a bar at the
+   bottom. All of it stays below Google's own windows, so it never covers a Save button. */
+html.vellum:has(#vellum-buddy-keyboard) #vellum-buddy:focus { outline: 0; }
+#vellum-buddy-keyboard { --edge: #2b1a10; position: fixed; inset: 0; z-index: 20; color: #3a2415; font: 600 11.5px/1.15 system-ui, sans-serif; user-select: none; pointer-events: none; }
+#vellum-buddy-keyboard [hidden] { display: none !important; }
+#vellum-buddy-keyboard .stage { position: absolute; width: 340px; height: 330px; perspective: 900px; perspective-origin: 50% -8%; transform-origin: 50% 100%; filter: drop-shadow(0 12px 12px rgb(40 20 5 / 0.34)); transition: opacity 0.25s, scale 0.35s cubic-bezier(0.3, 1.3, 0.4, 1), visibility 0.3s; }
+#vellum-buddy-keyboard:is(.folded, .away) .stage { scale: 0.2 !important; opacity: 0; visibility: hidden; }
+#vellum-buddy-keyboard .plane { position: absolute; left: 20px; bottom: 12px; width: 300px; height: 640px; transform-origin: 50% 100%; transform: rotateX(56deg); }
+#vellum-buddy-keyboard .deck { position: absolute; left: -170px; top: 170px; box-sizing: border-box; width: 640px; height: 300px; padding: 13px 14px; border: 2.5px solid var(--edge); border-radius: 24px; background: repeating-linear-gradient(1deg, rgb(255 220 170 / 0.06) 0 3px, transparent 3px 11px), linear-gradient(calc(180deg - var(--turn)), #6d4526, #93623a); box-shadow: calc(16px * var(--sx)) calc(16px * var(--sy)) 0 #54331c, calc(16px * var(--sx)) calc(16px * var(--sy)) 0 2.5px var(--edge); transform: rotate(var(--turn)); cursor: grab; touch-action: none; pointer-events: auto; }
+#vellum-buddy-keyboard.folded .deck { pointer-events: none; }
+#vellum-buddy-keyboard .row { display: flex; justify-content: center; gap: 9px; }
+#vellum-buddy-keyboard .row + .row { margin-top: 7px; }
+#vellum-buddy-keyboard i { flex: 1; height: 47px; border-radius: 10px; background: #b99a6c; box-shadow: 0 0 0 1.5px var(--edge), calc(5px * var(--sx)) calc(5px * var(--sy)) 0 1.5px var(--edge); font-style: normal; cursor: pointer; }
+#vellum-buddy-keyboard i b { display: grid; place-items: center; box-sizing: border-box; height: 100%; border-radius: 10px; background: linear-gradient(calc(180deg - var(--turn)), #fffaf0, #f3e4c6); box-shadow: inset calc(2px * var(--sx)) calc(2px * var(--sy)) 0 #fff, inset calc(-5px * var(--sx)) calc(-5px * var(--sy)) 0 #dcc59b; color: #4a2f1b; font: 800 22px ui-rounded, "SF Pro Rounded", system-ui, sans-serif; transform: translate(calc(-3px * var(--sx)), calc(-3px * var(--sy))); transition: transform 0.16s cubic-bezier(0.3, 2.2, 0.5, 1), background-color 0.2s, box-shadow 0.16s; }
+#vellum-buddy-keyboard [data-key="Space"] { flex: 0 0 52%; }
+#vellum-buddy-keyboard i.down b { background: linear-gradient(calc(180deg - var(--turn)), #ffd769, #f6b93b); box-shadow: inset calc(1px * var(--sx)) calc(1px * var(--sy)) 0 #ffeaa8, inset calc(-2px * var(--sx)) calc(-2px * var(--sy)) 0 #d9942a; transform: translate(calc(4px * var(--sx)), calc(4px * var(--sy))); transition-duration: 0.03s; }
+#vellum-buddy-keyboard .dock { position: absolute; left: 50%; bottom: 14px; box-sizing: border-box; width: min(740px, 94vw); transform: translateX(-50%); pointer-events: auto; filter: drop-shadow(0 8px 12px rgb(40 20 5 / 0.3)); transition: translate 0.35s cubic-bezier(0.5, 0, 0.2, 1); animation: vellum-dock 0.45s cubic-bezier(0.2, 1.2, 0.4, 1); }
+#vellum-buddy-keyboard:is(.away, .leaving) .dock { translate: 0 calc(100% + 30px); }
+@keyframes vellum-dock { from { translate: 0 calc(100% + 30px); } }
+#vellum-buddy-keyboard .front { position: relative; display: flex; gap: 6px; padding: 9px 10px 10px; border: 2px solid var(--edge); border-radius: 18px; background: linear-gradient(#8f5d35, #6b4224); box-shadow: inset 0 2px 0 rgb(255 225 180 / 0.35); }
+#vellum-buddy-keyboard button { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; box-sizing: border-box; min-width: 0; height: 46px; padding: 0 3px; border: 0; border-radius: 12px; background: rgb(255 240 214 / 0.13); color: #ffeed2; font: inherit; cursor: pointer; transition: background-color 0.16s, color 0.16s, scale 0.18s cubic-bezier(0.3, 2, 0.5, 1); }
+#vellum-buddy-keyboard button { letter-spacing: -0.3px; }
+#vellum-buddy-keyboard .front .mute { flex: 0 0 42px; }
+#vellum-buddy-keyboard .front .mute span { display: none; }
+#vellum-buddy-keyboard button span { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+#vellum-buddy-keyboard svg { flex: none; width: 19px; height: 19px; transition: scale 0.2s cubic-bezier(0.3, 2, 0.5, 1), rotate 0.2s; }
+/* A brass dial in the wood beside the space bar. It turns with the keyboard, and twice as far. */
+#vellum-buddy-keyboard .turn { position: absolute; right: 46px; bottom: 12px; flex: none; width: 50px; height: 50px; padding: 0; border: 0; border-radius: 50%; background: var(--edge); box-shadow: calc(4px * var(--sx)) calc(4px * var(--sy)) 0 1px var(--edge), 0 0 0 5px rgb(0 0 0 / 0.16); cursor: grab; touch-action: none; }
+#vellum-buddy-keyboard .turn:hover { background: var(--edge); }
+#vellum-buddy-keyboard .turn span { position: absolute; inset: 2px; max-width: none; border-radius: 50%; background: radial-gradient(circle, #ffe9a6 0 34%, #b98a2c 36% 40%, transparent 41%), repeating-conic-gradient(#f3c653 0 9deg, #a87420 9deg 18deg); transform: translate(calc(-3px * var(--sx)), calc(-3px * var(--sy))) rotate(calc(var(--turn) * 2)); transition: filter 0.15s; }
+#vellum-buddy-keyboard .turn span::after { content: ''; position: absolute; left: calc(50% - 2.5px); top: 3px; width: 5px; height: 17px; border-radius: 3px; background: #7a2f1b; }
+#vellum-buddy-keyboard .turn:hover span { filter: brightness(1.14); }
+#vellum-buddy-keyboard.moving, #vellum-buddy-keyboard.moving * { cursor: grabbing; }
+#vellum-buddy-keyboard.moving .stage { filter: drop-shadow(0 26px 20px rgb(40 20 5 / 0.3)); }
+#vellum-buddy-keyboard button:hover { background: rgb(255 240 214 / 0.26); }
+#vellum-buddy-keyboard button:hover svg { scale: 1.15; rotate: -6deg; }
+#vellum-buddy-keyboard button:active { scale: 0.93; }
+#vellum-buddy-keyboard button:focus-visible, #vellum-buddy-keyboard input:focus { outline: 2px solid #f6b93b; }
+#vellum-buddy-keyboard button[aria-pressed="true"] { background: #f6b93b; color: #3a2415; }
+#vellum-buddy-keyboard .panel { gap: 6px; margin-bottom: 8px; padding: 10px; border: 2px solid var(--edge); border-radius: 18px; background: #fdf4e1; animation: vellum-rise 0.28s cubic-bezier(0.2, 1.3, 0.4, 1); }
+#vellum-buddy-keyboard .panel button { background: #f3e4c6; color: #4a2f1b; }
+#vellum-buddy-keyboard .panel button:hover { background: #ffd769; }
+#vellum-buddy-keyboard .habits { display: grid; grid-template-columns: repeat(7, 1fr); }
+#vellum-buddy-keyboard .knobs { display: grid; grid-template-columns: repeat(4, 1fr); align-items: center; }
+#vellum-buddy-keyboard .knobs output { text-align: center; }
+#vellum-buddy-keyboard label { flex: 1; display: flex; flex-direction: column; gap: 4px; min-width: 0; padding: 0 4px; }
+#vellum-buddy-keyboard input { box-sizing: border-box; width: 100%; padding: 5px 9px; border: 1.5px solid #cbb084; border-radius: 9px; background: #fff; color: #3a2415; font: 600 12.5px system-ui, sans-serif; }
+#vellum-buddy-keyboard.asking input { border-color: #c9412f; animation: vellum-wiggle 0.5s ease-in-out 3; }
+#vellum-buddy-keyboard output { flex: none; padding: 0 4px; font-variant-numeric: tabular-nums; }
+@media (max-width: 660px) { #vellum-buddy-keyboard { font-size: 9.5px; } #vellum-buddy-keyboard .habits { grid-template-columns: repeat(5, 1fr); } }
 @keyframes vellum-pop { from { opacity: 0; scale: 0.6; } }
 @keyframes vellum-rise { from { opacity: 0; translate: 0 10px; scale: 0.8; } }
 

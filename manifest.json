@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "Vellum for Calendar",
-  "version": "0.27.0",
+  "version": "0.28.0",
   "description": "Themes for Google Calendar that change with the time of day or what you are working on.",
   "minimum_chrome_version": "116",
   "permissions": [
@@ -39,6 +39,9 @@
         "physics.js",
         "marks.js",
         "battle.js",
+        "banter.js",
+        "antics.js",
+        "cowork.js",
         "logopicker.js",
         "buddy.js",
         "content.js"

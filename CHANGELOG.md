@@ -1,5 +1,21 @@
 # Changelog
 
+## 0.28.0 (2026-12-26)
+- Cowork: the Foreman throws away his moustache, turns into a baby cowboy and pulls a keyboard out of his pocket. He throws it down in the middle of the calendar, sits beside it and mocks you by name, half baby and half office worker, while you work, until the current event ends (or for 25 minutes). His hands stretch to every key you press in the calendar tab; if both are holding a key, his head and feet help.
+- Drag the keyboard, or turn it with the brass dial in its wood, and he gets up and walks after it. It stays where you put it, also next time. Drag him to seat him somewhere else.
+- The keyboard has weight, his arms are elastic, and you can throw him. His mood lasts: he sulks, hums, gets worn out by fast typing or falls asleep.
+- Things touch: the keyboard shoves him or bowls him over, he bounces on the keys and presses them, and events hop when it lands. A hard knock sends his hat flying, and he reaches out to get it back. His arms cast shadows.
+- He learns from how you treat him: he ducks from a fast mouse, or leans in and hugs it. Real tears leave a puddle, hiccups follow, and his eyes jump and widen like real ones.
+- A mute button in the Cowork bar.
+- He bleats softly like a little lamb: happy, sad, cross or sleepy. Click him and he tells Mama on you; keep going and he cries.
+- Pet him by moving the mouse back and forth over him. He celebrates after 100, 250, 500 and every 1,000 keys.
+- Milk that stays level and glugs as he tips the glass bottle. Bubbles that grow on the wand, wobble, drift in the air your mouse stirs, and burst. Seven crayon drawings, drawn line by line with a sound that follows the crayon.
+- Crazier ones: a sneeze that blows the week about, a banana peel, a stampede of cousins, a walk on the ceiling, and his face against the glass.
+- **Antics** sets how often he does something, up to nonstop. Unpredictable keeps going, also while you type. **Leave a mess** keeps what he drops; it's off by default.
+- 25 annoying habits, such as counting his money, throwing paper planes at your events, blowing bubbles you can pop, calling Mama about you, drawing, an impression of you, puppy eyes, a squirt gun, a tantrum that shakes the week and chasing your mouse. You can ask for one, or wait.
+- Four levels of annoyance, three kinds of humor (little brother, sarcastic, drama queen) or all of them, a choice of key sounds (the only thing you hear while you type), and Unpredictable, where he does what he wants.
+- Get rid of it: he puts his moustache back on, pretends to destroy the event with one of his moves and leaves a tombstone. It comes back when you ask, or when Cowork ends.
+
 ## 0.27.0 (2026-12-26)
 - The event makes its own noises: it gulps, chatters its teeth, yelps, sobs, giggles, grumbles, gasps, sighs and strains, and birds tweet when it's dizzy. High for the heroine, low for the accountant, in between for the diva.
 - It whistles through the air when it's hit, and lands with a thud and a boing that fit how hard it came down. It pops up when he starts on it and tucks itself away when he's done.

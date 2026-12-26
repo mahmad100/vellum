@@ -1,6 +1,6 @@
 # Vellum for Calendar
 
-Version 0.27.0, last updated December 26, 2026.
+Version 0.28.0, last updated December 26, 2026.
 
 A Chrome extension that gives Google Calendar themes, and can switch them by itself depending on the time or what's on your calendar right now.
 
@@ -61,7 +61,7 @@ The writing is always visible, also when you share your screen.
 
 A cartoon cowboy who lives in the corner and bosses your events around. He works on whatever is happening now or, if nothing is, the next event today; pick another event in his menu, or drag him onto one. If nothing is left today, or today isn't on screen, the menu says which event he'll use instead.
 
-- **Click** him (or press ⌥F) for his 21 moves. Click him again, or press Esc, to stop a move.
+- **Click** him (or press ⌥F) for his 21 moves and Cowork (below). Click him again, or press Esc, to stop a move.
 - **Battleship** is a small game: pick the cannon, plane, helicopter or nuke (keys 1 to 4) and click the calendar to strike. Four hits sink an event. Press Done or Esc to leave.
 - **Hostage:** a bandit sent by the Deadline ties up the cowboy's beans, guitar and boots until you agree to do the task. Promise twice, because he won't believe you the first time. The beans go first.
 - **At start** in his menu: one random move each time the calendar opens, with sound, silent, or not at all. It leaves no marks, and Thirsty and No Shame use the cowboy's normal lines for it.
@@ -75,6 +75,22 @@ A cartoon cowboy who lives in the corner and bosses your events around. He works
 - **Marks stay** on the event (whip marks, craters, posters, campfires, holes) until you press the broom button next to him. They survive a refresh.
 
 He also reacts when an event starts or the next one is five minutes away. Then he is silent and leaves no marks. Your events only look like they move; he never changes the calendar. Mute him in his menu, or switch him off under **Extras**.
+
+### Cowork
+
+**Cowork with me** in his menu: he throws away his moustache, turns into a baby cowboy, pulls a keyboard out of his pocket, carries it to the middle of the calendar and mocks you while you work, until the current event ends, or for 25 minutes if nothing is on. You can keep using the calendar. **Go away** or Esc ends it.
+
+- **Keyboard:** his hands stretch to every key you press. If both are holding a key, his head and feet help. He only notices keys in the calendar tab. While the keyboard is out, Google's own keyboard shortcuts are off, so a stray key can't delete an event; typing in text boxes works as usual. The button puts it away, so you can reach the events under it.
+- **Moving things:** the first time, they start in the middle of the calendar. The keyboard's place and angle are remembered; **Center it** in Settings puts it back. Drag the keyboard to move it. The brass dial beside the space bar turns it: click for a quarter turn, or turn it to any angle. Let go while it's moving and it slides on. He gets up and walks after it. Drag him to seat him anywhere; his hands still reach. You can throw him, too: he loses his hat, fetches it with a long arm, and presses the keys he lands on. Push the keyboard into him and he's shoved along, or bowled over.
+- **Annoy me** lists his 20 habits, such as counting his money, calling Mama about you and drawing your portrait. He also does them on his own.
+- **Get rid of it** destroys the current event, or the next one, with one of his moves. It's pretend: a tombstone keeps the place, and the event returns with **Bring it back** or when Cowork ends.
+- **Unpredictable:** he does one thing after another, likes the crazy ones best, doesn't stop for your typing, sometimes does something else than you asked, and may get rid of events.
+- **Speaker button** at the end of the bar: mutes everything he does, keys included. It's the same switch as **Sound** in his menu.
+- **Settings:** how often he does things (**Antics**: rarely, sometimes, a lot or nonstop), **Leave a mess** (off: what he drops fades away; on: drawings, paper planes, money, peels and puddles pile up until you turn it off), how annoying he is, his humor, the sound of the keys, the name he calls you, and **Center it**. While you type, the keys are the only sound: his remarks stay in the bubble.
+
+Click him and he tells Mama on you. Keep doing it and he's hurt, and then he cries. Move the mouse back and forth over him to pet him; it also comforts him. He remembers how you treat him for a while: he sulks with his back to you and ducks when your mouse comes at him fast, or he hums, leans over to you and hugs your mouse. Leave him alone and he falls asleep. After 100, 250 and 500 keys, and every 1,000, he celebrates. He only counts them, and forgets the count when Cowork ends.
+
+What he says is in his bubble. As a baby he has no words, only soft, lamb-like bleats that sound happy, sad or cross.
 
 ## Privacy
 
@@ -99,6 +115,7 @@ No server, account, analytics or tracking. Event titles and times are read from 
 - `sounds.js`: all sound effects, his and the event's, generated in code
 - `buddy.js`, `buddy.css`: the Foreman, his moves and menu
 - `battle.js`: the Battleship game
+- `cowork.js`: Cowork: the keyboard, his habits (`DO`) and how annoying each level is (`LEVELS`). `banter.js` holds what he says there, by kind of humor
 - `marks.js`: what he leaves behind
 - `logo.js`: calendar icon designs
 - `icons.js`: line icons for his menu and the popup
@@ -110,7 +127,7 @@ No server, account, analytics or tracking. Event titles and times are read from 
 
 ## Recording new lines
 
-All 875 lines are recorded. If you change or add one in `lines.js`, it is mumbled until you record it. In short, from `tools/voices/`:
+All 875 lines in `lines.js` are recorded; the ones in `banter.js` are not. If you change or add one in `lines.js`, it is mumbled until you record it. In short, from `tools/voices/`:
 
 1. Once: make a Python environment, `pip install mlx-audio` (0.6.13 was used) and download `mlx-community/Qwen3-TTS-12Hz-1.7B-VoiceDesign-8bit` (3.1 GB) with `HF_HOME=hf`, so it lands in `tools/voices/hf`. Needs a Mac with Apple silicon. Delete `hf` and the environment afterwards, so they don't sync to OneDrive.
 2. `node script.js ../..` lists every line. A line with `{task}` or `{n}` also needs a version without it under `NAMELESS` in that file.

@@ -4,21 +4,22 @@ const Buddy = (() => {
   const { FACES, blendFace, TAU, STAND, rand, pick, mix, clamp, ease, spring, walkPose, springPose, stroke, figure, bubble, shout, horse, plane, tool, Rope } = Draw;
 
   const ACTS = [
+    ['keyboard', 'Cowork with me', () => Cowork.run(kit), 'full'],
     ['whip', 'Whip', whip], ['burst', 'Mega whip', ultra], ['plane', 'Airstrike', airstrike], ['dynamite', 'Dynamite', dynamite],
     ['horseshoe', 'Ride through', ride], ['lasso', 'Lasso', lasso], ['poster', 'Wanted poster', poster], ['flame', 'Brand it', brand],
     ['tent', 'Campfire', camp], ['hardhat', 'Send the crew', crew], ['target', 'Duel', duel], ['done', 'It’s done!', celebrate], ['hand', 'Big slap', slap], ['sword', 'Sword', slash], ['dagger', 'Backstab', backstab], ['moon', 'Nap', nap], ['javelin', 'Javelin', javelin, true], ['hostage', 'Hostage', hostage, true],
     ['tree', 'Shootout', shootout, true], ['ship', 'Battleship', () => Battle.run(kit), true], ['car', 'Drive-thru', driveThru, 'full'],
   ];
-  const STOPPED = Symbol('stopped'), TALL = 84; // from his feet to the middle of his head
+  const STOPPED = Symbol('stopped'), SIZE = 1.2, TALL = 84; // from his feet to the middle of his head
 
   let stage, paper, g, ink, handle, broom, menu, me, home, save = () => {}, volume = 50, mood = 'classic', speech = 'mac', scene = null;
   let busy = false, tasks = [], effects = [], lastFrame = 0, scrolledAt = 0;
   let chosen = null;          // key of the event you picked for him; null means whatever is on now or next
   let own = false;            // his opening scene: it can have sound, but leaves nothing behind and keeps it decent
-  let opening = 'sound';
+  let opening = 'sound', coworking = {};
   let aloud = false;          // sounds and lasting marks are only for moves you start
   let last = null, warned = null, quipAt = 0;
-  const sfx = (...args) => { if (aloud) Sfx.play(...args); };
+  const sfx = (...args) => { if (aloud && !Cowork.quiet(args[0])) Sfx.play(...args); };
   const mark = (...args) => { if (aloud && !own) Marks.add(...args); };
 
   // ---------- The event as a character ----------
@@ -165,7 +166,8 @@ const Buddy = (() => {
   // ---------- Building blocks for moves ----------
   const play = (ms, step = () => {}) => new Promise((done, fail) => tasks.push({ start: performance.now(), ms, step, done, fail }));
   // Says a line out loud if voices are on, or mumbles it. Returns how open the mouth is, as it goes.
-  const utter = (text, who, name, tone, feel) => { const mouth = Voice.say(text, who, { quiet: !aloud, name, tone, feel }); if (!mouth.voiced) sfx('mumble', text); return mouth; };
+  const utter = (text, who, name, tone, feel) => { const baby = me.young && who === 'foreman', mouth = Voice.say(text, who, { quiet: !aloud || baby, name, tone, feel }); if (!mouth.voiced) { if (baby) sfx('babble', text, feel); else sfx('mumble', text); } return mouth; };
+  const mouth = (text, ms = 2400) => { const now = performance.now(); me.line = { text, hot: false, from: now, until: now + ms, mouth: Voice.say(text, 'foreman', { quiet: true }) }; }; // only moves his lips
   const say = (text, ms = 2400, hot = false, ...how) => { const now = performance.now(); me.line = { text, hot, from: now, until: now + ms, mouth: utter(text, 'foreman', ...how) }; };
   const readTime = (text) => (Voice.natural && aloud ? 800 + text.length * 58 : Voice.on && aloud ? 1400 + text.length * 72 : 850 + text.length * 42);
   const free = () => (Voice.busy ? play(9000, () => !Voice.busy) : null); // people let each other finish
@@ -649,7 +651,8 @@ const Buddy = (() => {
   const short = (chip) => { const t = titleOf(chip) || 'This'; return t.length > 16 ? `${t.slice(0, 15).trim()}…` : t; };
 
   // What battle.js needs from here.
-  const kit = { get g() { return g; }, get me() { return me; }, play, say, effect, sfx, mark, sparks, puff, explosion, blast, hit, shoot, drop, lead, casing, chips, target, reveal, walkTo, tell, talk, short: (chip) => short(chip) };
+  const toggleSound = () => { save({ sound: !Sfx.on }); Sfx.set(!Sfx.on, volume); Voice.set(Sfx.on ? speech : 'off', volume); };
+  const kit = { toggleSound, loud: (...args) => { if (aloud) Sfx.play(...args); }, get sound() { return Sfx.on; }, get g() { return g; }, get me() { return me; }, get prefs() { return coworking; }, save: (cowork) => { coworking = cowork; save({ cowork }); }, get pointer() { return pointer; }, SIZE, wreck, settle: () => { handle.blur(); }, cast, uncast: () => { if (task) task.leaving = performance.now(); }, mouth, hush: () => { Sfx.hush(); Voice.stop(); }, upcoming: () => { const today = drawn().filter(isToday); return today.length ? todaysLineUp().map((e) => ({ ...e, chip: today.find((c) => c === e.chip) ?? today.find((c) => c.dataset.eventid === e.chip.dataset.eventid) })).filter((e) => e.chip) : []; }, play, say, effect, sfx, mark, sparks, puff, explosion, blast, hit, shoot, drop, lead, casing, chips, target, reveal, walkTo, tell, talk, short: (chip) => short(chip) };
 
   // In the suggestive moods, a sleazy saxophone after his last word, and sometimes a pleased noise.
   async function encore(act) {
@@ -663,7 +666,7 @@ const Buddy = (() => {
     const mine = stage; busy = true; closeMenu();
     scene = Lines.open(mood, !aloud || own); playing = act.name; task = null; rehearse(act);
     try { await act(...args); await encore(act); await play(350); if (task) once('tuck', 300, pitch()); } catch (e) { if (e !== STOPPED) console.error('Vellum: a move failed', e); } // he still walks home
-    finally { Battle.close(); if (task) task.leaving = performance.now(); if (stage === mine) Object.assign(me, { hidden: null, before: null, saddle: null, after: null, rope: null, pull: null, rot: 0, lift: 0, shake: 0, tip: 0, blink: false, quick: false, mouth: null, look: FACES[resting()], pose: STAND }); }
+    finally { Battle.close(); Cowork.close(); if (task) task.leaving = performance.now(); if (stage === mine) tidy(); }
     if (stage !== mine) return;
     try { await walkTo(...spot(), 0.7); me.dir = 1; } catch (e) { if (e !== STOPPED) throw e; }
     busy = false; setTimeout(() => { if (!busy && !menu) Sfx.rest(); }, 2500);
@@ -671,6 +674,15 @@ const Buddy = (() => {
   // Ends the current move, then lets the waiting code finish.
   async function halt() { const old = tasks; tasks = []; Sfx.hush(); Voice.stop(); for (const t of old) t.fail(STOPPED); await null; await new Promise((r) => setTimeout(r)); if (tasks.length) { const back = tasks; tasks = []; for (const t of back) t.fail(STOPPED); await new Promise((r) => setTimeout(r)); } }
   async function stopNow() { const old = tasks; tasks = []; Sfx.hush(); Voice.stop(); for (const t of old) t.fail(STOPPED); tell('stop', null, 1600); }
+
+  // Everything he may have changed about himself during a move goes back to normal.
+  const tidy = () => Object.assign(me, { hidden: null, floor: null, before: null, saddle: null, after: null, rope: null, pull: null, grab: null, voiceAt: null, young: 0, stache: 1, paci: false, peek: null, high: 0, pupil: 1, bare: false, cover: false, grow: SIZE, rot: 0, lift: 0, shake: 0, tip: 0, blink: false, quick: false, mouth: null, look: FACES[resting()], pose: STAND });
+  // For Cowork: one of his own moves at random, on this event. It leaves no marks and keeps it decent, since he may do it unasked.
+  async function wreck(chip) {
+    const act = pick([ultra, airstrike, dynamite, ride, slap, slash, javelin, shootout, driveThru]), was = chosen;
+    chosen = Marks.keyOf(chip); own = true; scene = Lines.open(mood, true); playing = act.name; task = null; rehearse(act);
+    try { await act(); } finally { chosen = was; own = false; if (task) task.leaving = performance.now(); if (stage) tidy(); }
+  }
 
   // ---------- Life on the page ----------
   const spot = () => [clamp(home.x * innerWidth, 30, innerWidth - 30), clamp(home.y * innerHeight, 110, innerHeight - 12)];
@@ -681,7 +693,7 @@ const Buddy = (() => {
   // While you carry him he hangs from the pointer like a pendulum; let go and he swings to a stop.
   function swing(dt) {
     if (me.held && me.grip) {
-      const LONG = TALL, b = me.bob, steps = Math.max(1, Math.round(dt * 240)), h = dt / steps, [fx, fy] = me.pin; me.pin = [...me.grip];
+      const LONG = me.hang ?? TALL, b = me.bob, steps = Math.max(1, Math.round(dt * 240)), h = dt / steps, [fx, fy] = me.pin; me.pin = [...me.grip];
       for (let i = 1; i <= steps; i++) {
         const most = 480 * h, // not enough to swing over the top
            px = mix(fx, me.grip[0], i / steps), py = mix(fy, me.grip[1], i / steps), vx = clamp((b.x - b.px) * 0.992, -most, most), vy = clamp((b.y - b.py) * 0.992, -most, most); b.px = b.x; b.py = b.y; b.x += vx; b.y += vy + World.GRAVITY * h * h;
@@ -691,8 +703,8 @@ const Buddy = (() => {
     } else if (me.loose && !busy) { const n = Math.max(1, Math.ceil(dt * 240)), h = dt / n; for (let i = 0; i < n; i++) { me.spin += (-210 * me.rot - 9 * me.spin) * h; me.rot += me.spin * h; } if (Math.abs(me.rot) < 0.01 && Math.abs(me.spin) < 0.15) { me.rot = me.spin = 0; me.loose = false; } }
   }
   // While he has nothing to do, his eyes follow the pointer.
-  let pointer = null; const watch = (e) => { pointer = e.clientX; };
-  const gaze = () => (busy || pointer === null ? 0 : clamp((pointer - me.x) / 260, -1, 1) * me.dir);
+  let pointer = null; const watch = (e) => { pointer = [e.clientX, e.clientY]; };
+  const gaze = () => (busy || pointer === null ? 0 : clamp((pointer[0] - me.x) / 260, -1, 1) * me.dir);
   // Little things he does while he waits, one every few seconds.
   function idle(now) {
     const b = Math.sin(now / 900), rest = { ...STAND, lean: b * 0.035, armF: [0.2, 0.55 + b * 0.08], armB: [-0.25, 0.15 - b * 0.06] }, turn = Math.floor(now / 6000) % 6, p = (now % 6000) / 2600, on = p < 1 ? Math.sin(p * Math.PI) ** 0.5 : 0; me.yawn = 0; if (!me.loose) me.tip = 0;
@@ -733,7 +745,7 @@ const Buddy = (() => {
       if (!tasks.includes(task)) continue;
       if (over) { tasks = tasks.filter((t) => t !== task); task.done(); }
     }
-    g.save(); me.before?.(); g.restore(); drawTask(now);
+    g.save(); me.floor?.(); g.restore(); g.save(); me.before?.(); g.restore(); drawTask(now);
     let pose = me.pose;
     if (!busy && !me.held) {
       pose = me.hover || menu ? { ...STAND, armF: [2.5 + Math.sin(now / 130) * 0.3, 2.9 + Math.sin(now / 130) * 0.3] } : idle(now);
@@ -743,9 +755,10 @@ const Buddy = (() => {
     me.turn = mix(me.turn ?? me.dir, me.dir, 1 - Math.exp(-dt / 42)); const facing = Math.abs(me.turn) < 0.22 ? 0.22 * me.dir : me.turn; // turns around instead of flipping over
     if (now > (me.blinks ?? 0)) me.blinks = now + (Math.random() < 0.18 ? 260 : rand(1800, 6200)), me.shut = now + 120; // people don't blink like clockwork
     me.seen = blendFace(me.seen, me.look, 1 - Math.exp(-dt / 70));
+    me.growing = (me.growing + (me.grow - me.size) * 0.0031 * Math.min(dt, 34)) * Math.exp(-dt / 62); me.size = Math.max(0.3, me.size + me.growing * Math.min(dt, 34) / 16); me.baby = mix(me.baby, me.young, 1 - Math.exp(-dt / 90)); if (Math.abs(me.baby - me.young) < 0.004) me.baby = me.young; const big = (me.size / SIZE) * (1 - 0.29 * me.baby); // growing overshoots a little, like everything else
     const jitter = me.shake ? rand(-me.shake, me.shake) : 0;
     g.save(); if (me.hidden) { g.beginPath(); g.rect(0, 0, innerWidth, me.hidden); g.clip(); } // only what sticks out above the event
-    const hand = figure(g, { x: me.x + jitter, y: me.y, lift: me.lift ?? 0, dir: facing, pose: me.shown, rot: me.rot, tip: me.tip, mouth: me.mouth, face: me.seen, talk: Math.max(me.yawn ?? 0, me.line?.mouth() ?? 0), gaze: gaze(), blink: me.blink || (me.yawn ?? 0) > 0.4 || now < me.shut, wind: me.wind, flop: me.flop, squash: me.squash }); g.restore();
+    const hand = figure(g, { size: me.size, baby: me.baby, stache: me.stache, paci: me.paci, cover: me.cover, grab: me.grab ?? {}, slack: me.slack, x: me.x + jitter, y: me.y, lift: me.lift ?? 0, dir: facing, pose: me.shown, rot: me.rot, tip: me.tip, mouth: me.mouth, face: me.seen, talk: Math.max(me.yawn ?? 0, me.line?.mouth() ?? 0), gaze: me.peek ?? gaze(), high: me.high ?? 0, pupil: me.pupil ?? 1, ...(me.bare ? { hat: null } : null), blink: me.blink || (me.yawn ?? 0) > 0.4 || now < me.shut, wind: me.wind, flop: me.flop, squash: me.squash }); g.restore();
     if (me.saddle) { g.save(); me.saddle(); g.restore(); }
     if (me.rope) { me.rope.step(hand, dt, me.pull); me.rope.draw(g); }
     g.save(); me.after?.(hand); g.restore();
@@ -755,9 +768,9 @@ const Buddy = (() => {
     if (me.line) {
       if (me.line.mouth.live() && me.line.until < now + 300) me.line.until = now + 300; // the words stay up while he says them
       const { from, until, text, hot } = me.line;
-      if (now < until) bubble(g, text, me.x, me.y - 118, hot, Math.max(0.01, Math.min(spring(Math.min(1, (now - from) / 420)), (until - now) / 140))); else me.line = null;
+      if (now < until) bubble(g, text, ...(me.voiceAt ?? [me.x, me.y - 118 * big]), hot, Math.max(0.01, Math.min(spring(Math.min(1, (now - from) / 420)), (until - now) / 140))); else me.line = null;
     }
-    handle.style.translate = `${me.x - 36}px ${me.y - 118}px`;
+    handle.style.translate = `${me.x - 36}px ${me.y - 118}px`; handle.style.scale = big; handle.style.pointerEvents = Cowork.open && (me.hidden || big > 3.3) ? 'none' : ''; // when he's huge he doesn't catch the clicks meant for what's behind him
     const hide = busy || me.held || Boolean(menu) || !Marks.count; if (broom.hidden !== hide) broom.hidden = hide;
     broom.style.translate = `${me.x + 30}px ${me.y - 34}px`;
   }
@@ -807,7 +820,7 @@ const Buddy = (() => {
     };
     const start = make('select', { ariaLabel: 'What he does when the calendar opens' }); start.append(...[['sound', 'A random scene, with sound'], ['silent', 'A random scene, silent'], ['off', 'Nothing']].map(([id, name]) => new Option(name, id, false, id === opening)));
     start.onchange = () => { opening = start.value; save({ opening }); };
-    mute.onclick = () => { save({ sound: !Sfx.on }); Sfx.set(!Sfx.on, volume); label(); Voice.set(Sfx.on ? speech : 'off', volume); }; label();
+    mute.onclick = () => { toggleSound(); label(); }; label();
     menu.append(make('label', { className: 'target' }, make('span', { textContent: 'Work on' }), select), make('label', { className: 'target' }, make('span', { textContent: 'Mood' }), moods), make('label', { className: 'target' }, make('span', { textContent: 'Voice' }), voices), make('label', { className: 'target' }, make('span', { textContent: 'At start' }), start), grid, make('div', { className: 'foot' }, make('button', { type: 'button', className: 'clean', disabled: !Marks.count, onclick: () => { aloud = true; perform(cleanUp); } }, icon('broom'), 'Clean up'), make('button', { type: 'button', className: 'logo', onclick: () => { closeMenu(); LogoPicker.open(); } }, icon('calendar'), 'Logo'), mute));
     document.body.append(menu);
     const w = menu.offsetWidth, h = menu.offsetHeight, right = me.x + 44 + w < innerWidth - 8, x = right ? me.x + 44 : Math.max(8, me.x - 44 - w), y = clamp(me.y - h + 10, 8, innerHeight - h - 8);
@@ -818,6 +831,7 @@ const Buddy = (() => {
   const typing = (e) => e.target.closest?.('input, textarea, select, [contenteditable="true"]');
   function keys(e) {
     if (!typing(e) && !e.metaKey && !e.ctrlKey && !e.altKey && Battle.key(e)) { e.preventDefault(); e.stopPropagation(); }
+    else if (e.key === 'Escape' && Cowork.open && typing(e)) return; // that Esc is for the text box
     else if (e.key === 'Escape' && (menu || busy) && aloud) { if (menu) closeMenu(true); else stopNow(); e.stopPropagation(); e.preventDefault(); }
     else if (e.altKey && e.code === 'KeyF' && !typing(e)) { e.preventDefault(); e.stopPropagation(); if (busy) stopNow(); else openMenu(); }
   }
@@ -829,34 +843,37 @@ const Buddy = (() => {
     let from = null, over = null;
     const under = (e) => document.elementsFromPoint(e.clientX, e.clientY).map((n) => n.closest('[role="main"] [role="gridcell"][data-column-index] [data-eventchip][role="button"]')).find(Boolean) ?? null;
     const highlight = (chip) => { if (chip === over) return; if (over) delete over.dataset.vellumDrop; over = chip; if (chip) chip.dataset.vellumDrop = ''; };
-    handle.onpointerenter = () => { me.hover = true; }; handle.onpointerleave = () => { me.hover = false; me.settle = performance.now() + 400; };
-    handle.onpointerdown = (e) => { if (e.button === 0 && !busy) { from = [e.clientX, e.clientY]; handle.setPointerCapture(e.pointerId); } };
+    const hint = handle.title; handle.onpointerenter = () => { me.hover = true; handle.title = Cowork.open ? '' : hint; }; handle.onpointerleave = () => { me.hover = false; me.settle = performance.now() + 400; };
+    handle.onpointerdown = (e) => { if (e.button === 0 && (!busy || Cowork.open)) { from = [e.clientX, e.clientY]; handle.setPointerCapture(e.pointerId); } };
     handle.onpointermove = (e) => {
+      if (!from && Cowork.open) return Cowork.pet(e);
       if (!from || (!me.held && Math.hypot(e.clientX - from[0], e.clientY - from[1]) < 6)) return;
-      if (!me.held) { me.held = true; aloud = true; me.grip = me.pin = [e.clientX, e.clientY]; me.bob = { x: e.clientX, y: e.clientY + TALL, px: e.clientX, py: e.clientY + TALL }; closeMenu(); tell('grab', null, 2500, true); }
-      const t = performance.now() / 90; me.grip = [e.clientX, e.clientY];
+      const working = Cowork.open; if (!me.held && working && !Cowork.lift()) return; if (!me.held && !working) me.hang = null;
+      if (!me.held) { me.held = true; aloud = true; me.grip = me.pin = [e.clientX, e.clientY]; const y = e.clientY + (me.hang ?? TALL); me.bob = { x: e.clientX, y, px: e.clientX, py: y }; closeMenu(); if (!working) tell('grab', null, 2500, true); }
+      const t = performance.now() / 90; me.grip = [e.clientX, e.clientY]; me.gripAt = performance.now();
       Object.assign(me, { pose: { lean: 0, armF: [2.7 + Math.sin(t) * 0.3, 2.9], armB: [-2.7, -2.9 - Math.sin(t) * 0.3], legF: [Math.sin(t) * 0.6, 0.2], legB: [-Math.sin(t) * 0.6, -0.2] } });
-      highlight(under(e));
+      if (!working) highlight(under(e));
     };
     handle.onpointerup = handle.onpointercancel = (e) => {
       from = null; if (!me.held) return;
       const chip = e.type === 'pointerup' ? over : null; highlight(null);
+      if (Cowork.open) { Object.assign(me, { held: false, moved: true }); Cowork.sit(); return; }
       Object.assign(me, { held: false, moved: true, loose: true, pose: STAND, settle: performance.now() + 600 });
       if (chip) { chosen = Marks.keyOf(chip); nudge(chip); tell('drop', chip); openMenu(); return; }
       home = { x: me.grip[0] / innerWidth, y: Math.min(me.grip[1] + TALL, innerHeight - 12) / innerHeight }; [me.x, me.y] = spot(); tell('home'); save({ buddyHome: home });
     };
-    handle.onclick = () => { if (me.moved) me.moved = false; else if (busy) stopNow(); else openMenu(); };
+    handle.onclick = () => { if (me.moved) me.moved = false; else if (Cowork.open) Cowork.poke(); else if (busy) stopNow(); else openMenu(); };
     handle.oncontextmenu = (e) => { e.preventDefault(); if (!busy) openMenu(); };
     broom = document.createElement('button'); Object.assign(broom, { id: 'vellum-buddy-broom', type: 'button', title: 'Clean up his mess', ariaLabel: 'Clean up his mess', hidden: true, onclick: () => { aloud = true; perform(cleanUp); } }); broom.append(icon('broom'));
   }
 
   function start(settings, saveSettings) {
     if (!me?.held) home = settings.buddyHome;
-    Draw.style = settings.look; volume = settings.volume; mood = settings.mood; speech = settings.voice; opening = settings.opening; save = saveSettings;
+    Draw.style = settings.look; volume = settings.volume; mood = settings.mood; speech = settings.voice; opening = settings.opening; coworking = settings.cowork; save = saveSettings;
     if (stage || !document.body) return;
     paper = document.createElement('canvas'); paper.id = 'vellum-buddy-marks'; ink = paper.getContext('2d');
     stage = document.createElement('canvas'); stage.id = 'vellum-buddy-canvas'; g = stage.getContext('2d');
-    me = { dir: 1, pose: STAND, shown: STAND, line: null, rot: 0, tip: 0, mouth: null, look: FACES[resting()], seen: FACES[resting()], settle: 0, speed: {}, wind: 0, flop: 0, flopping: 0, squash: 0, squashing: 0, was: null, vx: 0, vy: 0 };
+    me = { size: SIZE, grow: SIZE, growing: 0, baby: 0, young: 0, stache: 1, paci: false, peek: null, dir: 1, pose: STAND, shown: STAND, line: null, rot: 0, tip: 0, mouth: null, look: FACES[resting()], seen: FACES[resting()], settle: 0, speed: {}, wind: 0, flop: 0, flopping: 0, squash: 0, squashing: 0, was: null, vx: 0, vy: 0 };
     [me.x, me.y] = spot(); tasks = []; effects = []; busy = false; quipAt = Date.now() + 5 * 60_000;
     Marks.load(); makeHandle(); document.body.append(paper, stage, handle, broom);
     addEventListener('pointerdown', outside, true); addEventListener('keydown', keys, true); addEventListener('scroll', scrolled, { capture: true, passive: true }); addEventListener('pointermove', watch, { capture: true, passive: true });
@@ -864,7 +881,7 @@ const Buddy = (() => {
   }
   function stop() {
     if (!stage) return;
-    closeMenu(); Voice.stop(); Battle.close(); World.clear(); Marks.hide(); for (const e of [stage, paper, handle, broom]) e.remove(); stage = null; busy = false; tasks = []; Sfx.rest();
+    closeMenu(); Voice.stop(); Battle.close(); Cowork.close(); World.clear(); Marks.hide(); for (const e of [stage, paper, handle, broom]) e.remove(); stage = null; busy = false; tasks = []; Sfx.rest();
     removeEventListener('pointerdown', outside, true); removeEventListener('keydown', keys, true); removeEventListener('scroll', scrolled, true); removeEventListener('pointermove', watch, true);
   }
 
@@ -889,5 +906,5 @@ const Buddy = (() => {
     else if (Date.now() > quipAt) { quipAt = Date.now() + rand(6, 12) * 60_000; tell('quip', null, 4500); }
   }
 
-  return { start, stop, notice, greet, get moving() { return busy; } };
+  return { start, stop, notice, greet, get moving() { return busy && !Cowork.calm; } };
 })();

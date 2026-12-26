@@ -8,11 +8,13 @@ Last updated: December 26, 2026
 
 Vellum runs only on `calendar.google.com`. It reads the titles and times of the events shown on the page, to follow your word rules, show what's now and next, and let the Foreman work on an event. Titles stay in the tab's memory. They are never saved and never sent anywhere. Vellum doesn't use Google's API, doesn't ask for access to your Google account, and never changes your calendar.
 
+During Cowork, while his keyboard is out, Vellum notices which key you press in the calendar tab, only to decide where the Foreman's hands go. Keys are never kept, saved or sent. It can't see keys you press in other tabs or apps.
+
 ## What Vellum stores
 
 | What | Where | Leaves this computer? |
 |---|---|---|
-| Your settings: theme, rules and their words, the writing beside the logo, sound, mood | Chrome sync storage | Yes, if you use Chrome sync: Google carries them to your other computers |
+| Your settings: theme, rules and their words, the writing beside the logo, sound, mood, Cowork choices, the name he calls you and where his keyboard is | Chrome sync storage | Yes, if you use Chrome sync: Google carries them to your other computers |
 | The Foreman's marks (such as whip marks and posters) and which event they're on | Chrome local storage | No |
 
 Marks are saved with Google's ID for the event, not its title. That ID can contain the address of the calendar it belongs to. The broom button removes all marks. Removing Vellum from Chrome deletes everything it stored on the computer.

@@ -115,9 +115,15 @@ function upNext(now, events) {
   return { current, next };
 }
 
+// The order the Foreman goes through today: what's on now, then everything still to come, soonest first.
+function lineUp(now, events) {
+  const { current } = upNext(now, events), later = events.filter((e) => e.title.trim() && e.start > now).sort((a, b) => a.start - b.start);
+  return current ? [current, ...later] : later;
+}
+
 function duration(minutes) {
   const h = Math.floor(minutes / 60), m = minutes % 60;
   return [h && `${h}h`, (m || !h) && `${m}m`].filter(Boolean).join(' ');
 }
 
-if (typeof module !== 'undefined') module.exports = { THEMES, CLUTTER, DEFAULTS, upNext, duration, inTimeRange, matchedWord, pickTheme };
+if (typeof module !== 'undefined') module.exports = { THEMES, CLUTTER, DEFAULTS, upNext, lineUp, duration, inTimeRange, matchedWord, pickTheme };

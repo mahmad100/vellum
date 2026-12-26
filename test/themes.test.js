@@ -1,7 +1,7 @@
 // Run with: node --test
 const test = require('node:test');
 const assert = require('node:assert');
-const { THEMES, CLUTTER, DEFAULTS, upNext, duration, inTimeRange, matchedWord, pickTheme } = require('../themes.js');
+const { THEMES, CLUTTER, DEFAULTS, upNext, lineUp, duration, inTimeRange, matchedWord, pickTheme } = require('../themes.js');
 const at = (h, m = 0) => h * 60 + m;
 const pick = (now, events = [], changes = {}) => pickTheme({ ...DEFAULTS, ...changes }, now, events).theme;
 
@@ -43,6 +43,12 @@ test('up next picks the newest current event and the soonest later one', () => {
   assert.deepEqual(upNext(at(20, 5), [later, long, short]), { current: short, next: later });
   assert.deepEqual(upNext(at(9), []), { current: null, next: null });
   assert.deepEqual([duration(5), duration(60), duration(115), duration(0)], ['5m', '1h', '1h 55m', '0m']);
+});
+test('with nothing on, the Foreman goes to the next event, not the last one', () => {
+  const [lunch, study, gym, late] = [[12, 13], [13, 17], [17, 18], [22, 24]].map(([s, e], i) => ({ title: `${i}`, start: at(s), end: at(e) }));
+  assert.deepEqual(lineUp(at(10), [late, gym, study, lunch]), [lunch, study, gym, late]);
+  assert.deepEqual(lineUp(at(14), [late, gym, study, lunch]), [study, gym, late]);
+  assert.deepEqual(lineUp(at(24), [lunch, late]), []);
 });
 test('every declutter option has a style', () => {
   const css = require('node:fs').readFileSync(`${__dirname}/../theme.css`, 'utf8');

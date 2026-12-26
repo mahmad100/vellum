@@ -11,10 +11,8 @@ const Draw = (() => {
 
   // Angles: 0 points down, positive swings forward. Each limb is [upper, lower].
   const STAND = { lean: 0, armF: [0.25, 0.5], armB: [-0.3, -0.1], legF: [0.14, 0.06], legB: [-0.16, -0.1] };
-  const walkPose = (t) => {
-    const s = Math.sin(t), c = Math.cos(t);
-    return { lean: 0.13, armF: [-s * 0.7, -s * 0.7 + 0.6], armB: [s * 0.7, s * 0.7 + 0.6], legF: [s * 0.62, s * 0.5 - Math.max(0, -c) * 0.9], legB: [-s * 0.62, -s * 0.5 - Math.max(0, c) * 0.9] };
-  };
+  // A walking pose after t steps of 13.4 px, for people drawn at normal size.
+  const walkPose = (t) => Motion.gait(t / TAU, 42).pose;
   // Moves pose a towards pose b, so changes flow instead of jumping.
   function blend(a, b, k) {
     const limb = (n) => [mix(a[n][0], b[n][0], k), mix(a[n][1], b[n][1], k)];
@@ -170,7 +168,7 @@ const Draw = (() => {
   // Which look to draw: 'toon' (cowboy.js) or 'stick' (below).
   let style = 'toon';
   const figure = (g, how) => (style === 'toon' && typeof Toon !== 'undefined' ? Toon.figure(g, how) : stick(g, how));
-  function stick(g, { x, y, dir = 1, size = 1.2, pose = STAND, hat = '#7a4a2c', face = FACES.stern, blink = false, rot = 0, tip = 0, mouth = null, talk = 0, gaze = 0 }) {
+  function stick(g, { x, y, dir = 1, size = 1.2, pose = STAND, hat = '#7a4a2c', face = FACES.stern, blink = false, rot = 0, tip = 0, mouth = null, talk = 0, gaze = 0, lift = 0 }) {
     const reach = ([a, b]) => Math.cos(a) * 15 + Math.cos(b) * 15;
     const hip = [0, -Math.max(reach(pose.legF), reach(pose.legB), 3)];
     const neck = joint(hip, Math.PI - pose.lean, 25), shoulder = joint(hip, Math.PI - pose.lean, 21), head = joint(neck, Math.PI - pose.lean, 10);
@@ -179,8 +177,8 @@ const Draw = (() => {
     body.moveTo(...hip); body.lineTo(...neck);
     limb(hip, pose.legF, 15); limb(hip, pose.legB, 15); limb(shoulder, pose.armB, 11);
     const hand = limb(shoulder, pose.armF, 11);
-    g.save(); g.translate(x, y); g.rotate(rot);
-    g.fillStyle = 'rgb(0 0 0 / 0.13)'; if (!rot) { g.beginPath(); g.ellipse(0, 2, 15 * size, 3, 0, 0, TAU); g.fill(); }
+    y -= lift; g.save(); g.translate(x, y); g.rotate(rot);
+    g.fillStyle = 'rgb(0 0 0 / 0.13)'; if (!rot) { g.beginPath(); g.ellipse(0, 2 + lift, 15 * (1 - Math.min(lift / 80, 0.55)) * size, 3, 0, 0, TAU); g.fill(); }
     g.scale(dir * size, size);
     stroke(g, body, 2.8);
     g.save(); g.translate(...head); g.scale(1.25, 1.25); visage(g, face, { blink, mouth, talk, gaze });

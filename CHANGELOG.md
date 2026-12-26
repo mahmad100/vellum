@@ -1,5 +1,16 @@
 # Changelog
 
+## 0.26.0 (2026-12-26)
+- He walks properly. His knees bent on the wrong leg and his feet slid forward, like a moonwalk; now a foot on the ground stays put. Over longer distances he runs: long steps, both feet off the ground, a skid when he brakes. He turns around instead of flipping over.
+- Events have weight: they stretch in flight, flatten and bounce when they land, kick up dust, and make the events around them hop.
+- Explosions have a fireball that cools from white to red, soft smoke that drifts and thins out, and embers. Debris is jagged, rolls and comes to rest. Confetti flutters down and stays on the ground.
+- He blinks at uneven moments, his shadow stays on the ground when he jumps, and he swings to a stop when you let go of him.
+
+## 0.25.1 (2026-12-26)
+- With nothing on right now, the Foreman goes to the next event today. He used to go to the last one. “Whatever’s next today” in his menu now names it.
+- Choosing an event in his menu always shows it: he scrolls to it, outlines it and nudges it, also when it was already chosen.
+- Very short events count as next. When nothing is left today, or today isn't on screen, the menu says so and names the event he'll use instead.
+
 ## 0.25.0 (2026-12-26)
 - The event is now a character: a face, arms and legs, with 11 feelings, before, during and after each move.
 - Hostage makes sense: the bandit works for the Deadline and takes the cowboy's own beans, guitar and boots. The event joins in, and nobody stands in front of it.

@@ -37,3 +37,14 @@ test('many hits at once cannot throw it out of view', () => {
   for (let i = 0; i < 120; i++) World.step(1 / 60);
   assert.ok(up > 150 && up < 230, `up ${up}`);
 });
+test('a hard landing bounces, flattens and reports how hard it was; a soft one just settles', () => {
+  const fall = (push) => { World.clear(); let lands = [], flat = 0, ended = false; const b = World.body('a', 170, 110, (x, y, a, s) => { flat = Math.max(flat, s); }, () => { ended = true; }, (v) => lands.push(v)); World.push(b, 0, 0, 0, push); for (let i = 0; i < 240 && !ended; i++) World.step(1 / 60); return { lands, flat, ended }; };
+  const hard = fall(-700), soft = fall(-120);
+  assert.ok(hard.lands.length >= 2 && hard.lands[1] < hard.lands[0] * 0.4, `${hard.lands}`); assert.ok(hard.flat > 0.03 && hard.flat < 0.2, `flat ${hard.flat}`);
+  assert.equal(soft.lands.length, 1); assert.ok(hard.ended && soft.ended);
+});
+test('debris comes to rest on the floor', () => {
+  World.clear(); World.add({ x: 0, y: 0, vx: 200, vy: -200, shape: 'chunk', weight: 1, drag: 0.5, life: 9, floor: 50 }); let last; const g = new Proxy({}, { get: (_, k) => (k === 'translate' ? (x, y) => { last = [x, y]; } : () => {}), set: () => true });
+  for (let i = 0; i < 180; i++) World.step(1 / 60); World.draw(g); const at = last; for (let i = 0; i < 30; i++) World.step(1 / 60); World.draw(g);
+  assert.ok(Math.abs(last[1] - 50) < 0.5 && Math.abs(last[0] - at[0]) < 1); World.clear();
+});

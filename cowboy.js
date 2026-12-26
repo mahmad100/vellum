@@ -18,11 +18,11 @@ const Toon = (() => {
 
   // Draws one standing at (x, y) and returns where the front hand is on screen. wind blows the scarf back, flop swings
   // the hat, squash flattens him when he lands.
-  function figure(g, { x, y, dir = 1, size = 1.2, pose = STAND, hat = '#7a4a2c', face = FACES.stern, blink = false, rot = 0, tip = 0, mouth = null, talk = 0, gaze = 0, wind = 0, flop = 0, squash = 0, outfit = BY_HAT[hat] ?? 'foreman' }) {
+  function figure(g, { x, y, dir = 1, size = 1.2, pose = STAND, hat = '#7a4a2c', face = FACES.stern, blink = false, rot = 0, tip = 0, mouth = null, talk = 0, gaze = 0, wind = 0, flop = 0, squash = 0, lift = 0, outfit = BY_HAT[hat] ?? 'foreman' }) {
     const o = OUTFITS[outfit], now = performance.now(), reach = ([a, b]) => Math.cos(a) * 15 + Math.cos(b) * 15, up = Math.PI - pose.lean;
     const hip = [0, -Math.max(reach(pose.legF), reach(pose.legB), 3) - 5], neck = joint(hip, up, 25), shoulder = joint(hip, up, 20.5), head = joint(neck, up - (pose.lean > 0.5 ? 0.15 : 0), 11 + talk * 0.8);
-    g.save(); g.translate(x, y); g.rotate(rot);
-    if (!rot) { g.fillStyle = 'rgb(0 0 0 / 0.2)'; g.beginPath(); g.ellipse(0, 1, 17 * size * (1 + squash), 3.4, 0, 0, TAU); g.fill(); }
+    y -= lift; g.save(); g.translate(x, y); g.rotate(rot);
+    if (!rot) { g.fillStyle = 'rgb(0 0 0 / 0.2)'; g.beginPath(); g.ellipse(0, 1 + lift, 17 * (1 - Math.min(lift / 80, 0.55)) * size * (1 + squash), 3.4, 0, 0, TAU); g.fill(); }
     g.scale(dir * size * (1 + squash * 0.6), size * (1 - squash)); g.lineCap = g.lineJoin = 'round';
 
     // Everything is collected first, so one light halo can go behind the whole body.

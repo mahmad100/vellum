@@ -24,6 +24,9 @@ function todaysEvents(date) {
   return seen.events;
 }
 
+// What the Foreman should work on, first choice first. Worked out fresh, so it's never a minute old.
+const todaysLineUp = (now = new Date()) => lineUp(now.getHours() * 60 + now.getMinutes(), todaysEvents(now));
+
 // The calendar icon and its name, top left. .gb_jd is Google's generated class for the pair.
 function drawHeaderLogo(date) {
   const holder = document.querySelector('header .gb_jd > img')?.parentElement, label = holder?.querySelector(':scope > span');

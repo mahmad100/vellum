@@ -13,7 +13,7 @@ const Buddy = (() => {
 
   let stage, paper, g, ink, handle, broom, menu, me, home, save = () => {}, volume = 50, mood = 'classic', speech = 'mac', scene = null;
   let busy = false, tasks = [], effects = [], lastFrame = 0, scrolledAt = 0;
-  let chosen = null;          // key of the event you picked for him; null means whatever is on now
+  let chosen = null;          // key of the event you picked for him; null means whatever is on now or next
   let own = false;            // his opening scene: it can have sound, but leaves nothing behind and keeps it decent
   let opening = 'sound';
   let aloud = false;          // sounds and lasting marks are only for moves you start
@@ -59,12 +59,17 @@ const Buddy = (() => {
     for (let i = 0; i < count; i++) { const a = main + rand(-1, 1), v = rand(120, 520) * power; World.add({ x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v, color, size: rand(2, 5), shape: 'chunk', life: rand(0.9, 1.7), weight: 1, drag: 0.5, floor: floor + rand(-6, 8) }); }
   }
   function puff(x, y, size = 1, color = '#4a4541') {
-    const puffs = Array.from({ length: 7 }, () => [rand(-24, 24) * size, rand(-18, 12) * size, rand(9, 18) * size]);
-    effect(1300, (p) => { g.fillStyle = color; for (const [px, py, r] of puffs) { g.globalAlpha = 0.45 * (1 - ease(p)); g.beginPath(); g.arc(x + px * (1 + p), y + py - 50 * ease(p), r * (0.6 + ease(p)), 0, TAU); g.fill(); } });
+    for (let i = 0; i < (size < 0.4 ? 3 : 7 + 7 * size); i++) { const a = rand(0, TAU), v = rand(20, 190) * size; World.add({ shape: 'smoke', x: x + Math.cos(a) * 14 * size, y: y + Math.sin(a) * 10 * size, vx: Math.cos(a) * v, vy: Math.sin(a) * v * 0.7 - 30 * size, size: rand(12, 25) * size ** (size > 1 ? 0.6 : 0.9), life: rand(0.8, 1.6) * (0.6 + 0.4 * Math.min(size, 2)), weight: rand(-0.09, -0.04), drag: 2.8, color, alpha: size < 0.4 ? 0.7 : 0.6 }); }
   }
   function explosion(x, y, size = 1) {
-    puff(x, y, size);
-    effect(420, (p) => { const q = 1 - (1 - p) ** 3; g.globalAlpha = 1 - p; for (const [c, r] of [['#e2371b', 40], ['#ff9b21', 28], ['#ffe27a', 15]]) { g.fillStyle = c; g.beginPath(); g.arc(x, y, r * size * (0.35 + q), 0, TAU); g.fill(); } });
+    puff(x, y, size); World.after(0.12, () => puff(x, y - 14 * size, size * 0.8, '#6b625b')); // smoke keeps coming as the fire dies
+    // A fireball of separate lobes: white-hot for a moment, then yellow, orange and red from the outside in, rising as it cools.
+    const lobes = Array.from({ length: 9 }, (_, i) => { const a = (i / 9) * TAU + rand(-0.3, 0.3); return [Math.cos(a) * rand(12, 26), Math.sin(a) * rand(10, 22), rand(13, 22), rand(0.75, 1)]; }); lobes.push([0, 0, 25, 1]);
+    effect(560, (p) => {
+      const out = 1 - (1 - p) ** 4, glow = g.createRadialGradient(x, y, 0, x, y, 120 * size); g.globalAlpha = (1 - p) ** 2 * 0.7; glow.addColorStop(0, 'rgb(255 210 120 / 0.9)'); glow.addColorStop(1, 'rgb(255 150 40 / 0)'); g.fillStyle = glow; g.fillRect(x - 120 * size, y - 120 * size, 240 * size, 240 * size); g.globalAlpha = 1;
+      for (const [color, big, dies] of [['#c92f17', 1, 1], ['#ff8a1c', 0.76, 0.8], ['#ffe27a', 0.48, 0.55], ['#ffffff', 0.34, 0.2]]) { if (p >= dies) continue; const left = 1 - 0.45 * (p / dies) ** 3; g.globalAlpha = Math.min(1, (1 - p / dies) * 3.5); g.fillStyle = color; for (const [lx, ly, r, life] of lobes) { g.beginPath(); g.arc(x + lx * size * (0.4 + out), y + (ly * (0.4 + out) - 16 * p) * size, Math.max(0, r * size * big * (0.5 + 0.7 * out) * left * life), 0, TAU); g.fill(); } }
+    });
+    for (let i = 0; i < 7 * size; i++) World.add({ x, y, vx: rand(-260, 260) * size ** 0.5, vy: rand(-520, -180) * size ** 0.5, color: pick(['#ff9b21', '#ffcf5a']), size: rand(1.2, 2.2), life: rand(0.9, 1.6), weight: 0.45, drag: 0.9, floor: y + rand(40, 120) }); // embers
     sparks(x, y, 14 * size, ['#3b3632', '#e2371b', '#ff9b21'], 1.3 * size); blast(x, y, 430 * size, 70 * size);
   }
   // A shock wave: it reaches near events first and pushes them hardest, away from where it went off.
@@ -78,14 +83,23 @@ const Buddy = (() => {
 
   // ---------- Events on the page ----------
   const titleOf = (chip) => (chip.querySelector('.KcY3wb') ?? chip).textContent.trim();
-  const chips = () => [...document.querySelectorAll('[role="main"] [role="gridcell"][data-column-index] [data-eventchip][role="button"]')].filter((c) => c.offsetHeight > 12);
-  const isToday = (chip) => Boolean(chip.closest('.F262Ye[role="gridcell"]'));
-  // The event he works on: your pick, else what's on now, else the first one left today.
-  function target() {
-    const mine = chosen && Marks.chipFor(chosen);
-    if (mine) return mine;
-    const all = chips();
-    return all.find((c) => 'vellumCurrent' in c.dataset) ?? all.filter(isToday).at(-1) ?? all[0] ?? null;
+  const drawn = () => [...document.querySelectorAll('[role="main"] [role="gridcell"][data-column-index] [data-eventchip][role="button"]')].filter((c) => c.offsetHeight > 0);
+  const chips = () => drawn().filter((c) => c.offsetHeight > 12);
+  const isToday = (chip) => chip.closest('[role="gridcell"]')?.dataset.datekey === dayKey(new Date());
+  // What's on now or, if nothing is, the next event today. Google may have redrawn an event since it was measured, so it's looked up by its id.
+  function upcoming() {
+    const today = drawn().filter(isToday); // very short events count too
+    for (const { chip } of todaysLineUp()) { const shown = today.find((c) => c === chip) ?? today.find((c) => c.dataset.eventid === chip.dataset.eventid); if (shown) return shown; }
+    return null;
+  }
+  // The event he works on: your pick, else what's on now or next, else the last one today.
+  const target = () => (chosen && Marks.chipFor(chosen)) || automatic();
+  function automatic() { const all = chips(); return upcoming() ?? all.filter(isToday).at(-1) ?? all[0] ?? null; }
+  // Says which event that is, and why, so the menu never promises one event and picks another.
+  function automaticLabel() {
+    const chip = automatic(), next = upcoming(); if (!chip) return 'No events on screen';
+    const why = next ? ('vellumCurrent' in next.dataset ? 'Now' : 'Whatever’s next today') : isToday(chip) ? 'Nothing left today, so the last one' : document.querySelector(`[role="main"] [role="gridcell"][data-column-index][data-datekey="${dayKey(new Date())}"]`) ? 'Nothing on today, so the first one' : 'Today isn’t on screen, so the first one';
+    return why === 'Now' ? `Now: ${titleOf(chip)}` : `${why} (${titleOf(chip)})`;
   }
   // The middle of the part of the event you can see.
   function middle(chip) { const b = Marks.boxOf(chip); return [b.x, mix(Math.max(b.top, 205), Math.min(b.bottom, innerHeight - 20), 0.5)]; }
@@ -95,15 +109,22 @@ const Buddy = (() => {
     if (!chip.isConnected) return;
     if (task?.chip === chip && speed >= 100) { task.base = ACTING[playing]?.[1] ?? 'cry'; if (speed >= 110 && task.base !== 'joy') { if (task.feel !== 'ouch' || performance.now() - task.since > 350) feels('ouch', speed > 500 ? 900 : 600); } else if (task.base === 'joy') feels('joy'); }
     const box = Marks.boxOf(chip), long = Math.hypot(...toward) || 1; let motion = null;
-    const body = World.body(Marks.keyOf(chip), box.w, box.h, (dx, dy, a) => {
-      const now = { translate: `${dx}px ${dy}px`, rotate: `${a}rad` };
+    const body = World.body(Marks.keyOf(chip), box.w, box.h, (dx, dy, a, s) => {
+      const now = { translate: `${dx}px ${dy + (box.h / 2) * s}px`, rotate: `${a}rad`, scale: `${1 + s * 0.5} ${1 - s}` }; // flattens against its bottom edge
       motion ??= Marks.parts(chip).map((el) => { const m = el.animate([now, now], { duration: 1000, fill: 'both', composite: 'add' }); m.pause(); return m; }); // added on top of any lasting tilt
       for (const m of motion) m.effect.setKeyframes([now, now]);
-    }, () => { for (const m of motion ?? []) m.cancel(); });
+    }, () => { for (const m of motion ?? []) m.cancel(); }, (v) => landed(chip, v));
     const turn = World.push(body, clamp(x - box.x, -box.w / 2, box.w / 2), clamp(y - box.y, -box.h / 2, box.h / 2), (toward[0] / long) * speed, (toward[1] / long) * speed);
     if (!aloud || own || !lasting) return;
     const was = parseFloat(chip.style.rotate) || 0, now = clamp(was + clamp(turn * 1.3, -2.4, 2.4), -3, 3);
     body.a += ((was - now) * TAU) / 360; Marks.tilt(chip, now); // it doesn't jump: it settles into the new angle
+  }
+  // An event comes down hard: dust shoots out from under it, and the ones around it feel the thump. Those hops are too small to set off more.
+  function landed(chip, speed) {
+    if (speed < 260 || !chip.isConnected) return; const b = Marks.restBox(chip), k = clamp((speed - 200) / 600, 0.1, 1) * clamp((b.w * b.h) / 18700, 0.6, 1.5);
+    if (k > 0.25) sfx('thud');
+    for (let i = 0; i < 4 + 8 * k; i++) { const side = i % 2 ? 1 : -1; World.add({ shape: 'smoke', x: b.x + side * b.w * rand(0.2, 0.5), y: b.bottom, vx: side * rand(40, 190) * k, vy: rand(-45, -5), size: rand(8, 16), life: rand(0.45, 0.9), weight: -0.03, drag: 3.6, color: '#c9b08c', alpha: 0.8 * Math.min(1, k + 0.3) }); }
+    for (const other of chips()) { if (other === chip) continue; const o = Marks.restBox(other), d = Math.hypot(o.x - clamp(o.x, b.left, b.right), o.y - clamp(o.y, b.top, b.bottom)) - Math.min(o.w, o.h) / 2; if (d < 90) World.after(Math.max(0, d) / 900, () => hit(other, [o.x + (b.x - o.x) * 0.3, o.top], [0, -1], 95 * k * (1 - Math.max(0, d) / 120))); }
   }
   const nudge = (chip) => { const b = Marks.restBox(chip); hit(chip, [b.x + pick([-1, 1]) * b.w * 0.3, b.top], [rand(-1, 1), -0.8], 150); };
   // A bullet that takes time to arrive, and what it does when it gets there.
@@ -163,16 +184,33 @@ const Buddy = (() => {
   async function walkTo(x, y, speed = 0.42) {
     const from = [me.x, me.y], distance = Math.hypot(x - me.x, y - me.y);
     if (distance < 4) return;
-    face(x); let steps = 0;
-    await play(distance / speed + 220, (p) => { const q = ease(p); me.x = mix(from[0], x, q); me.y = mix(from[1], y, q); me.pose = walkPose((q * distance) / 13.4); me.quick = p < 0.93; const step = Math.floor((q * distance) / 42); if (step !== steps && distance > 60) { steps = step; puff(me.x - 8 * me.dir, me.y - 2, 0.22, '#c9b08c'); } });
+    face(x); const ms = distance / speed + 220; let gone = 0, cycle = 0, steps = 0, skid = false;
+    try {
+      await play(ms, (p) => {
+        const [q, v, push] = Motion.travel(p, ms), pace = (v * distance * 1000) / ms, step = Motion.stepAt(pace); cycle += (q * distance - gone) / (2 * step); gone = q * distance;
+        const { pose, lift, run } = Motion.gait(cycle, step); me.x = mix(from[0], x, q); me.y = mix(from[1], y, q); me.lift = lift; me.quick = p < 0.96;
+        me.pose = { ...pose, lean: pose.lean + (push > 0 ? 0.12 : push < 0 ? -0.24 * run - 0.08 : 0) }; // leans into the start, and back to brake
+        if (Math.floor(cycle * 2) !== steps) { steps = Math.floor(cycle * 2); if (distance > 60) puff(me.x + 6 * me.dir, me.y - 1, 0.14 + 0.16 * run, '#c9b08c'); }
+        if (push < 0 && !skid) { skid = true; if (run > 0.4) for (let i = 0; i < 6; i++) World.add({ shape: 'smoke', x: me.x + rand(0, 16) * me.dir, y: me.y - 2, vx: rand(60, 200) * me.dir, vy: rand(-50, -10), size: rand(5, 10), life: rand(0.4, 0.8), weight: -0.03, drag: 3.5, color: '#c9b08c' }); }
+      });
+    } finally { me.lift = 0; }
     me.pose = STAND; me.quick = false;
   }
   // Scrolls the event into view if needed.
-  async function reveal(chip) {
+  function scrollTo(chip) {
     const scroller = Marks.scrollerOf(chip), b = Marks.boxOf(chip);
-    if (!scroller || (b.top <= innerHeight - 90 && b.bottom >= 250)) return;
+    if (!scroller || (b.top <= innerHeight - 90 && b.bottom >= 250)) return false;
     const s = scroller.getBoundingClientRect(); scroller.scrollBy({ top: b.top - s.top - s.height * 0.3, behavior: 'smooth' });
-    await play(700);
+    return true;
+  }
+  async function reveal(chip) { if (scrollTo(chip)) await play(700); }
+  // Shows which event you picked in the menu: scrolls to it, outlines it and gives it a little push.
+  let pointing = 0;
+  function pointOut(chip) {
+    clearTimeout(pointing); pointing = setTimeout(() => {
+      if (!chip.isConnected || busy || !stage) return;
+      face(Marks.boxOf(chip).x); nudge(chip); chip.dataset.vellumDrop = ''; setTimeout(() => { delete chip.dataset.vellumDrop; }, 1400);
+    }, scrollTo(chip) ? 700 : 0);
   }
   // Walks up beside the event he's working on.
   async function approach(gap = 58) {
@@ -335,7 +373,7 @@ const Buddy = (() => {
     const b = Marks.boxOf(chip), floor = Math.min(b.bottom - 3, innerHeight - 24), line = scene.line('crew.workers');
     await talk('crew.start', chip, 2600); sfx('whistle'); await play(500);
     const gang = ['#d9a400', '#2f6fb3', '#b3352b'].map((hat, i) => ({ hat, x: b.x + (i - 1) * 46 - 8, from: b.x + (b.x < innerWidth / 2 ? -1 : 1) * (innerWidth / 2 + 60 + i * 50) }));
-    await play(1900, (p) => gang.forEach((w, i) => figure(g, { x: mix(w.from, w.x, ease(p)), y: floor - 8, dir: Math.sign(w.x - w.from), size: 0.72, hat: w.hat, pose: walkPose(ease(p) * 34 + i) })));
+    await play(1900, (p) => gang.forEach((w, i) => figure(g, { x: mix(w.from, w.x, ease(p)), y: floor - 8, dir: Math.sign(w.x - w.from), size: 0.72, hat: w.hat, pose: walkPose((ease(p) * Math.abs(w.x - w.from)) / 8 + i) })));
     mark('crew', chip, b.x, floor, {}, true); let hits = 0, workers = null;
     await free(); await play(Math.max(3800, readTime(line) / 0.6),  (p) => { const n = Math.floor(p * 11); if (n !== hits) { hits = n; sfx('clink'); hit(chip, [b.x + ((n % 3) - 1) * 46, floor - 26], [pick([-1, 1]), -0.4], 110); } if (p > 0.15) workers ??= utter(line, 'worker', '', undefined, 'tired'); if (p > 0.15 && p < 0.78) bubble(g, line, b.x - 50, floor - 80); });
     await talk('crew.end', chip, 2200); await play(1200);
@@ -347,7 +385,7 @@ const Buddy = (() => {
       figure(g, rival); g.save(); g.font = '700 12px system-ui, sans-serif'; g.textAlign = 'center'; g.strokeStyle = '#fff'; g.lineWidth = 4; g.fillStyle = Draw.INK; g.strokeText('Procrastination', rival.x, y + 19); g.fillText('Procrastination', rival.x, y + 19); g.restore();
       if (rival.line) bubble(g, rival.line, rival.x, y - 118);
     };
-    await play(1500, (p) => { rival.x = mix(start, goal, ease(p)); rival.pose = walkPose(ease(p) * 26); });
+    await play(1500, (p) => { rival.x = mix(start, goal, ease(p)); rival.pose = walkPose((ease(p) * Math.abs(goal - start)) / 13.4); });
     rival.pose = STAND; rival.line = scene.line('duel.rival'); rival.face = FACES.smug; { const mouth = utter(rival.line, 'rival', '', undefined, 'tired'); await play(readTime(rival.line), () => { rival.talk = mouth(); }); rival.talk = 0; await free(); } rival.face = FACES.shocked;
     for (const n of ['3', '2', '1']) { sfx('tick'); await play(700, (p) => shout(g, n, cx, y - 125, 80, '#e0b400', p)); }
     rival.line = null; let shot = false; me.quick = true;
@@ -444,9 +482,9 @@ const Buddy = (() => {
     const chip = await approach(330); if (!chip) return;
     const dir = me.dir, [tx, ty] = middle(chip), pole = ([hx, hy], a = -0.12) => Draw.javelin(g, hx + 46 * dir, hy - 6, dir > 0 ? a : Math.PI - a);
     me.after = (hand) => pole(hand); me.pose = { ...STAND, armF: [2.2, 2.9] }; await talk('javelin.start', chip, 2200); await free();
-    const back = clamp(me.x - 90 * dir, 40, innerWidth - 40), from = me.x; await play(700, (p) => { me.x = mix(from, back, ease(p)); me.pose = { ...walkPose(-p * 9), lean: -0.05, armF: [2.4, 2.9] }; }); await play(420, () => { me.pose = { ...STAND, lean: -0.32, armF: [-2.7, -2.4], armB: [1.4, 1.5], legF: [0.5, 0.2] }; });
+    const back = clamp(me.x - 90 * dir, 40, innerWidth - 40), from = me.x; await play(700, (p) => { me.x = mix(from, back, ease(p)); me.pose = { ...walkPose((-ease(p) * Math.abs(back - from)) / 13.4), lean: -0.05, armF: [2.4, 2.9] }; }); await play(420, () => { me.pose = { ...STAND, lean: -0.32, armF: [-2.7, -2.4], armB: [1.4, 1.5], legF: [0.5, 0.2] }; });
     const line = clamp(tx - 230 * dir, 60, innerWidth - 60), run = Math.abs(line - back); sfx('swell'); me.quick = true; let steps = 0;
-    await play(Math.max(500, run / 0.42), (p) => { me.x = mix(back, line, p * p * 0.5 + p * 0.5); me.pose = { ...walkPose(p * run / 11), lean: 0.05, armF: [-2.6, -2.3], armB: [1.3, 1.5] }; const n = Math.floor(p * run / 34); if (n !== steps) { steps = n; puff(me.x - 10 * dir, me.y - 2, 0.3, '#c9b08c'); } });
+    await play(Math.max(500, run / 0.42), (p) => { const q = p * p * 0.5 + p * 0.5, go = Motion.gait((q * run) / 150, 75); me.x = mix(back, line, q); me.lift = p < 1 ? go.lift : 0; me.pose = { ...go.pose, lean: 0.05, armF: [-2.6, -2.3], armB: [1.3, 1.5] }; const n = Math.floor(p * run / 34); if (n !== steps) { steps = n; puff(me.x - 10 * dir, me.y - 2, 0.3, '#c9b08c'); } });
     me.after = null; sfx('whoosh'); me.pose = { ...STAND, lean: 0.55, armF: [1.5, 1.4], armB: [-1.1, -1.2], legF: [0.9, 0.3], legB: [-0.8, -1.1] };
     const sx = me.x + 30 * dir, sy = me.y - 96, goal = [tx - 6 * dir, ty], high = 120, at = (p) => [mix(sx, goal[0], p), mix(sy, goal[1], p) - 4 * high * p * (1 - p)];
     const fly = 620; effect(fly, (p) => { const [x, y] = at(p), [x2, y2] = at(p + 0.02), a = Math.atan2(y2 - y, x2 - x); for (const k of [1, 2, 3]) { const [gx, gy] = at(Math.max(0, p - k * 0.035)); g.globalAlpha = 0.16 / k; Draw.javelin(g, gx, gy, a); } g.globalAlpha = 1; if (p < 1) Draw.javelin(g, x, y, a); });
@@ -481,7 +519,7 @@ const Buddy = (() => {
       sparks(h.x, y - 26, 12, ['#ffe27a', '#ff9b21', '#ffffff'], 0.8, [-side, -0.6]); puff(h.x, y - 20, 0.5, '#e9e2d2'); me.look = FACES.shocked; for (const l of lot) l.fear = 2; await play(500, (p) => { h.hit = Math.max(0.01, p); }); sfx('sadTrombone'); feels('shock', 1300); shout2(`My ${h.kind}!`); await play(1300); him.pose = { ...STAND, armF: [1.2, 1.5] };
     };
     const shout2 = (text) => { me.line = { text: text.toUpperCase(), hot: true, from: performance.now(), until: performance.now() + 1700, mouth: utter(text, 'foreman', '', scene.voice.tone, 'shocked') }; };
-    await play(1700, (p) => { const q = ease(p); him.x = mix(start, stand, q); him.pose = walkPose(q * 24); lot.forEach((h) => { h.x = mix(start, h.home, q); }); }); him.pose = { ...STAND, armF: [1.2, 1.5] }; gun = 1; me.pose = { ...STAND, armF: [2.4, 2.8], armB: [-2.4, -2.8] };
+    await play(1700, (p) => { const q = ease(p); him.x = mix(start, stand, q); him.pose = walkPose((q * Math.abs(stand - start)) / 13.4); lot.forEach((h) => { h.x = mix(start, h.home, q); }); }); him.pose = { ...STAND, armF: [1.2, 1.5] }; gun = 1; me.pose = { ...STAND, armF: [2.4, 2.8], armB: [-2.4, -2.8] };
     await talk('hostage.start', chip, 2400); await play(1100);
     await speak('demand', 'furious', true); { const said = him.line; him.line = null; await cry(chip, 'hostage'); him.line = said; } const ask = (choices) => answer(him.x, !beside && under ? y + 48 : y - 194, choices, 9000);
     if ((await ask([['yes', 'Yes! I’ll do it!'], ['no', 'Nope']])) !== 'yes') await shoot();
@@ -489,7 +527,7 @@ const Buddy = (() => {
     let sworn = false; for (let i = 0; i < 2 && !sworn; i++) { await speak('oath', i ? 'furious' : 'stern', i > 0); sworn = (await ask([['promise', 'I promise. For real.'], ['no', 'Make me']])) === 'promise'; if (!sworn) { if (!lot.some((h) => !h.hit)) break; await shoot(); } }
     him.line = null; gun = 0; him.pose = STAND;
     if (sworn) { await speak('free', 'calm'); for (const h of lot) if (!h.hit) Object.assign(h, { joy: 1, fear: 0 }); sfx('fanfare'); await play(1200); } // a kept promise frees whoever is left
-    him.line = null; him.dir = side; const gone = side > 0 ? innerWidth + 120 : -120; me.pose = STAND; await play(1500, (p) => { him.x = mix(stand, gone, p * p); him.pose = walkPose(p * p * 34); });
+    him.line = null; him.dir = side; const gone = side > 0 ? innerWidth + 120 : -120; me.pose = STAND; await play(1500, (p) => { him.x = mix(stand, gone, p * p); him.pose = walkPose((p * p * Math.abs(gone - stand)) / 13.4); });
     feels(sworn ? 'joy' : 'cry'); await talk(sworn ? 'hostage.end' : 'refused', chip, 2600); await cry(chip, sworn ? 'sworn' : 'refused'); const stay = aloud && !own; // the fallen lie there until you clean up
     await play(2000, (p) => { const q = ease(clamp((p - 0.3) / 0.7, 0, 1)); for (const h of lot) if (!h.hit) h.x = mix(h.home, gone, q); else if (!stay) h.gone = p; });
     for (const h of lot) if (h.hit) mark('fallen', chip, h.home, y, { who: h.kind }); me.before = null;
@@ -551,7 +589,7 @@ const Buddy = (() => {
     const [, y] = middle(chip);
     await talk('backstab.start', chip, 2000); await play(1300, (p) => { const s = Math.sin(p * 26) * 0.18; me.pose = STRIKE(1.45 + s, 0.12); }); { await free(); const thanks = scene.line('backstab.thanks'); reply(chip, thanks, readTime(thanks), 'joy'); } hit(chip, [Marks.boxOf(chip).x, y - 20], [me.dir, -0.6], 90); await play(1300);
     const goal = across(chip, 50), from = me.x, ground = me.y, low = Math.min(innerHeight - 14, ground + 34); // sneaks around it on tiptoe, whistling
-    face(goal); sfx('whistle'); await play(2900, (p) => { const q = p + Math.sin(p * Math.PI * 12) * 0.012; me.x = mix(from, goal, q); me.y = mix(ground, low, Math.sin(p * Math.PI)); const w = walkPose(p * 26); me.pose = { ...w, lean: 0.3, armF: [1.2, 2.5], armB: [1, 2.4] }; me.mouth = whistleMouth(p * 2.9); });
+    face(goal); sfx('whistle'); await play(2900, (p) => { const q = p + Math.sin(p * Math.PI * 12) * 0.012; me.x = mix(from, goal, q); me.y = mix(ground, low, Math.sin(p * Math.PI)); const w = walkPose((q * Math.abs(goal - from)) / 13.4); me.pose = { ...w, lean: 0.3, armF: [1.2, 2.5], armB: [1, 2.4] }; me.mouth = whistleMouth(p * 2.9); });
     me.mouth = null; Sfx.hush(); const b = Marks.boxOf(chip); face(b.x); let angle = -1.9;
     me.after = ([hx, hy]) => { Draw.blade(g, hx, hy, me.dir > 0 ? angle : Math.PI - angle, 34, me.dir); };
     sfx('shing'); await play(520, (p) => { const a = mix(0.8, -2.7, ease(p)); me.pose = { ...STAND, lean: -0.15 * p, armF: [a, a - 0.2] }; });
@@ -564,10 +602,10 @@ const Buddy = (() => {
     await talk('done.start', chip, 3000); sfx('fanfare');
     await play(420, (p) => { me.pose = STRIKE(mix(0.3, -2.6, ease(p)), -0.1); }); const [x, y] = middle(chip);
     me.quick = true; await play(130, (p) => { me.pose = STRIKE(mix(-2.6, 1.5, p * p)); }); me.quick = false; sfx('thud'); hit(chip, [x, y], [0, 1], 620); mark('stamp', chip, x, y + 6, {}, true);
-    const bits = Array.from({ length: 90 }, () => ({ x: rand(-1, 1), v: rand(0.5, 1), c: pick(['#e2371b', '#ffb347', '#2f6fb3', '#1f8a46', '#8e24aa']), s: rand(4, 8), r: rand(0, 6) }));
-    effect(3200, (p) => { g.globalAlpha = p > 0.75 ? (1 - p) * 4 : 1; for (const b of bits) { const up = Math.min(1, p * 5), px = x + b.x * 230 * (1 - (1 - up) ** 2) + Math.sin(p * 9 + b.r) * 12, py = y - b.v * 230 * (1 - (1 - up) ** 2) + p * p * 620 * b.v; g.save(); g.translate(px, py); g.rotate(b.r + p * 9); g.scale(1, Math.cos(p * 16 + b.r)); g.fillStyle = b.c; g.fillRect(-b.s / 2, -b.s / 3, b.s, b.s * 0.66); g.restore(); } });
-    const ground = me.y; await play(1900, (p) => { const k = Math.abs(Math.sin(p * Math.PI * 3)); me.y = ground - k * 30; me.pose = { lean: 0, armF: [2.7, 3], armB: [-2.7, -3], legF: [0.3 + k * 0.4, 0.1 - k * 0.6], legB: [-0.3 - k * 0.4, -0.1 - k * 0.3] }; me.tip = k; });
-    me.y = ground; me.tip = 0; me.pose = STAND; await cry(chip, 'done'); await play(500);
+    for (let i = 0; i < 90; i++) World.add({ shape: 'paper', x, y, vx: rand(-620, 620), vy: rand(-900, -250), color: pick(['#e2371b', '#ffb347', '#2f6fb3', '#1f8a46', '#8e24aa']), size: rand(5, 9), life: rand(2.8, 4.2), weight: rand(0.2, 0.34), drag: rand(2.2, 3.4), sway: rand(4, 8), vturn: rand(-4, 4), bounce: 0, floor: Math.min(me.y + rand(-4, 14), innerHeight - 4) }); // confetti
+    await play(1900, (p) => { const u = (p * 3) % 1, k = p < 1 ? 4 * u * (1 - u) : 0; me.lift = k * 32; // three real jumps: his shadow stays on the ground
+      me.pose = { lean: 0, armF: [2.7, 3], armB: [-2.7, -3], legF: [0.3 + k * 0.4, 0.1 - k * 0.6], legB: [-0.3 - k * 0.4, -0.1 - k * 0.3] }; me.tip = k; });
+    me.lift = 0; me.tip = 0; me.pose = STAND; await cry(chip, 'done'); await play(500);
   }
   async function nap() {
     await talk('nap.start', null, 1900); await play(1800); if (steamy()) { await talk('sit', null, 1500); await play(1500); await free(); } let z = 0;
@@ -610,7 +648,7 @@ const Buddy = (() => {
     const mine = stage; busy = true; closeMenu();
     scene = Lines.open(mood, !aloud || own); playing = act.name; task = null; rehearse(act);
     try { await act(...args); await encore(act); await play(350); } catch (e) { if (e !== STOPPED) console.error('Vellum: a move failed', e); } // he still walks home
-    finally { Battle.close(); if (task) task.leaving = performance.now(); if (stage === mine) Object.assign(me, { hidden: null, before: null, saddle: null, after: null, rope: null, pull: null, rot: 0, shake: 0, tip: 0, blink: false, quick: false, mouth: null, look: FACES[resting()], pose: STAND }); }
+    finally { Battle.close(); if (task) task.leaving = performance.now(); if (stage === mine) Object.assign(me, { hidden: null, before: null, saddle: null, after: null, rope: null, pull: null, rot: 0, lift: 0, shake: 0, tip: 0, blink: false, quick: false, mouth: null, look: FACES[resting()], pose: STAND }); }
     if (stage !== mine) return;
     try { await walkTo(...spot(), 0.7); me.dir = 1; } catch (e) { if (e !== STOPPED) throw e; }
     busy = false; setTimeout(() => { if (!busy && !menu) Sfx.rest(); }, 2500);
@@ -634,8 +672,8 @@ const Buddy = (() => {
            px = mix(fx, me.grip[0], i / steps), py = mix(fy, me.grip[1], i / steps), vx = clamp((b.x - b.px) * 0.992, -most, most), vy = clamp((b.y - b.py) * 0.992, -most, most); b.px = b.x; b.py = b.y; b.x += vx; b.y += vy + World.GRAVITY * h * h;
         const d = Math.hypot(b.x - px, b.y - py) || 1; b.x = px + ((b.x - px) / d) * LONG; b.y = py + ((b.y - py) / d) * LONG;
       }
-      me.x = b.x; me.y = b.y; me.rot = Math.atan2(me.grip[0] - b.x, b.y - me.grip[1]);
-    } else if (me.loose && !busy) { me.rot *= Math.exp(-dt / 0.09); if (Math.abs(me.rot) < 0.01) { me.rot = 0; me.loose = false; } }
+      me.x = b.x; me.y = b.y; const was = me.rot; me.rot = Math.atan2(me.grip[0] - b.x, b.y - me.grip[1]); me.spin = mix(me.spin ?? 0, clamp((me.rot - was) / Math.max(dt, 0.004), -8, 8), 0.4);
+    } else if (me.loose && !busy) { const n = Math.max(1, Math.ceil(dt * 240)), h = dt / n; for (let i = 0; i < n; i++) { me.spin += (-210 * me.rot - 9 * me.spin) * h; me.rot += me.spin * h; } if (Math.abs(me.rot) < 0.01 && Math.abs(me.spin) < 0.15) { me.rot = me.spin = 0; me.loose = false; } }
   }
   // While he has nothing to do, his eyes follow the pointer.
   let pointer = null; const watch = (e) => { pointer = e.clientX; };
@@ -653,7 +691,7 @@ const Buddy = (() => {
   }
   // What isn't bone lags behind: his hat rocks, his scarf blows back, and he squashes when he lands.
   function loosen(dt) {
-    const was = me.was ?? [me.x, me.y], vx = clamp((me.x - was[0]) / dt, -2500, 2500), vy = clamp((me.y - was[1]) / dt, -2500, 2500), k = 1 - Math.exp(-dt / 0.05), hit = me.vy > 160 && vy < me.vy * 0.4 ? me.vy : 0; me.was = [me.x, me.y];
+    const high = me.y - (me.lift ?? 0), was = me.was ?? [me.x, high], vx = clamp((me.x - was[0]) / dt, -2500, 2500), vy = clamp((high - was[1]) / dt, -2500, 2500), k = 1 - Math.exp(-dt / 0.05), hit = me.vy > 160 && vy < me.vy * 0.4 ? me.vy : 0; me.was = [me.x, high];
     const jerk = clamp(vx - me.vx, -900, 900) * me.dir; me.vx += (vx - me.vx) * k; me.vy = vy; me.wind = clamp((me.vx * me.dir) / 420, -0.4, 1.4); if (hit && !me.held) me.squashing += Math.min(hit / 90, 5);
     const n = 6, h = Math.min(dt, 0.06) / n;
     for (let i = 0; i < n; i++) { me.flopping += (-420 * (me.flop + clamp(me.vx * me.dir * 0.00022, -0.2, 0.2)) - 11 * me.flopping - jerk * 0.012) * h; me.flop += me.flopping * h; me.squashing += (-900 * me.squash - 17 * me.squashing) * h; me.squash += me.squashing * h; }
@@ -687,14 +725,16 @@ const Buddy = (() => {
       if (me.hover || menu) me.yawn = 0;
     }
     me.shown = springPose(me.shown, pose, me.speed, dt, me.quick); loosen(dt / 1000);
+    me.turn = mix(me.turn ?? me.dir, me.dir, 1 - Math.exp(-dt / 42)); const facing = Math.abs(me.turn) < 0.22 ? 0.22 * me.dir : me.turn; // turns around instead of flipping over
+    if (now > (me.blinks ?? 0)) me.blinks = now + (Math.random() < 0.18 ? 260 : rand(1800, 6200)), me.shut = now + 120; // people don't blink like clockwork
     me.seen = blendFace(me.seen, me.look, 1 - Math.exp(-dt / 70));
     const jitter = me.shake ? rand(-me.shake, me.shake) : 0;
     g.save(); if (me.hidden) { g.beginPath(); g.rect(0, 0, innerWidth, me.hidden); g.clip(); } // only what sticks out above the event
-    const hand = figure(g, { x: me.x + jitter, y: me.y, dir: me.dir, pose: me.shown, rot: me.rot, tip: me.tip, mouth: me.mouth, face: me.seen, talk: Math.max(me.yawn ?? 0, me.line?.mouth() ?? 0), gaze: gaze(), blink: me.blink || (me.yawn ?? 0) > 0.4 || now % 4200 < 130, wind: me.wind, flop: me.flop, squash: me.squash }); g.restore();
+    const hand = figure(g, { x: me.x + jitter, y: me.y, lift: me.lift ?? 0, dir: facing, pose: me.shown, rot: me.rot, tip: me.tip, mouth: me.mouth, face: me.seen, talk: Math.max(me.yawn ?? 0, me.line?.mouth() ?? 0), gaze: gaze(), blink: me.blink || (me.yawn ?? 0) > 0.4 || now < me.shut, wind: me.wind, flop: me.flop, squash: me.squash }); g.restore();
     if (me.saddle) { g.save(); me.saddle(); g.restore(); }
     if (me.rope) { me.rope.step(hand, dt, me.pull); me.rope.draw(g); }
     g.save(); me.after?.(hand); g.restore();
-    const showing = effects; effects = effects.filter((e) => now - e.start < e.ms); // the last frame is always drawn, at exactly 1
+    World.smoke(g); const showing = effects; effects = effects.filter((e) => now - e.start < e.ms); // the last frame is always drawn, at exactly 1
     for (const e of showing) { g.save(); e.draw(clamp((now - e.start) / e.ms, 0, 1)); g.restore(); }
     World.draw(g);
     if (me.line) {
@@ -725,10 +765,17 @@ const Buddy = (() => {
     const make = (tag, props = {}, ...children) => { const e = Object.assign(document.createElement(tag), props); e.append(...children); return e; };
     menu = make('div', { id: 'vellum-buddy-menu', role: 'dialog', ariaLabel: 'The Foreman' });
     // Which event to work on
-    const select = make('select', { ariaLabel: 'Event to work on' }), all = chips(), now = all.find((c) => 'vellumCurrent' in c.dataset), listed = new Set();
-    select.append(new Option(now ? `Now: ${titleOf(now)}` : 'Whatever’s next today', ''));
-    for (const chip of [...all].sort((a, b) => isToday(b) - isToday(a))) { const key = Marks.keyOf(chip), day = chip.closest('[role="gridcell"]').dataset.columnIndex, name = titleOf(chip), id = `${day} ${name}`; if (!name || listed.has(id) && key !== chosen) continue; listed.add(id); if (isToday(chip) || key === chosen) select.append(new Option(name, key, false, key === chosen)); }
-    select.onchange = () => { chosen = select.value || null; const chip = target(); if (chip) nudge(chip); };
+    const select = make('select', { ariaLabel: 'Event to work on' });
+    // A browser says nothing when you choose what's already selected. So what the closed box shows is a hidden copy,
+    // and every real choice counts, also the same one again.
+    const fill = () => {
+      const listed = new Set(), mine = chosen && Marks.chipFor(chosen), list = [[automaticLabel(), '']];
+      for (const chip of chips().sort((a, b) => isToday(b) - isToday(a))) { const key = Marks.keyOf(chip), day = chip.closest('[role="gridcell"]').dataset.columnIndex, name = titleOf(chip), id = `${day} ${name}`; if (!name || listed.has(id) && key !== chosen) continue; listed.add(id); if (isToday(chip) || key === chosen) list.push([name, key]); }
+      const value = mine ? chosen : '', box = new Option(mine ? titleOf(mine) : list[0][0], value, true, true); box.hidden = true;
+      select.replaceChildren(box, ...list.map(([name, key]) => new Option(key === value ? `✓ ${name}` : name, key)));
+    };
+    fill();
+    select.onchange = () => { chosen = select.value || null; const chip = target(); fill(); if (chip) pointOut(chip); };
     const moods = make('select', { ariaLabel: 'His mood' }); moods.append(...MOODS.map(([id, name]) => new Option(name, id, false, id === mood)));
     moods.onchange = () => { mood = moods.value; save({ mood }); aloud = true; tell('hello'); };
     const grid = make('div', { className: 'acts' }, ...ACTS.map(([sign, name, act, wide], i) => {

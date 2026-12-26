@@ -16,6 +16,10 @@ It takes pictures and fails if anything went wrong in the page. Run several at o
 
 It isn't the real thing. Check on calendar.google.com after changes to `theme.css`, Google's class names, anything about dialogs, and month and schedule view. After reloading Vellum in `chrome://extensions`, refresh the calendar too.
 
+## Not checked on the real calendar yet
+
+Everything up to 0.28.1 was tested on the playground only. Still to try on calendar.google.com: Sword (the lower half of a cut event), reloading during an event (the theme shouldn't flash), Esc in Google's dialogs, and month and schedule view. Sounds need a person to listen. Take things off this list once they're checked.
+
 ## Before you finish
 
 - Look at pictures, not only at numbers.

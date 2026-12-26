@@ -139,7 +139,7 @@ Who sounds like what is written in `voice.py` (`OLD` is the Foreman) and `record
 
 ## Development
 
-There is no build step. `npm test` (or `node --test`) runs the tests and needs Node 20 or later; there is nothing to install. Changes are listed in `CHANGELOG.md`. When you change the version, change it in `manifest.json`, `package.json` and at the top of this file.
+There is no build step. `npm test` (or `node --test`) runs the tests and needs Node 20 or later; there is nothing to install. Start with [how Vellum works](docs/architecture.md), and see [testing and adding things](docs/testing.md) before you finish. Changes are listed in `CHANGELOG.md`. When you change the version, change it in `manifest.json`, `package.json` and at the top of this file.
 
 ## License
 

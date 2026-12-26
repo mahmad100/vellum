@@ -43,7 +43,7 @@ With the keyboard away nothing is taken.
 
 ## What he says
 
-`BANTER` in `banter.js`: key → humor (`brat`, `sarcastic`, `dramatic`) → lines. A line has at most 44 characters; `|` starts a new bubble. `{me}`, `{task}` and `{n}` are filled in, and a line whose word is missing isn't used. Every key must be used in `cowork.js` or `antics.js`, or a test fails.
+`BANTER` in `banter.js`: key → humor (`brat`, `sarcastic`, `dramatic`) → lines. A line has at most 44 characters; `|` starts a new bubble. `{me}`, `{task}` and `{n}` are filled in; without a name he calls you “Mister Important”. Every key must be used in `cowork.js` or `antics.js`, or a test fails.
 
 ## Drawing him
 

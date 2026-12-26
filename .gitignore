@@ -18,3 +18,10 @@ tools/voices/rec/
 *.pem
 *.crx
 *.zip
+
+# Personal notes, kept on this computer
+notes/
+*.local.md
+*.private.md
+NOTES.md
+TODO.md

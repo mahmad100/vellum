@@ -141,6 +141,7 @@ chrome.storage.sync.get(DEFAULTS).then((stored) => {
       drawRules([settings.rules.length - 1, 'input']);
     };
   }
+  $('shut').onclick = () => { if (parent !== window) parent.postMessage({ close: true }, 'https://calendar.google.com'); else window.close(); };
   $('still').hidden = !matchMedia('(prefers-reduced-motion: reduce)').matches;
   drawThemes();
   drawRules();

@@ -18,6 +18,10 @@
   small { font-size: 11px; }
   header { display: flex; justify-content: space-between; align-items: center; padding: 0 4px; }
   #status { margin: 3px 0 0; }
+  .corner { display: flex; flex: none; align-items: center; gap: 12px; }
+  #shut { display: grid; place-items: center; width: 30px; height: 30px; padding: 0; border: 0; border-radius: 50%; background: var(--field); color: inherit; cursor: pointer; transition: background-color 0.2s; }
+  #shut:hover { background: var(--accent); color: var(--on-accent, #fff); }
+  #shut svg { width: 16px; height: 16px; color: inherit; }
 
   #themes { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; margin: 14px 0 8px; }
   .card { position: relative; display: flex; flex-direction: column; padding: 5px; border: 0; border-radius: 20px; background: var(--card); color: inherit; font: inherit; text-align: left; cursor: pointer; transition: background-color 0.2s, box-shadow 0.2s, translate 0.2s; }
@@ -93,7 +97,7 @@
   #sound-panel { --vl-ink: var(--ink); --vl-raised: var(--field); --vl-accent: var(--accent); --vl-on-accent: var(--on-accent, #fff); margin-bottom: 8px; }
 </style>
 <link rel="stylesheet" href="sound.css">
-<header><div><h1>Vellum</h1><div id="status" role="status"></div></div><input type="checkbox" id="enabled" aria-label="Vellum on or off"></header>
+<header><div><h1>Vellum</h1><div id="status" role="status"></div></div><div class="corner"><input type="checkbox" id="enabled" aria-label="Vellum on or off"><button type="button" id="shut" title="Close" aria-label="Close" data-icon="close"></button></div></header>
 <div id="themes"><label class="card" title="Changes theme by your rules. Picking a theme turns this off."><input type="checkbox" id="auto"><span class="round" data-icon="auto"></span><span class="label">Auto<small>By your rules</small></span></label></div>
 <section id="sound-panel" aria-label="Sound"></section>
 <div id="more">

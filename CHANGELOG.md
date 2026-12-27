@@ -3,6 +3,8 @@
 ## 0.31.0 (2026-12-27)
 - Two new themes: **GTA 6**, a beach at sunset with neon pink, and **Claude**, ivory and clay.
 - Outlaw's card says whose artwork it is: Rockstar Games', from Red Dead Redemption 2, my favorite game ever. Notebook's card no longer mentions CFA.
+- A round **✕** closes the settings, the Foreman's menu, the lists in Cowork and the logo picker. Esc and a click beside them still work where they did.
+- Nap: he turns around first when he'd fall asleep off the edge of the screen.
 - For anyone who records new lines: the scripts now ask for the deeper voices of the bandit and the Drive-thru. `ai/NOTICES.md` lists only what Vellum really includes.
 
 ## 0.30.0 (2026-12-27)

@@ -14,7 +14,7 @@ const LogoPicker = (() => {
   const make = (tag, props = {}, ...children) => { const e = Object.assign(document.createElement(tag), props); e.append(...children); return e; };
   const put = (changes) => { Object.assign(settings, changes); store(changes); }; // the page redraws when the setting changes
   function close() { if (box?.contains(document.activeElement)) (before?.isConnected ? before : document.getElementById('vellum-buddy'))?.focus({ preventScroll: true }); box?.remove(); box = null; removeEventListener('pointerdown', outside, true); removeEventListener('keydown', keys, true); }
-  const outside = (e) => { if (!box.contains(e.target) && !icon(e.target)) close(); };
+  const outside = (e) => { if (!box.contains(e.target) && !onLogo(e.target)) close(); };
   const keys = (e) => { if (e.key === 'Escape') { close(); e.stopPropagation(); e.preventDefault(); } else if (box.contains(e.target)) e.stopPropagation(); }; // Google's shortcuts must not hear the name being typed
   // Shows a change at once and saves it a moment later: Chrome limits how often settings may be saved.
   let later = 0, unsaved = {};
@@ -56,7 +56,7 @@ const LogoPicker = (() => {
     if (box) return close(); if (!connected()) return; // Vellum was updated: nothing can be saved until you refresh
     before = document.activeElement;
     tabs = make('div', { className: 'tabs' }, ...[['icon', 'Icon'], ['writing', 'Writing']].map(([id, name]) => { const b = button(name, () => show(id)); b.dataset.tab = id; return b; })); page = make('div');
-    box = make('div', { id: 'vellum-logo-picker', role: 'dialog', ariaLabel: 'Calendar logo', tabIndex: -1 }, tabs, page); show(which);
+    box = make('div', { id: 'vellum-logo-picker', role: 'dialog', ariaLabel: 'Calendar logo', tabIndex: -1 }, make('div', { className: 'head' }, tabs, make('button', { type: 'button', className: 'shut', title: 'Close', ariaLabel: 'Close', onclick: close }, icon('close'))), page); show(which);
     document.body.append(box); const at = (document.getElementById('vellum-logo') ?? document.querySelector('header .gb_jd > img'))?.getBoundingClientRect();
     box.style.left = `${Math.max(10, (at?.left ?? 60) - 6)}px`; box.style.top = `${(at?.bottom ?? 56) + 10}px`;
     addEventListener('pointerdown', outside, true); addEventListener('keydown', keys, true); box.focus({ preventScroll: true });
@@ -80,10 +80,10 @@ const LogoPicker = (() => {
     if (on) { const width = () => { const r = document.createRange(); r.selectNodeContents(label); return r.getBoundingClientRect().width; }; while (size > 12 && (width() > room || (name !== label.dataset.vellumName && crowded()))) css('font-size', `${--size}px`); }
   }
   // The icon in the header, ours or Google's, and the writing beside it.
-  const icon = (target) => target.closest?.('#vellum-logo, header .gb_jd > img, header [data-vellum-name]');
+  const onLogo = (target) => target.closest?.('#vellum-logo, header .gb_jd > img, header [data-vellum-name]');
   function attach(holder) {
     if ('vellumPicker' in holder.dataset) return; holder.dataset.vellumPicker = '';
-    holder.addEventListener('click', (e) => { if (!settings.enabled || !icon(e.target)) return; e.preventDefault(); e.stopPropagation(); open(e.target.closest('[data-vellum-name]') ? 'writing' : 'icon'); }, true);
+    holder.addEventListener('click', (e) => { if (!settings.enabled || !onLogo(e.target)) return; e.preventDefault(); e.stopPropagation(); open(e.target.closest('[data-vellum-name]') ? 'writing' : 'icon'); }, true);
   }
   return { open, attach, write };
 })();

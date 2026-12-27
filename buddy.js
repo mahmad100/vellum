@@ -634,11 +634,13 @@ const Buddy = (() => {
   }
   async function nap() {
     await talk('nap.start', null, 1900); await play(1800); if (steamy()) { await talk('sit', null, 1500); await play(1500); await free(); } let z = 0;
+    const behind = me.dir > 0 ? me.x : innerWidth - me.x; if (behind < TALL + 44 && innerWidth - behind > behind) me.dir = -me.dir; // he falls over backwards: turn around when that's off the screen
+    const stood = me.y, bed = Math.min(stood, innerHeight - 32); // lying down he needs some room under him too
     await play(7000, (p) => {
-      me.rot = -1.5 * ease(Math.min(1, p * 9)) * me.dir; me.blink = true; me.pose = { ...STAND, armF: [2.6, 3], armB: [2.4, 2.9] };
+      me.rot = -1.5 * ease(Math.min(1, p * 9)) * me.dir; me.y = mix(stood, bed, ease(Math.min(1, p * 9))); me.blink = true; me.pose = { ...STAND, armF: [2.6, 3], armB: [2.4, 2.9] };
       if (p * 6 > z) { z++; if (z > 1) sfx('snore'); const zx = me.x - 62 * me.dir; effect(2000, (q) => { g.globalAlpha = Math.sin(q * Math.PI); g.font = `800 ${12 + q * 13}px system-ui`; g.strokeStyle = '#fff'; g.lineWidth = 3; g.fillStyle = '#5d7fb0'; const zy = me.y - 24 - q * 55, x = zx + Math.sin(q * 6) * 8; g.strokeText('Z', x, zy); g.fillText('Z', x, zy); }); }
     });
-    await play(450, (p) => { me.rot = -1.5 * (1 - ease(p)) * me.dir; }); me.rot = 0; me.blink = false; await talk('nap.end'); await play(900);
+    await play(450, (p) => { me.rot = -1.5 * (1 - ease(p)) * me.dir; me.y = mix(bed, stood, ease(p)); }); me.rot = 0; me.blink = false; await talk('nap.end'); await play(900);
   }
   async function cleanUp() {
     const ms = 3700; look('calm'); // nobody whistles angrily
@@ -842,7 +844,7 @@ const Buddy = (() => {
     };
     const start = make('select', { ariaLabel: 'What he does when the calendar opens' }); start.append(...[['sound', 'A random scene, with sound'], ['silent', 'A random scene, silent'], ['off', 'Nothing']].map(([id, name]) => new Option(name, id, false, id === opening)));
     start.onchange = () => { opening = start.value; save({ opening }); };
-    menu.append(sound, make('div', { className: 'choices' }, make('label', { className: 'target' }, make('span', { textContent: 'Work on' }), select), make('label', { className: 'target' }, make('span', { textContent: 'Mood' }), moods), make('label', { className: 'target' }, make('span', { textContent: 'Voice' }), voices), make('label', { className: 'target' }, make('span', { textContent: 'At start' }), start)), grid, make('div', { className: 'foot' }, make('button', { type: 'button', className: 'clean', disabled: !Marks.count, onclick: () => { aloud = true; perform(cleanUp); } }, icon('broom'), 'Clean up'), make('button', { type: 'button', className: 'logo', onclick: () => { closeMenu(true); LogoPicker.open(); } }, icon('calendar'), 'Logo')));
+    menu.append(make('button', { type: 'button', className: 'shut', title: 'Close', ariaLabel: 'Close', onclick: () => { closeMenu(true); handle.focus({ preventScroll: true }); } }, icon('close')), sound, make('div', { className: 'choices' }, make('label', { className: 'target' }, make('span', { textContent: 'Work on' }), select), make('label', { className: 'target' }, make('span', { textContent: 'Mood' }), moods), make('label', { className: 'target' }, make('span', { textContent: 'Voice' }), voices), make('label', { className: 'target' }, make('span', { textContent: 'At start' }), start)), grid, make('div', { className: 'foot' }, make('button', { type: 'button', className: 'clean', disabled: !Marks.count, onclick: () => { aloud = true; perform(cleanUp); } }, icon('broom'), 'Clean up'), make('button', { type: 'button', className: 'logo', onclick: () => { closeMenu(true); LogoPicker.open(); } }, icon('calendar'), 'Logo')));
     document.body.append(menu);
     placeMenu();
     menu.focus({ preventScroll: true }); // so Tab goes to his moves

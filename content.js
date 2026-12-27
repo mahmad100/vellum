@@ -101,9 +101,9 @@ function update() {
   if (connected() && settings.enabled && settings.buddy && settings.animate && !reduced) { // after an update of Vellum he waits for a refresh; the theme and the clock carry on
     Sfx.set(settings.sound, settings.volume); Voice.set(settings.sound ? settings.voice : 'off', settings.volume);
     Buddy.start(settings, (changes) => { if (!connected()) return; Object.assign(settings, changes); store(changes); });
-    Buddy.greet(settings.opening !== 'off');
+    Away.check(settings, true); Buddy.greet(settings.opening !== 'off');
     if (settings.buddyReacts && looked) Buddy.notice(minutes, agenda);
-  } else { Buddy.greet(false); Buddy.stop(); }
+  } else { Away.check(settings, false); Buddy.greet(false); Buddy.stop(); }
   Object.assign(root.dataset, {
     vellumHide: settings.enabled && settings.declutter ? settings.hidden.join(' ') : '',
     vellumSpotlight: settings.spotlight,
@@ -169,4 +169,4 @@ new MutationObserver(() => {
   setTimeout(() => { queued = false; update(); }, 1000);
 }).observe(document.documentElement, { childList: true, subtree: true });
 setInterval(update, 30_000);
-document.addEventListener('visibilitychange', () => { if (!document.hidden) update(); });
+document.addEventListener('visibilitychange', () => { if (!document.hidden) update(); else if (settings) Away.check(settings, false); });

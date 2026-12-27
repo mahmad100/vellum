@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.29.0 (2026-12-26)
+For people with more than one screen. Both are off until you switch them on in the popup, under **Beyond the calendar**, and need a small helper on your Mac (double-click `helper/install.command`).
+- Cowork: he mocks your typing in other apps too. He only learns how many keys you press, never which, so he makes up the letters.
+- He follows your mouse outside the window. In Cowork he runs to the side it went to, presses himself against the glass and knocks until you come back. Chase mouse does the same when you escape.
+- A new habit, **Find my mouse**, which works without the helper too.
+- Vellum now asks Chrome for permission to talk to that helper (`nativeMessaging`).
+
 ## 0.28.1 (2026-12-26)
 A check of the whole project, and the bugs it turned up.
 - Cowork: with his keyboard off his arms stay with him, he stays where he is, and he doesn't get it out again by himself. He's also quiet while you write.

@@ -41,6 +41,12 @@ The loop is one endless `kit.play` in which he sits (`seated`). On each frame he
 
 With the keyboard away nothing is taken.
 
+Typing in another app arrives as a number (`elsewhere(n)`), and he hits that many made-up letters. Such a key goes through `press(code, true)`, which skips remarks about what you wrote, like a typo: he can't know.
+
+## Your mouse on another screen
+
+When `kit.outside` has been set for 2.5 seconds and he has nothing to do, he does the habit `edge`; `edgeAt` keeps him from doing it all the time. `chase` turns into it when your mouse escapes. He never picks it as an idea of his own, but you can ask for it, also without the helper.
+
 ## What he says
 
 `BANTER` in `banter.js`: key → humor (`brat`, `sarcastic`, `dramatic`) → lines. A line has at most 44 characters; `|` starts a new bubble. `{me}`, `{task}` and `{n}` are filled in; without a name he calls you “Mister Important”. Every key must be used in `cowork.js` or `antics.js`, or a test fails.

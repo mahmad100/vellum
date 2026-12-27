@@ -14,11 +14,13 @@ node --experimental-websocket tools/playground/drive.mjs tools/playground/exampl
 
 It takes pictures and fails if anything went wrong in the page. Run several at once with a different port as last argument, but measure speed with only one running. `example.mjs` shows how a script looks, and `drive.mjs` what it can use.
 
+The playground has no helper. `__away({ n: 2 })` pretends you pressed two keys in another app, and `__away({ x, y })` that the mouse is there on the screen; `__wants` is what the page asked for. Headless Chrome thinks it has the focus, so replace `document.hasFocus` first.
+
 It isn't the real thing. Check on calendar.google.com after changes to `theme.css`, Google's class names, anything about dialogs, and month and schedule view. After reloading Vellum in `chrome://extensions`, refresh the calendar too.
 
 ## Not checked on the real calendar yet
 
-Everything up to 0.28.1 was tested on the playground only. Still to try on calendar.google.com: Sword (the lower half of a cut event), reloading during an event (the theme shouldn't flash), Esc in Google's dialogs, and month and schedule view. Sounds need a person to listen. Take things off this list once they're checked.
+Everything up to 0.28.1 was tested on the playground only. Still to try on calendar.google.com: Sword (the lower half of a cut event), reloading during an event (the theme shouldn't flash), Esc in Google's dialogs, and month and schedule view. Sounds need a person to listen. From 0.29.0: typing in another app, and the mouse on a second screen, also one to the left or above, and with the page zoomed. Take things off this list once they're checked.
 
 ## Before you finish
 

@@ -659,7 +659,7 @@ const Buddy = (() => {
 
   // What battle.js needs from here.
   const toggleSound = () => { save({ sound: !Sfx.on }); Sfx.set(!Sfx.on, volume); Voice.set(Sfx.on ? speech : 'off', volume); };
-  const kit = { toggleSound, loud: (...args) => { if (aloud) Sfx.play(...args); }, get sound() { return Sfx.on; }, get g() { return g; }, get me() { return me; }, get prefs() { return coworking; }, save: (cowork) => { coworking = cowork; save({ cowork }); }, get pointer() { return pointer; }, SIZE, wreck, settle: () => { handle.blur(); }, cast, uncast: () => { if (task) task.leaving = performance.now(); }, mouth, hush: () => { Sfx.hush(); Voice.stop(); }, upcoming: () => { const today = drawn().filter(isToday); return today.length ? todaysLineUp().map((e) => ({ ...e, chip: today.find((c) => c === e.chip) ?? today.find((c) => c.dataset.eventid === e.chip.dataset.eventid) })).filter((e) => e.chip) : []; }, play, say, effect, sfx, mark, sparks, puff, explosion, blast, hit, shoot, drop, lead, casing, chips, target, reveal, walkTo, tell, talk, short: (chip) => short(chip) };
+  const kit = { toggleSound, loud: (...args) => { if (aloud) Sfx.play(...args); }, get sound() { return Sfx.on; }, get g() { return g; }, get me() { return me; }, get prefs() { return coworking; }, save: (cowork) => { coworking = cowork; save({ cowork }); }, get pointer() { return pointer; }, get outside() { return beyond; }, SIZE, wreck, settle: () => { handle.blur(); }, cast, uncast: () => { if (task) task.leaving = performance.now(); }, mouth, hush: () => { Sfx.hush(); Voice.stop(); }, upcoming: () => { const today = drawn().filter(isToday); return today.length ? todaysLineUp().map((e) => ({ ...e, chip: today.find((c) => c === e.chip) ?? today.find((c) => c.dataset.eventid === e.chip.dataset.eventid) })).filter((e) => e.chip) : []; }, play, say, effect, sfx, mark, sparks, puff, explosion, blast, hit, shoot, drop, lead, casing, chips, target, reveal, walkTo, tell, talk, short: (chip) => short(chip) };
 
   // In the suggestive moods, a sleazy saxophone after his last word, and sometimes a pleased noise.
   async function encore(act) {
@@ -714,7 +714,9 @@ const Buddy = (() => {
     } else if (me.loose && !busy) { const n = Math.max(1, Math.ceil(dt * 240)), h = dt / n; for (let i = 0; i < n; i++) { me.spin += (-210 * me.rot - 9 * me.spin) * h; me.rot += me.spin * h; } if (Math.abs(me.rot) < 0.01 && Math.abs(me.spin) < 0.15) { me.rot = me.spin = 0; me.loose = false; } }
   }
   // While he has nothing to do, his eyes follow the pointer.
-  let pointer = null; const watch = (e) => { pointer = [e.clientX, e.clientY]; };
+  let pointer = null, beyond = null; const watch = (e) => { pointer = [e.clientX, e.clientY]; beyond = null; Away.seen(e); };
+  // Your mouse on another screen or over another window, if away.js can tell. pointer stays inside the page; beyond is where it really is, or null.
+  function follow(at) { if (!at) { beyond = null; return; } const [x, y] = at; pointer = [clamp(x, 0, innerWidth), clamp(y, 0, innerHeight)]; beyond = x < 0 || y < 0 || x > innerWidth || y > innerHeight ? [x, y] : null; }
   const gaze = () => (busy || pointer === null ? 0 : clamp((pointer[0] - me.x) / 260, -1, 1) * me.dir);
   // Little things he does while he waits, one every few seconds.
   function idle(now) {
@@ -921,5 +923,5 @@ const Buddy = (() => {
     else if (Date.now() > quipAt) { quipAt = Date.now() + rand(6, 12) * 60_000; tell('quip', null, 4500); }
   }
 
-  return { start, stop, notice, greet, get moving() { return busy && !Cowork.calm; } };
+  return { start, stop, notice, greet, follow, get moving() { return busy && !Cowork.calm; } };
 })();

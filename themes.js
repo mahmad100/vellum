@@ -51,6 +51,8 @@ const DEFAULTS = {
   volume: 50,
   opening: 'sound',    // a random scene when the calendar opens: 'sound', 'silent' or 'off'
   cowork: { level: 2, humor: 'sarcastic', keys: 'clack', wild: false, often: 0, mess: false, name: '', spot: null }, // how annoying he is while he keeps you company (cowork.js)
+  awayKeys: false,     // during Cowork he notices that you type in other apps; needs the helper (away.js)
+  awayMouse: false,    // he follows your mouse outside the window; needs the helper too
   buddyHome: { x: 0.065, y: 0.97 }, // share of the window's width and height
   auto: true,
   theme: 'vellum',     // used when auto is off

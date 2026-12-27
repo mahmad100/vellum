@@ -171,6 +171,7 @@ const Cowork = (() => {
   // hot: how long you've kept that up. stirred: when he last had something to do; leave him alone and he nods off.
   let heart = 0.3, pep = 0, hot = 0, stirred = 0, asleep = false, fly = null, eyes = 0, puffed = 0;
   let sulkAt = 0, facing = 1, placedAt = 0, touchedAt = '', doing = null; // doing: which habit he is in the middle of
+  let wentAt = 0, edgeAt = 0; // when your mouse left the window, and when he may run after it again
   let lid = null, touching = false, safeAt = 0, hop = { at: 0, v: 0 }, wet = 0, pool = null, dripAt = 0, sobAt = 0, dart = { x: 0, y: 0, next: 0 }, paw = { at: null, v: 0, far: 1e4, moved: 0, shy: 0, hug: 0 }; // hop: a jolt lifts him. wet: how much he has cried. dart: small jumps of his eyes. paw: your mouse
   const feels = (change) => { heart = clamp(heart + change, -1, 1); };
   // The tune of what he says; joy if it isn't here.
@@ -242,7 +243,7 @@ const Cowork = (() => {
     if (what === 'take') { e.preventDefault(); e.stopImmediatePropagation(); } // or Google would take a letter as a shortcut: Backspace deletes an event
     if (!e.repeat) standIns.set(e.code, press(e.code === 'Delete' ? 'Backspace' : e.code));
   }
-  function press(code) {
+  function press(code, far = false) { // far: you're typing in another app
     const now = performance.now(), all = [...board.querySelectorAll('[data-key]')].map((k) => k.dataset.key), want = keyAt(code) ? code : pick(all), quick = now - lastAt < 170;
     held.set(want, now); same = same[0] === want ? [want, same[1] + 1] : [want, 1]; lastAt = keyedAt = stirred = now; presses++; pep = Math.min(1, pep + 0.045); feels(0.0012);
     if (asleep) { asleep = false; feeling = { key: 'woke', from: now, until: now + 1100 }; kit.me.squashing -= 7; remark('woke', 1500); } if (noisy) { noisy = false; kit.hush(); } // cuts off whatever he was saying or doing
@@ -252,9 +253,16 @@ const Cowork = (() => {
     if (milestone(++count)) { cheer(); return want; }
     // He has something to say about it
     if (now < quietAt || script.length) return want; const [, patience] = level(), chance = (k) => Math.random() < k / Math.sqrt(patience);
+    if (far) { if (presses >= patience) { presses = Math.floor(rand(0, patience / 3)); remark(Math.random() < 0.7 ? 'elsewhere' : quick ? 'fast' : 'mock', 1500); } return want; } // he can't see what you're writing, so he doesn't pretend to
     if (held.size > 2 && chance(3)) remark('mash'); else if (same[1] === 4 && chance(3)) remark('stuck'); else if (want === 'Backspace' && chance(1.6)) remark('typo'); else if (want === 'Enter' && chance(2)) remark('enter');
     else if (presses >= patience) { presses = Math.floor(rand(0, patience / 3)); remark(quick && Math.random() < 0.3 ? 'fast' : Math.random() < 0.6 ? 'mock' : 'type', 1500); }
     return want;
+  }
+  // You're typing in another app. The helper only knows how many keys, so he makes up which: letters and the space bar.
+  const LETTERS = [...'QWERTYUIOPASDFGHJKLZXCVBNM'].map((c) => `Key${c}`);
+  function elsewhere(n) {
+    if (!board || document.hidden || !calm) return; const now = performance.now(); if (!deck) { keyedAt = stirred = now; if (noisy) { noisy = false; kit.hush(); } return; }
+    for (let i = 0; i < Math.min(n, 4); i++) setTimeout(() => { if (!board || !deck || !calm || document.hidden) return; const code = Math.random() < 0.16 ? 'Space' : pick(LETTERS.filter((c) => !held.has(c))); press(code, true); setTimeout(() => held.delete(code), 65); }, i * 28);
   }
   function click() { const id = prefs().keys, name = id === 'mix' ? pick(KEYS.filter((k) => k[2]))[2] : KEYS.find((k) => k[0] === id)?.[2]; if (name) kit.sfx(name); }
   // A hand comes down on a key.
@@ -376,7 +384,7 @@ const Cowork = (() => {
   const HABITS = [
     ['mock', 'Mock me', 'keyboard'], ['nag', 'Are we done?', 'clock'], ['eyes', 'Puppy eyes', 'eyes'], ['raspberry', 'Tongue out', 'tongue'], ['squirt', 'Squirt gun', 'drop'], ['knock', 'Knock', 'hand'], ['fog', 'Draw on glass', 'sparkle'],
     ['chase', 'Chase mouse', 'lasso'], ['sing', 'Sing', 'note'], ['roll', 'Roll around', 'auto'], ['prod', 'Poke event', 'dagger'], ['tantrum', 'Tantrum', 'burst'], ['nap', 'Nap', 'moon'],
-    ['money', 'Count money', 'money'], ['planes', 'Paper planes', 'paper'], ['bubbles', 'Bubbles', 'bubbles'], ['milk', 'Milk break', 'milk'], ['phone', 'Call Mama', 'phone'], ['paint', 'Crayons', 'crayon'], ['dance', 'Dance', 'dance'], ['sneeze', 'Sneeze', 'puff'], ['slip', 'Banana', 'banana'], ['stampede', 'Cousins', 'horseshoe'], ['ceiling', 'Ceiling', 'upside'], ['giant', 'Too close', 'magnifier'], ['any', 'Surprise me', 'dice'],
+    ['money', 'Count money', 'money'], ['planes', 'Paper planes', 'paper'], ['bubbles', 'Bubbles', 'bubbles'], ['milk', 'Milk break', 'milk'], ['phone', 'Call Mama', 'phone'], ['paint', 'Crayons', 'crayon'], ['dance', 'Dance', 'dance'], ['sneeze', 'Sneeze', 'puff'], ['slip', 'Banana', 'banana'], ['stampede', 'Cousins', 'horseshoe'], ['ceiling', 'Ceiling', 'upside'], ['edge', 'Find my mouse', 'window'], ['giant', 'Too close', 'magnifier'], ['any', 'Surprise me', 'dice'],
   ];
   const write = (text, x, y, size, color, alpha) => { const { g } = kit; g.save(); g.globalAlpha = clamp(alpha, 0, 1); g.font = `700 ${size}px system-ui, sans-serif`; g.textAlign = 'center'; g.lineJoin = 'round'; g.lineWidth = 4; g.strokeStyle = '#fff'; g.strokeText(text, x, y); g.fillStyle = color; g.fillText(text, x, y); g.restore(); };
   // Things he plays with
@@ -468,15 +476,41 @@ const Cowork = (() => {
       me.grab = null; await act(2000, () => { stand(4); me.look = FACES.smug; me.pose = STAND; }); me.before = null; if (prefs().mess) leave(() => mist(kit.g.globalAlpha * 0.6)); else kit.effect(700, (p) => mist((1 - p) * shown));
     },
     async chase() {
-      const { me } = kit, start = performance.now(); let was = start, caught = 0, run = 0; remark('chase');
+      const { me } = kit, start = performance.now(); let was = start, caught = 0, run = 0, lost = 0; remark('chase');
       await act(8000, (p, now) => {
-        const dt = Math.min(50, now - was); was = now; me.grow = 1.9; const [px, py] = kit.pointer ?? [innerWidth / 2, innerHeight / 2]; me.quick = true;
+        const dt = Math.min(50, now - was); was = now; me.grow = 1.9; lost = kit.outside ? lost + dt : 0; if (lost > 350) return true; const [px, py] = kit.pointer ?? [innerWidth / 2, innerHeight / 2]; me.quick = true;
         if (caught) { const k = 1 - Math.exp(-dt / 45); me.x = mix(me.x, px, k); me.y = mix(me.y, clamp(py + 62, 120, innerHeight + 60), k); const t = now / 90; me.look = FACES.joy; me.pose = { lean: clamp((px - me.x) / 60, -0.4, 0.4), armF: [2.8, 3], armB: [-2.8, -3], legF: [Math.sin(t) * 0.6, 0.2], legB: [-Math.sin(t) * 0.6, -0.2] }; return; } // hangs on to it
         const dx = px - me.x, dy = py + 60 - me.y, far = Math.hypot(dx, dy), pace = Math.min(far, 0.5 * dt); if (far > 1) { me.x += (dx / far) * pace; me.y = clamp(me.y + (dy / far) * pace, 120, innerHeight + 60); } if (Math.abs(dx) > 4) me.dir = dx > 0 ? 1 : -1;
         run += pace; me.look = FACES.joy; me.lift = Math.abs(Math.sin(run / 34)) * 9; me.pose = { ...Draw.walkPose(run / 11), armF: [1.7, 2.1], armB: [1.5, 2] };
         if (far < 14 && now - start > 900) { caught = now; me.lift = 0; kit.sfx('pop'); kit.sfx('heehee'); remark('caught'); }
       });
-      me.lift = 0; me.quick = false; if (!off()) { const at = [me.x, me.y]; await act(420, (p) => { me.x = clamp(at[0], 60, innerWidth - 60); me.y = mix(at[1], Math.max(floor(), at[1]), p * p); }); me.squashing += 3; kit.sfx('boing', 0.5); }
+      me.lift = 0; me.quick = false; if (kit.outside && !off()) return DO.edge(); if (!off()) { const at = [me.x, me.y]; await act(420, (p) => { me.x = clamp(at[0], 60, innerWidth - 60); me.y = mix(at[1], Math.max(floor(), at[1]), p * p); }); me.squashing += 3; kit.sfx('boing', 0.5); }
+    },
+    // Your mouse has left the window. He runs to where it went, presses himself against the glass and waits for you.
+    async edge() {
+      const { me } = kit; let was = performance.now(), run = 0, there = 0, raps = 0, inside = 0, away = Boolean(kit.outside), back = false, wall = null; remark('edge', 2300);
+      // Which side it's on, and where he stands there. way: which way is out, sideways and down.
+      const goal = () => {
+        const [x, y] = kit.outside ?? kit.pointer ?? [innerWidth, innerHeight / 2], dx = Math.max(-x, x - innerWidth, 0), dy = Math.max(-y, y - innerHeight, 0);
+        if (!wall || kit.outside) wall = dy > dx * 1.2 || (dy && wall?.[1] && dy > dx * 0.8) ? [0, y < 0 ? -1 : 1] : [x < innerWidth / 2 ? -1 : 1, 0]; // in a corner he doesn't change his mind all the time
+        return wall[0] ? [wall[0] < 0 ? 72 : innerWidth - 72, clamp(y + 80, 190, lowest())] : [clamp(x, 80, innerWidth - 80), wall[1] < 0 ? 215 : lowest()];
+      };
+      await act(9000, (p, now) => {
+        const dt = Math.min(50, now - was), [x, y] = goal(), dx = x - me.x, dy = y - me.y, far = Math.hypot(dx, dy); was = now; if (kit.outside) { away = true; inside = 0; } else if (away) { inside += dt; if (inside > 200) { back = true; return true; } }
+        if (far > (there ? 90 : 8)) { // runs after it
+          there = 0; me.grab = me.before = me.voiceAt = null; me.grow = 2.1; me.quick = true; const pace = Math.min(far, 0.62 * dt); me.x += (dx / far) * pace; me.y += (dy / far) * pace; if (Math.abs(dx) > 4) me.dir = dx > 0 ? 1 : -1; run += pace; me.look = FACES.joy; me.peek = 0.9; me.lift = Math.abs(Math.sin(run / 34)) * 9; me.pose = { ...Draw.walkPose(run / 11), armF: [1.7, 2.1], armB: [1.5, 2] }; return;
+        }
+        if (!there) { there = now; me.lift = 0; me.quick = false; me.squashing += 9; me.dir = wall[0] || me.dir; kit.sfx('knock'); const [a, b] = wall[0] ? [wall[0] < 0 ? 4 : innerWidth - 4, me.y - 80] : [me.x, wall[1] < 0 ? 6 : innerHeight - 6]; kit.sparks(a, b, 7, ['#ffd34d', '#fff'], 0.5, [-wall[0], -wall[1]]); } // straight into the glass
+        const k = 1 - Math.exp(-dt / 110), s = 0.64 * me.size, t = now - there, beat = Math.floor(t / 1500), rap = t > 1200 && t % 1500 < 420, tap = rap ? Math.abs(Math.sin(((t % 1500) / 420) * TAU)) : 0, sway = Math.sin(now / 420) * 7; me.x = mix(me.x, x, k); me.y = mix(me.y, y, k); me.grow = SEAT;
+        me.look = t < 700 ? FACES.shocked : Math.floor(t / 2600) % 2 ? FACES.stern : FACES.puppy; me.peek = wall[0] ? 1 : clamp(Math.sin(now / 900), -0.5, 0.5); me.high = wall[1] || clamp(((kit.pointer?.[1] ?? me.y) - me.y + 80) / 220, -1, 1); me.pupil = 1.2; me.pose = { ...STAND, lean: wall[0] ? 0.2 : 0 };
+        if (wall[0]) { const e = wall[0] < 0 ? 13 : innerWidth - 13; me.grab = { armF: [e - wall[0] * tap * 26, me.y - 70 * s + sway], armB: [e, me.y - 24 * s - sway] }; } // both hands on the glass
+        else { const e = wall[1] < 0 ? 7 : innerHeight - 7; me.grab = { armF: [me.x + 34 * me.dir + sway, e - wall[1] * tap * 26], armB: [me.x - 30 * me.dir + sway, e] }; }
+        if (rap && beat !== raps && tap < 0.4 && t % 1500 > 150) { raps = beat; kit.sfx('knock'); }
+        me.voiceAt = wall[1] < 0 ? [clamp(me.x + 170, 130, innerWidth - 130), me.y - 20 * s] : null;
+        const mist = wall[0] ? clamp(t / 900, 0, 1) * (0.42 + Math.sin(now / 620) * 0.14) : 0; me.before = () => { const { g } = kit, a = wall[0] < 0 ? 0 : innerWidth, b = me.y - 44 * s, f = g.createRadialGradient(a, b, 4, a, b, 62); f.addColorStop(0, `rgb(215 230 238 / ${mist})`); f.addColorStop(1, 'rgb(215 230 238 / 0)'); g.fillStyle = f; g.beginPath(); g.arc(a, b, 62, 0, TAU); g.fill(); }; // his breath on the glass
+      });
+      me.grab = me.before = me.voiceAt = me.peek = null; me.high = me.lift = 0; me.pupil = 1; me.quick = false; if (!back || off()) return; feels(0.05); remark('returned', 1700);
+      await act(1300, (p) => { me.grow = SEAT; me.look = FACES.joy; me.lift = Math.abs(Math.sin(p * TAU)) * 22 * (1 - p); me.pose = { ...STAND, armF: [2.4, 2.8], armB: [-2.4, -2.8] }; }); me.lift = 0;
     },
     async sing() {
       const { me } = kit; let note = 0; remark('sing', 3000); kit.sfx('guitar');
@@ -551,20 +585,20 @@ const Cowork = (() => {
   const ask = (id) => { order = prefs().wild && Math.random() < 0.25 ? 'no' : id; };
   // Is the event on screen? When it isn't, he leaves it alone unless you asked: he never scrolls your calendar by himself.
   const inView = () => { const chip = event()?.chip, y = chip && Marks.restBox(chip).y; return Boolean(chip) && y > 130 && y < innerHeight - 130; };
-  const idea = () => { const near = inView(), all = Object.keys(DO).filter((k) => k !== last.idea && (near || (k !== 'prod' && k !== 'kill')) && (deck || (k !== 'mock' && k !== 'nap')) && (k !== 'kill' || (prefs().wild && Math.random() < 0.5))); return (last.idea = pick(prefs().wild ? [...all, ...CRAZY.filter((k) => k !== last.idea), ...CRAZY.filter((k) => k !== last.idea)] : all)); }; // Unpredictable likes the crazy ones best
+  const idea = () => { const near = inView(), all = Object.keys(DO).filter((k) => k !== last.idea && k !== 'edge' && (near || (k !== 'prod' && k !== 'kill')) && (deck || (k !== 'mock' && k !== 'nap')) && (k !== 'kill' || (prefs().wild && Math.random() < 0.5))); return (last.idea = pick(prefs().wild ? [...all, ...CRAZY.filter((k) => k !== last.idea), ...CRAZY.filter((k) => k !== last.idea)] : all)); }; // Unpredictable likes the crazy ones best
   async function run(tools) {
     kit = tools; const { me } = kit, now = new Date(), minutes = now.getHours() * 60 + now.getMinutes(), current = kit.upcoming().find((e) => e.start <= minutes && e.end > minutes); kit.settle();
     ends = Date.now() + (current ? (current.end - minutes) * 60_000 - now.getSeconds() * 1000 : 25 * 60_000); // until the event ends, or 25 minutes
-    done = null; order = null; playing = false; mess = []; antics.clear(); presses = 0; lastAt = keyedAt = -1e4; chair = rest = shown = area = moving = fly = null; speed = [0, 0]; spin = 0; tilt = { at: 0, v: 0 }; dip = { at: 0, v: 0 }; heart = 0.3; pep = hot = eyes = 0; asleep = false; lid = null; me.bare = false; touching = false; safeAt = wet = 0; hop = { at: 0, v: 0 }; paw = { at: null, v: 0, far: 1e4, moved: 0, shy: 0, hug: 0 }; stirred = performance.now(); recall(); seated = false; feeling = null; pokes = count = 0; strokes.turns = 0; quietAt = sucked = 0; same = []; script = []; held = new Map(); down = new Map(); hands = new Map(); gone = new Map(); last.hand = last.idea = null; calm = true;
+    done = null; order = null; playing = false; mess = []; antics.clear(); presses = 0; lastAt = keyedAt = -1e4; chair = rest = shown = area = moving = fly = null; speed = [0, 0]; spin = 0; tilt = { at: 0, v: 0 }; dip = { at: 0, v: 0 }; heart = 0.3; pep = hot = eyes = 0; asleep = false; lid = null; me.bare = false; touching = false; safeAt = wet = 0; hop = { at: 0, v: 0 }; paw = { at: null, v: 0, far: 1e4, moved: 0, shy: 0, hug: 0 }; stirred = performance.now(); recall(); seated = false; feeling = null; pokes = count = 0; strokes.turns = 0; quietAt = sucked = wentAt = edgeAt = 0; same = []; script = []; held = new Map(); down = new Map(); hands = new Map(); gone = new Map(); last.hand = last.idea = null; calm = true;
     await kit.walkTo(Math.max(me.x, 110), me.y, 0.6); await shave(); await unpack(); if (prefs().name) remark('hello'); else { board.classList.add('asking'); show('knobs'); remark('who', 4000); } plan();
     while (!done) {
       lastFrame = performance.now();
       await kit.play(1e9, () => {
-        const t = performance.now(), dt = Math.min(60, t - lastFrame); lastFrame = t; liftKeys(t); label(); goOn(t); if (Date.now() >= ends) done ??= 'over'; if (order === 'back') order = null; seated = true;
+        const t = performance.now(), dt = Math.min(60, t - lastFrame); lastFrame = t; liftKeys(t); label(); goOn(t); if (Date.now() >= ends) done ??= 'over'; if (order === 'back') order = null; seated = true; wentAt = kit.outside ? wentAt || t : 0;
         if (me.held) { place(dt); me.look = FACES.shocked; ideaAt = Math.max(ideaAt, t + 3500); return Boolean(done); }
         if (fly) { place(dt); flight(t, dt); ideaAt = Math.max(ideaAt, t + 4000); return Boolean(done); } sitting(t, dt);
         if (!moving && !fly && order === null && feeling?.key !== 'dizzy' && !(lid && !typing())) { const to = seat(); if (Math.hypot(to[0] - rest[0], to[1] - rest[1]) > 12) order = 'walk'; } // his seat isn't here any more
-        if ((!prefs().wild && (hands.size || held.size || t - Math.max(lastAt, keyedAt) < 1800)) || script.length || me.line || moving || lid || feeling || board.contains(document.activeElement)) ideaAt = Math.max(ideaAt, t + (prefs().wild || often() === 4 ? 700 : 3500)); else if (t > ideaAt) { plan(); asleep = false; if (heart < -0.35 && t > sulkAt) { sulkAt = t + 14_000; stirred = t; remark('sulk', 2600); } else if (Math.random() < (prefs().wild || often() === 4 ? 0.08 : 0.35)) { stirred = t; remark('bored', 2600); } else order = idea(); }
+        if ((!prefs().wild && (hands.size || held.size || t - Math.max(lastAt, keyedAt) < 1800)) || script.length || me.line || moving || lid || feeling || board.contains(document.activeElement)) ideaAt = Math.max(ideaAt, t + (prefs().wild || often() === 4 ? 700 : 3500)); else if (wentAt && t - wentAt > 2500 && t > edgeAt) { edgeAt = t + 1000 * Math.max(20, pace()[1] * 3); order = 'edge'; } else if (t > ideaAt) { plan(); asleep = false; if (heart < -0.35 && t > sulkAt) { sulkAt = t + 14_000; stirred = t; remark('sulk', 2600); } else if (Math.random() < (prefs().wild || often() === 4 ? 0.08 : 0.35)) { stirred = t; remark('bored', 2600); } else order = idea(); }
         return Boolean(done) || order !== null;
       });
       seated = false; hop = { at: 0, v: 0 }; me.high = 0; me.pupil = 1; wearHat(); if (done) break; let what = order; order = null;
@@ -605,5 +639,5 @@ const Cowork = (() => {
   }
 
   const quiet = (sound) => Boolean(board) && typing() && !sound.startsWith('key'); // while you type you only hear the keys, whatever he or an event is up to
-  return { run, close, quiet, inText, verdict, habits: Object.keys(DO), HABITS, poke, pet, lift, sit, get open() { return Boolean(board); }, get calm() { return Boolean(board) && calm; } };
+  return { run, close, elsewhere, quiet, inText, verdict, habits: Object.keys(DO), HABITS, poke, pet, lift, sit, get open() { return Boolean(board); }, get calm() { return Boolean(board) && calm; } };
 })();

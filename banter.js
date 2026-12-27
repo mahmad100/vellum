@@ -20,6 +20,23 @@ const BANTER = {
     sarcastic: ['Me working. Me want a trophy.', 'Ga ga. Noted. Circling back.', 'Me charge by the letter.', 'Goo goo. Please see attached.', 'Me think me deserve equity.', 'Riveting. Do go on.', 'Bold word choice, {me}.', 'Shakespeare is shaking.', 'And they PAY you for this?', 'Another key. The crowd goes mild.', 'Sure. That’s one way to spell it.', 'I’m two, and I’d have cut that line.', 'My horse types faster. He’s retired.', 'Is this the draft? Please say yes.', 'Look at you. Using vowels and all.', 'Somewhere, an editor just shivered.'],
     dramatic: ['Me type for the CHILDREN! Me IS one!', 'Me sell soul for dental plan!', 'Money! Me hear you CALLING!', 'One more key! For the mortgage!', 'My tiny HANDS! For your EMAIL!', 'I stretch! I strike! I ACHE!', 'Tell my teddy I typed bravely.', 'Such words! I weep! Mostly boredom.', 'With every key, I lose a tooth.', 'They’ll sing of this paragraph!', 'Another letter? In THIS economy?', 'I was born to nap. Not… this.', 'O cruel vowel! We meet again!', '{me} strikes again! Literally!'],
   },
+  // You're typing in another app
+  elsewhere: {
+    brat: ['Who you typin’ to over THERE?', 'Me hear typin’! Me type TOO!', 'Hey! The calendar’s over HERE!', 'You got ANOTHER keyboard friend?!', 'Me can’t see it. Is it about ME?', 'Lemme see! Lemme see! LEMME SEE!', 'Me copy you! Me not even LOOKING!', 'That’s not work. Me can TELL.'],
+    sarcastic: ['Typing elsewhere. I’ll pretend it’s work.', 'Can’t see it. Already unimpressed.', 'Another window. How ambitious.', 'I can’t read it. Lucky me.', 'That rhythm? That’s not a report.', 'Seeing other apps now, {me}?', 'Whatever it is, make it shorter.', 'Sounds like an argument. Who’s winning?'],
+    dramatic: ['You type… but not to ME!', 'There’s ANOTHER WINDOW?! Since WHEN?', 'I hear keys! From a DISTANT land!', 'Betrayed! For a SPREADSHEET!', 'Write to me sometimes, {me}!', 'So far away… and still so LOUD!', 'What does THAT app have that I don’t?'],
+  },
+  // Your mouse is on another screen
+  edge: {
+    brat: ['Where’d the mousey GO?!', 'HEY! Me can SEE you over there!', 'No fair! Me can’t go out there!', 'Lemme OUT! Me wanna come TOO!'],
+    sarcastic: ['Oh, a second screen. Fancy.', 'Take your time. I live here.', 'I’m behind glass. Like a sandwich.', 'Is it nicer over there? Be honest.'],
+    dramatic: ['Come BACK! It’s so COLD in here!', 'They left me! For a bigger MONITOR!', 'So close! Yet one whole SCREEN away!', 'Tell the other screen I hate it!'],
+  },
+  returned: {
+    brat: ['MOUSEY! You came BACK!', 'Yay! Did you bring me somethin’?'],
+    sarcastic: ['Oh good. You found the way home.', 'Back so soon? I’d just cheered up.'],
+    dramatic: ['You RETURNED! I aged a whole HOUR!', 'I never gave up! I nearly gave up!'],
+  },
   typo: {
     brat: ['Ha! You messed UP!', 'Oopsie! Somebody can’t spell!', 'I saw that. EVERYBODY saw that.'],
     sarcastic: ['Ah, the most-used key.', 'Deleting it. Finally, some quality.', 'Good call. Keep going. All of it.'],

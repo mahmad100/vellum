@@ -1,6 +1,6 @@
 # Vellum for Calendar
 
-Version 0.28.1, last updated December 26, 2026.
+Version 0.29.0, last updated December 26, 2026.
 
 A Chrome extension that gives Google Calendar themes, and can switch them by itself depending on the time or what's on your calendar right now.
 
@@ -82,7 +82,7 @@ He also reacts when an event starts or the next one is five minutes away. Then h
 
 - **Keyboard:** his hands stretch to every key you press. If both are holding a key, his head and feet help. He only notices keys in the calendar tab. While the keyboard is out, Google's own keyboard shortcuts are off, so a stray key can't delete an event; typing in text boxes works as usual. The button puts it away, so you can reach the events under it.
 - **Moving things:** the first time, they start in the middle of the calendar. The keyboard's place and angle are remembered; **Center it** in Settings puts it back. Drag the keyboard to move it. The brass dial beside the space bar turns it: click for a quarter turn, or turn it to any angle. Let go while it's moving and it slides on. He gets up and walks after it. Drag him to seat him anywhere; his hands still reach. You can throw him, too: he loses his hat, fetches it with a long arm, and presses the keys he lands on. Push the keyboard into him and he's shoved along, or bowled over.
-- **Annoy me** lists his 25 habits, such as counting his money, calling Mama about you and drawing you as a potato. He also does them on his own.
+- **Annoy me** lists his 26 habits, such as counting his money, calling Mama about you and drawing you as a potato. He also does them on his own.
 - **Get rid of it** destroys the current event, or the next one, with one of his moves. It's pretend: a tombstone keeps the place, and the event returns with **Bring it back** or when Cowork ends.
 - **Unpredictable:** he does one thing after another, likes the crazy ones best, doesn't stop for your typing, sometimes does something else than you asked, and may get rid of events.
 - **Speaker button** at the end of the bar: mutes everything he does, keys included. It's the same switch as **Sound** in his menu.
@@ -92,9 +92,20 @@ Click him and he tells Mama on you. Keep doing it and he's hurt, and then he cri
 
 What he says is in his bubble. As a baby he has no words, only soft, lamb-like bleats that sound happy, sad or cross.
 
+### Beyond the calendar
+
+For when you have more than one screen. Chrome doesn't let the calendar see anything outside its own page, so this needs a small helper on your Mac:
+
+1. Double-click `helper/install.command`. It builds the helper on your Mac and tells Chrome about it. It needs Apple's free command line tools, and offers to install them. If macOS won't open the file, type `bash ` in Terminal, drag the file in and press Return.
+2. Click the Vellum icon, open **Beyond the calendar** and switch on what you want:
+   - **He mocks my typing in other apps**, during Cowork. The helper only knows how many keys you press, never which, so he makes up the letters.
+   - **He follows my mouse outside the window.** His eyes follow it to your other screens. In Cowork he runs to the side it went to, presses himself against the glass and knocks until you come back.
+
+Keep the calendar visible on one of your screens: Chrome pauses him when its window is covered. If you move the Vellum folder, install the helper again. `helper/uninstall.command` removes it. It works with Google Chrome on a Mac only; everything else in Vellum works without it.
+
 ## Privacy
 
-No server, account, analytics or tracking. Event titles and times are read from the page, stay on this computer, and are never saved or sent. In Cowork he notices your keys to imitate them, but they are never kept, saved or sent; anyone watching your screen can see them light up. Settings are kept in Chrome sync; the Foreman's marks stay on this computer. The full policy is in [PRIVACY.md](PRIVACY.md).
+No server, account, analytics or tracking. Event titles and times are read from the page, stay on this computer, and are never saved or sent. In Cowork he notices your keys to imitate them, but they are never kept, saved or sent; anyone watching your screen can see them light up. If you install the helper and switch it on, he also learns how many keys you press in other apps (never which) and where your mouse is. Settings are kept in Chrome sync; the Foreman's marks stay on this computer. The full policy is in [PRIVACY.md](PRIVACY.md).
 
 ## Files
 
@@ -116,6 +127,7 @@ No server, account, analytics or tracking. Event titles and times are read from 
 - `buddy.js`, `buddy.css`: the Foreman, his moves and menu
 - `battle.js`: the Battleship game
 - `cowork.js`: Cowork: the keyboard, his moods, most of his habits (`DO`) and how annoying each level is (`LEVELS`). `antics.js` holds the big habits: milk, bubbles, crayons and the silly ones. `banter.js` holds what he says there, by kind of humor
+- `away.js`: what he notices outside the calendar, with the helper in `helper/` (`vellum-helper.swift`, and the files that install and remove it)
 - `marks.js`: what he leaves behind
 - `logo.js`: calendar icon designs
 - `icons.js`: line icons for his menu and the popup

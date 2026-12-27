@@ -10,6 +10,13 @@ Vellum runs only on `calendar.google.com`. It reads the titles and times of the 
 
 During Cowork, while his keyboard is out, Vellum notices which key you press in the calendar tab, only to decide where the Foreman's hands go. While it's away, he only notices that you're writing, so he stays quiet. Keys are never kept, saved or sent. It can't see keys you press in other tabs or apps.
 
+**Beyond the calendar** is off until you switch it on, and needs a small helper that you install on your Mac yourself (the `helper` folder; its code is there to read). The helper tells Vellum two things, and only while a calendar tab is visible and asks for them:
+
+- **He mocks my typing in other apps**, during Cowork only: *how many* keys were pressed anywhere on your Mac. Never which keys, and not in which app. The letters he hits are made up.
+- **He follows my mouse outside the window:** where the mouse is on your screens. Not what's under it, and not your clicks.
+
+Both are used at once and forgotten: never saved, never sent over the internet. The helper needs none of the Mac's special permissions, and stops when it isn't needed. `helper/uninstall.command` removes it.
+
 ## What Vellum stores
 
 | What | Where | Leaves this computer? |
@@ -19,7 +26,7 @@ During Cowork, while his keyboard is out, Vellum notices which key you press in 
 | The Live AI speech model, only if you choose it | Chrome's cache | No |
 | The Foreman's marks (such as whip marks and posters) and which event they're on | Chrome local storage | No |
 
-Marks are saved with Google's ID for the event, not its title. That ID can contain the address of the calendar it belongs to. The broom button removes all marks. Removing Vellum from Chrome deletes everything it stored on the computer.
+Marks are saved with Google's ID for the event, not its title. That ID can contain the address of the calendar it belongs to. The broom button removes all marks. Removing Vellum from Chrome deletes everything it stored on the computer, except the helper, if you installed it: remove that with `helper/uninstall.command`.
 
 ## Voices
 
@@ -31,11 +38,12 @@ Marks are saved with Google's ID for the event, not its title. That ID can conta
 
 - **Access to `calendar.google.com`:** to restyle the page and draw on it.
 - **`storage`:** to remember your settings and the marks.
+- **`nativeMessaging`:** to talk to the helper on your Mac, if you installed it. Without it, nothing happens.
 - **`offscreen`:** a hidden page of the extension that plays the voices, and the sound effects until your first click in the calendar.
 
 ## Screen sharing
 
-The writing beside the logo and the marks are visible to anyone who can see your screen. So is Cowork: the keys you press light up on his keyboard, also while you write in a text box (never in a password field), and his remarks can contain your name and the event you're working on. Switch his keyboard off, or end Cowork, before you share your screen. When the Foreman speaks up on his own, he skips his two suggestive moods.
+The writing beside the logo and the marks are visible to anyone who can see your screen. So is Cowork: the keys you press light up on his keyboard, also while you write in a text box (never in a password field), and his remarks can contain your name and the event you're working on. With **Beyond the calendar** on, people can also see that you're typing in another app, and how fast. Switch his keyboard off, or end Cowork, before you share your screen. When the Foreman speaks up on his own, he skips his two suggestive moods.
 
 ## Questions
 

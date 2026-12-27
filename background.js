@@ -11,3 +11,27 @@ chrome.runtime.onMessage.addListener((m, sender, answer) => {
   open().then(() => chrome.runtime.sendMessage({ ...m, type: null, target: 'engine' })).then(answer, (e) => answer({ state: 'failed', error: e.message }));
   return true;
 });
+
+// ---------- Beyond the calendar ----------
+// Passes on what the helper on this Mac tells: how many keys were pressed (never which) and where the mouse is.
+// The helper runs only while a calendar tab wants to hear from it. Nothing is kept.
+const listeners = new Map(); // each tab's connection, and what it wants
+let helper = null;
+function arrange() {
+  const all = [...listeners.values()], wish = { keys: all.some((w) => w.keys), mouse: all.some((w) => w.mouse) };
+  if (!wish.keys && !wish.mouse) { helper?.disconnect(); helper = null; return; }
+  if (!helper) {
+    const mine = helper = chrome.runtime.connectNative('com.vellum.helper');
+    mine.onMessage.addListener((m) => { if (helper === mine) for (const port of listeners.keys()) port.postMessage(m); });
+    mine.onDisconnect.addListener(() => { void chrome.runtime.lastError; if (helper !== mine) return; helper = null; for (const port of listeners.keys()) port.disconnect(); listeners.clear(); }); // not installed, or it stopped: the tabs try again later
+  }
+  helper.postMessage(wish);
+}
+chrome.runtime.onConnect.addListener((port) => {
+  if (port.name !== 'away') return;
+  const tab = port.sender?.tab?.id; listeners.set(port, {});
+  if (tab !== undefined) chrome.tabs.getZoom(tab).then((zoom) => { if (listeners.has(port)) port.postMessage({ zoom }); }, () => {});
+  port.onMessage.addListener((wish) => { listeners.set(port, wish); arrange(); });
+  port.onDisconnect.addListener(() => { void chrome.runtime.lastError; if (listeners.delete(port)) arrange(); });
+});
+chrome.tabs.onZoomChange.addListener(({ tabId, newZoomFactor: zoom }) => { for (const port of listeners.keys()) if (port.sender?.tab?.id === tabId) port.postMessage({ zoom }); });

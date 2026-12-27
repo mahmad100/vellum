@@ -15,7 +15,7 @@ function page() {
 const run = page();
 
 test('all content scripts load in order and find each other', () => {
-  for (const name of ['Sfx', 'Voice', 'Draw', 'Toon', 'World', 'Marks', 'Battle', 'Banter', 'Antics', 'Cowork', 'Buddy']) assert.equal(run(`typeof ${name}`) === 'undefined', false, name);
+  for (const name of ['Sfx', 'Voice', 'Draw', 'Toon', 'World', 'Marks', 'Battle', 'Banter', 'Antics', 'Away', 'Cowork', 'Buddy']) assert.equal(run(`typeof ${name}`) === 'undefined', false, name);
 });
 test('every file the manifest names exists', () => {
   const { content_scripts: [{ css, js }], background, action, icons, web_accessible_resources: open } = manifest;
@@ -50,4 +50,20 @@ test('buttons, menus and checkboxes still work, and passwords and shortcuts are 
 test('a line mumbled before your first click keeps its words in the tab', () => {
   run(`navigator.userActivation = { hasBeenActive: false }; globalThis.passed = []; chrome.runtime.sendMessage = async (m) => { passed.push(JSON.stringify(m)); return {}; }; Sfx.set(true, 50); Sfx.play('mumble', 'Secret meeting: DONE!')`);
   assert.equal(run('passed.length'), 1); assert.ok(!/secret|meeting/i.test(run('passed[0]')));
+});
+
+// ---------- Beyond the calendar ----------
+test('a place on another screen becomes a place in the page', () => {
+  const at = (...a) => JSON.parse(run(`JSON.stringify(Away.inPage(${a.map((x) => JSON.stringify(x)).join(', ')}))`));
+  assert.deepEqual(at([110, 187], [100, 50], [0, 87], 1), [10, 50]); assert.deepEqual(at([-500, 137], [100, 50], [0, 87], 1), [-600, 0]); // a screen to the left
+  assert.deepEqual(at([300, 337], [100, 50], [0, 87], 2), [100, 100]); // zoomed in
+});
+test('noticing what happens outside the calendar is off until you choose it, and needs no broad permission', () => {
+  assert.equal(run('DEFAULTS.awayKeys'), false); assert.equal(run('DEFAULTS.awayMouse'), false);
+  assert.deepEqual(manifest.permissions, ['storage', 'offscreen', 'nativeMessaging']); assert.equal(manifest.host_permissions, undefined);
+});
+test('the helper only counts keys, and everyone calls it by the same name', () => {
+  const helper = read('helper/vellum-helper.swift').replace(/\/\/.*/g, ''); assert.ok(helper.includes('counterForEventType')); assert.doesNotMatch(helper, /tapCreate|addGlobalMonitor|keycode|IOHID|URLSession|FileManager/i);
+  for (const f of ['background.js', 'popup.js', 'helper/install.command', 'helper/uninstall.command']) assert.ok(read(f).includes('com.vellum.helper'), f);
+  for (const f of ['helper/install.command', 'helper/uninstall.command']) assert.ok(fs.statSync(file(f)).mode & 0o100, `${f} can be opened`);
 });

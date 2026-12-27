@@ -47,6 +47,14 @@ async function showStatus() {
     : 'Open or refresh Google Calendar to see the current theme';
 }
 
+// Is the helper on this Mac there, and does it know this copy of Vellum?
+function lookForHelper() {
+  chrome.runtime.sendNativeMessage('com.vellum.helper', {}).then(() => 'The helper is installed.', ({ message }) => (/forbidden/i.test(message)
+    ? 'The helper doesn’t know this copy of Vellum. Open the “helper” folder inside your Vellum folder and double-click install.command again.'
+    : /not found/i.test(message) ? 'The helper isn’t installed yet. Open the “helper” folder inside your Vellum folder and double-click install.command.'
+      : 'The helper doesn’t start. Double-click install.command in the “helper” folder again.')).then((text) => { $('helper').textContent = text; });
+}
+
 function drawThemes() {
   $('themes').prepend(...THEMES.map(({ id, name, blurb, swatch: [desk, paper, ink, accent] }) => {
     const bar = (color, width) => { const i = element('i'); i.style.background = color; i.style.width = width; return i; };
@@ -104,7 +112,7 @@ chrome.storage.sync.get(DEFAULTS).then((stored) => {
     $(key).checked = settings[key];
     $(key).onchange = () => { save({ [key]: $(key).checked }); drawRules(); };
   }
-  for (const key of ['upNext', 'spotlight', 'animate', 'buddy', 'buddyReacts', 'sound']) {
+  for (const key of ['upNext', 'spotlight', 'animate', 'buddy', 'buddyReacts', 'sound', 'awayKeys', 'awayMouse']) {
     $(key).checked = settings[key];
     $(key).onchange = () => save({ [key]: $(key).checked });
   }
@@ -142,6 +150,8 @@ chrome.storage.sync.get(DEFAULTS).then((stored) => {
     };
   }
   $('still').hidden = !matchMedia('(prefers-reduced-motion: reduce)').matches;
+  $('helper').closest('details').addEventListener('toggle', (e) => { if (e.target.open) lookForHelper(); });
+  for (const key of ['awayKeys', 'awayMouse']) $(key).addEventListener('change', lookForHelper);
   drawThemes();
   drawRules();
   showStatus();

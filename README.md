@@ -8,9 +8,10 @@ A Chrome extension that gives Google Calendar themes, and can switch them by its
 
 ## Install
 
-1. Open `chrome://extensions` and turn on **Developer mode**.
-2. Click **Load unpacked** and choose this `vellum` folder.
-3. Refresh Google Calendar.
+1. Download the ZIP from the [latest release](https://github.com/mahmad100/vellum/releases/latest) and unzip it. Keep the `vellum` folder somewhere it can stay: Chrome runs Vellum from there.
+2. Open `chrome://extensions` and turn on **Developer mode**.
+3. Click **Load unpacked** and choose the `vellum` folder.
+4. Refresh Google Calendar.
 
 After changing a file, click the reload arrow on Vellum's card, then refresh the calendar.
 
@@ -164,7 +165,7 @@ GPL-3.0-or-later (see `LICENSE`), because the bundled speech code includes eSpea
 
 ## Credits
 
-The Outlaw theme and the Foreman are inspired by my favorite game ever, **Red Dead Redemption 2** by Rockstar Games. The Outlaw wallpaper (`assets/outlaw.jpg`, also visible in `docs/foreman.jpg`) is artwork from that game. It belongs to Rockstar Games and is **not** covered by this project's license. If you are the rights holder and want it removed, please open an issue.
+The Outlaw theme and the Foreman are inspired by my favorite game ever, **Red Dead Redemption 2** by Rockstar Games. The Outlaw wallpaper (`assets/outlaw.jpg`) is artwork from that game. It belongs to Rockstar Games and is **not** covered by this project's license. If you are the rights holder and want it removed, please open an issue.
 
 The GTA 6 theme is inspired by **Grand Theft Auto VI**, also by Rockstar Games. Its sunset (`assets/sunset.svg`) was drawn for Vellum and isn't from the game. The Claude theme is inspired by **Claude** by Anthropic.
 

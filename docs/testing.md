@@ -22,6 +22,15 @@ It isn't the real thing. Check on calendar.google.com after changes to `theme.cs
 
 Everything up to 0.28.1 was tested on the playground only. Still to try on calendar.google.com: Sword (the lower half of a cut event), reloading during an event (the theme shouldn't flash), Esc in Google's dialogs, and month and schedule view. Sounds need a person to listen. From 0.29.0: typing in another app, and the mouse on a second screen, also one to the left or above, and with the page zoomed. From 0.30.0: the settings panel that the toolbar button opens, and the baby's voices in Cowork. From 0.31.0: the GTA 6 and Claude themes. Take things off this list once they're checked.
 
+## Making a release
+
+1. Update the version and the changelog (below), then commit and push.
+2. Make the ZIP. It leaves out the tests and the recording scripts: `git archive --format=zip --prefix=vellum/ -o vellum.zip HEAD -- . ':(exclude)test' ':(exclude)tools' ':(exclude).gitignore' ':(exclude).gitattributes'`
+3. Unzip it and try it in Chrome with **Load unpacked**.
+4. `gh release create v1.2.3 vellum.zip --title "Vellum 1.2.3" --notes-file notes.md`, with the install steps and what's new.
+
+The picture at the top of the README (`docs/foreman.jpg`) is the playground, dressed up as a calendar with made-up events, in the GTA 6 theme.
+
 ## Before you finish
 
 - Look at pictures, not only at numbers.

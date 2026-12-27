@@ -12,17 +12,17 @@
 #vellum-buddy-broom:hover { scale: 1.15; }
 html.vellum [data-eventchip][data-vellum-drop] { outline: 3px dashed var(--vl-accent); outline-offset: 2px; }
 
-#vellum-buddy-menu { position: fixed; z-index: 2002; box-sizing: border-box; width: 336px; padding: 14px; border: 1px solid var(--vl-line); border-radius: 26px; background: var(--vl-paper); color: var(--vl-ink); font: 13px system-ui, sans-serif; box-shadow: 0 16px 48px rgb(0 0 0 / 0.3); animation: vellum-pop 0.38s cubic-bezier(0.25, 1.35, 0.5, 1); }
+#vellum-buddy-menu { position: fixed; z-index: 2002; box-sizing: border-box; width: min(500px, calc(100vw - 16px)); padding: 16px; border: 1px solid var(--vl-line); border-radius: 32px; background: var(--vl-paper); color: var(--vl-ink); font: 13px system-ui, sans-serif; box-shadow: 0 16px 48px rgb(0 0 0 / 0.3); animation: vellum-pop 0.38s cubic-bezier(0.25, 1.35, 0.5, 1); }
 #vellum-buddy-menu.closing { pointer-events: none; opacity: 0; scale: 0.92; transition: opacity 0.15s ease-in, scale 0.15s ease-in; }
-#vellum-buddy-menu .target { display: flex; align-items: center; gap: 8px; margin: 0 2px 10px; color: var(--vl-soft); }
-#vellum-buddy-menu .target span { flex: none; width: 54px; white-space: nowrap; }
-body:has(> #vellum-buddy-menu) #vellum-buddy-canvas { z-index: 2003; } /* keeps his speech bubble in front of the menu */
-#vellum-buddy-menu select { flex: 1; min-width: 0; padding: 7px 8px; border: 1px solid var(--vl-line); border-radius: 14px; background: var(--vl-raised); color: var(--vl-ink); font: 600 13px system-ui, sans-serif; }
-#vellum-buddy-menu .acts { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
-#vellum-buddy-menu button { border: 0; border-radius: 16px; background: var(--vl-raised); color: var(--vl-ink); font: 11.5px/1.2 system-ui, sans-serif; cursor: pointer; transition: background-color 0.18s, color 0.18s, scale 0.18s cubic-bezier(0.3, 1.8, 0.5, 1); }
+#vellum-buddy-menu .choices { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px 10px; margin: 12px 0; }
+#vellum-buddy-menu .target { display: grid; gap: 3px; color: var(--vl-soft); font-size: 12px; }
+#vellum-buddy-menu .target span { padding-left: 10px; }
+body:has(> #vellum-buddy-menu:not(.over)) #vellum-buddy-canvas { z-index: 2003; } /* keeps his speech bubble in front of the menu */
+#vellum-buddy-menu select { width: 100%; min-width: 0; height: 34px; padding: 0 10px; border: 1px solid var(--vl-line); border-radius: 16px; background: var(--vl-raised); color: var(--vl-ink); font: 600 13px system-ui, sans-serif; }
+#vellum-buddy-menu .acts { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 6px; } /* wide and low: it all has to fit without scrolling */
+#vellum-buddy-menu button { border: 0; border-radius: 18px; background: var(--vl-raised); color: var(--vl-ink); font: 11.5px/1.2 system-ui, sans-serif; cursor: pointer; transition: background-color 0.18s, color 0.18s, scale 0.18s cubic-bezier(0.3, 1.8, 0.5, 1); }
 #vellum-buddy-menu .acts button { display: flex; flex-direction: column; align-items: center; gap: 5px; padding: 9px 3px 8px; animation: vellum-rise 0.36s cubic-bezier(0.2, 0.9, 0.3, 1) backwards; animation-delay: calc(40ms + var(--i) * 16ms); }
 #vellum-buddy-menu .acts .full { grid-column: 1 / -1; flex-direction: row; justify-content: center; padding: 8px; }
-#vellum-buddy-menu .acts .wide { grid-column: span 2; }
 #vellum-buddy-menu svg { flex: none; width: 24px; height: 24px; color: var(--vl-accent); transition: scale 0.25s cubic-bezier(0.3, 2, 0.5, 1), rotate 0.25s, color 0.18s; }
 #vellum-buddy-menu button:is(:hover, :focus-visible):not(:disabled) svg { color: inherit; }
 #vellum-buddy-menu .foot svg { width: 18px; height: 18px; }
@@ -31,11 +31,11 @@ body:has(> #vellum-buddy-menu) #vellum-buddy-canvas { z-index: 2003; } /* keeps 
 #vellum-buddy-menu button:hover svg { scale: 1.22; rotate: -7deg; }
 #vellum-buddy-menu button:active { scale: 0.95; }
 #vellum-buddy-menu button:disabled { opacity: 0.45; cursor: default; }
-#vellum-buddy-menu .foot { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-top: 10px; }
+#vellum-buddy-menu .foot { display: grid; grid-template-columns: repeat(2, 1fr); gap: 6px; margin-top: 10px; }
 #vellum-buddy-menu .foot button { display: flex; align-items: center; justify-content: center; gap: 5px; padding: 9px 4px; font-size: 12px; white-space: nowrap; }
 /* Battleship: a sheet that catches your clicks so events don't open, and the weapon bar */
 #vellum-buddy-sea { position: fixed; inset: 0; z-index: 1999; cursor: none; touch-action: none; }
-#vellum-buddy-hud { position: fixed; top: 66px; left: 50%; z-index: 2002; display: flex; align-items: center; gap: 6px; padding: 8px; translate: -50% 0; border: 1px solid var(--vl-line); border-radius: 24px; background: var(--vl-paper); color: var(--vl-ink); font: 12.5px system-ui, sans-serif; white-space: nowrap; box-shadow: 0 12px 36px rgb(0 0 0 / 0.3); animation: vellum-pop 0.38s cubic-bezier(0.25, 1.35, 0.5, 1); }
+#vellum-buddy-hud { position: fixed; top: 66px; left: 50%; z-index: 2002; box-sizing: border-box; width: max-content; max-width: calc(100vw - 16px); display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 6px; padding: 8px; translate: -50% 0; border: 1px solid var(--vl-line); border-radius: 24px; background: var(--vl-paper); color: var(--vl-ink); font: 12.5px system-ui, sans-serif; white-space: nowrap; box-shadow: 0 12px 36px rgb(0 0 0 / 0.3); animation: vellum-pop 0.38s cubic-bezier(0.25, 1.35, 0.5, 1); }
 #vellum-buddy-hud button { display: flex; align-items: center; gap: 7px; padding: 9px 13px; border: 0; border-radius: 16px; background: var(--vl-raised); color: inherit; font: inherit; cursor: pointer; transition: background-color 0.18s, color 0.18s, scale 0.18s; }
 #vellum-buddy-hud svg { width: 20px; height: 20px; color: var(--vl-accent); }
 #vellum-buddy-hud button:is(:hover, :focus-visible):not(:disabled) { outline: 2px solid var(--vl-accent); }
@@ -60,14 +60,12 @@ html.vellum:has(#vellum-buddy-keyboard) #vellum-buddy:focus { outline: 0; }
 #vellum-buddy-keyboard i b { display: grid; place-items: center; box-sizing: border-box; height: 100%; border-radius: 10px; background: linear-gradient(calc(180deg - var(--turn)), #fffaf0, #f3e4c6); box-shadow: inset calc(2px * var(--sx)) calc(2px * var(--sy)) 0 #fff, inset calc(-5px * var(--sx)) calc(-5px * var(--sy)) 0 #dcc59b; color: #4a2f1b; font: 800 22px ui-rounded, "SF Pro Rounded", system-ui, sans-serif; transform: translate(calc(-3px * var(--sx)), calc(-3px * var(--sy))); transition: transform 0.16s cubic-bezier(0.3, 2.2, 0.5, 1), background-color 0.2s, box-shadow 0.16s; }
 #vellum-buddy-keyboard [data-key="Space"] { flex: 0 0 52%; }
 #vellum-buddy-keyboard i.down b { background: linear-gradient(calc(180deg - var(--turn)), #ffd769, #f6b93b); box-shadow: inset calc(1px * var(--sx)) calc(1px * var(--sy)) 0 #ffeaa8, inset calc(-2px * var(--sx)) calc(-2px * var(--sy)) 0 #d9942a; transform: translate(calc(4px * var(--sx)), calc(4px * var(--sy))); transition-duration: 0.03s; }
-#vellum-buddy-keyboard .dock { position: absolute; left: 50%; bottom: 14px; box-sizing: border-box; width: min(740px, 94vw); transform: translateX(-50%); pointer-events: auto; filter: drop-shadow(0 8px 12px rgb(40 20 5 / 0.3)); transition: translate 0.35s cubic-bezier(0.5, 0, 0.2, 1); animation: vellum-dock 0.45s cubic-bezier(0.2, 1.2, 0.4, 1); }
+#vellum-buddy-keyboard .dock { position: absolute; left: 50%; bottom: 14px; box-sizing: border-box; width: min(860px, 94vw); transform: translateX(-50%); pointer-events: auto; filter: drop-shadow(0 8px 12px rgb(40 20 5 / 0.3)); transition: translate 0.35s cubic-bezier(0.5, 0, 0.2, 1); animation: vellum-dock 0.45s cubic-bezier(0.2, 1.2, 0.4, 1); }
 #vellum-buddy-keyboard:is(.away, .leaving) .dock { translate: 0 calc(100% + 30px); }
 @keyframes vellum-dock { from { translate: 0 calc(100% + 30px); } }
-#vellum-buddy-keyboard .front { position: relative; display: flex; gap: 6px; padding: 9px 10px 10px; border: 2px solid var(--edge); border-radius: 18px; background: linear-gradient(#8f5d35, #6b4224); box-shadow: inset 0 2px 0 rgb(255 225 180 / 0.35); }
-#vellum-buddy-keyboard button { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; box-sizing: border-box; min-width: 0; height: 46px; padding: 0 3px; border: 0; border-radius: 12px; background: rgb(255 240 214 / 0.13); color: #ffeed2; font: inherit; cursor: pointer; transition: background-color 0.16s, color 0.16s, scale 0.18s cubic-bezier(0.3, 2, 0.5, 1); }
+#vellum-buddy-keyboard .front { position: relative; display: flex; gap: 6px; padding: 10px; border: 2px solid var(--edge); border-radius: 28px; background: linear-gradient(#8f5d35, #6b4224); box-shadow: inset 0 2px 0 rgb(255 225 180 / 0.35); }
+#vellum-buddy-keyboard button { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; box-sizing: border-box; min-width: 0; height: 46px; padding: 0 3px; border: 0; border-radius: 17px; background: rgb(255 240 214 / 0.13); color: #ffeed2; font: inherit; cursor: pointer; transition: background-color 0.16s, color 0.16s, scale 0.18s cubic-bezier(0.3, 2, 0.5, 1); }
 #vellum-buddy-keyboard button { letter-spacing: -0.3px; }
-#vellum-buddy-keyboard .front .mute { flex: 0 0 42px; }
-#vellum-buddy-keyboard .front .mute span { display: none; }
 #vellum-buddy-keyboard button span { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 #vellum-buddy-keyboard svg { flex: none; width: 19px; height: 19px; transition: scale 0.2s cubic-bezier(0.3, 2, 0.5, 1), rotate 0.2s; }
 /* A brass dial in the wood beside the space bar. It turns with the keyboard, and twice as far. */
@@ -83,17 +81,22 @@ html.vellum:has(#vellum-buddy-keyboard) #vellum-buddy:focus { outline: 0; }
 #vellum-buddy-keyboard button:active { scale: 0.93; }
 #vellum-buddy-keyboard button:focus-visible, #vellum-buddy-keyboard input:focus { outline: 2px solid #f6b93b; }
 #vellum-buddy-keyboard button[aria-pressed="true"] { background: #f6b93b; color: #3a2415; }
-#vellum-buddy-keyboard .panel { gap: 6px; margin-bottom: 8px; padding: 10px; border: 2px solid var(--edge); border-radius: 18px; background: #fdf4e1; animation: vellum-rise 0.28s cubic-bezier(0.2, 1.3, 0.4, 1); }
+#vellum-buddy-keyboard .front .mute[aria-pressed="true"] { background: #b3261e; color: #fff; }
+#vellum-buddy-keyboard .panel { gap: 6px; max-height: calc(100vh - 100px); overflow-y: auto; scrollbar-width: thin; margin-bottom: 8px; padding: 12px; border: 2px solid var(--edge); border-radius: 28px; background: #fdf4e1; animation: vellum-rise 0.28s cubic-bezier(0.2, 1.3, 0.4, 1); }
 #vellum-buddy-keyboard .panel button { background: #f3e4c6; color: #4a2f1b; }
 #vellum-buddy-keyboard .panel button:hover { background: #ffd769; }
 #vellum-buddy-keyboard .habits { display: grid; grid-template-columns: repeat(7, 1fr); }
 #vellum-buddy-keyboard .knobs { display: grid; grid-template-columns: repeat(4, 1fr); align-items: center; }
-#vellum-buddy-keyboard .knobs output { text-align: center; }
+#vellum-buddy-keyboard .knobs output { grid-column: 1 / -1; text-align: center; }
+#vellum-buddy-keyboard .beyond { grid-column: 1 / -1; display: grid; grid-template-columns: minmax(150px, 1fr) 3fr; align-items: center; gap: 12px; }
+#vellum-buddy-keyboard .beyond p { margin: 0; color: #6b4d35; font: 12px/1.4 system-ui, sans-serif; text-align: left; }
+#vellum-buddy-keyboard .beyond b { color: #4a2f1b; }
 #vellum-buddy-keyboard label { flex: 1; display: flex; flex-direction: column; gap: 4px; min-width: 0; padding: 0 4px; }
-#vellum-buddy-keyboard input { box-sizing: border-box; width: 100%; padding: 5px 9px; border: 1.5px solid #cbb084; border-radius: 9px; background: #fff; color: #3a2415; font: 600 12.5px system-ui, sans-serif; }
+#vellum-buddy-keyboard input { box-sizing: border-box; width: 100%; padding: 5px 9px; border: 1.5px solid #cbb084; border-radius: 13px; background: #fff; color: #3a2415; font: 600 12.5px system-ui, sans-serif; }
 #vellum-buddy-keyboard.asking input { border-color: #c9412f; animation: vellum-wiggle 0.5s ease-in-out 3; }
 #vellum-buddy-keyboard output { flex: none; padding: 0 4px; font-variant-numeric: tabular-nums; }
-@media (max-width: 660px) { #vellum-buddy-keyboard { font-size: 9.5px; } #vellum-buddy-keyboard .habits { grid-template-columns: repeat(5, 1fr); } }
+@media (max-width: 660px) { #vellum-buddy-keyboard { font-size: 9.5px; } #vellum-buddy-keyboard .habits { grid-template-columns: repeat(5, 1fr); } #vellum-buddy-keyboard .front { flex-wrap: wrap; } #vellum-buddy-keyboard .front button { flex: 1 0 22%; } #vellum-buddy-keyboard .knobs { grid-template-columns: repeat(3, minmax(0, 1fr)); } #vellum-buddy-keyboard .beyond { grid-template-columns: 1fr; gap: 6px; } }
+@media (max-width: 480px) { #vellum-buddy-menu .acts { grid-template-columns: repeat(5, minmax(0, 1fr)); } }
 @keyframes vellum-pop { from { opacity: 0; scale: 0.6; } }
 @keyframes vellum-rise { from { opacity: 0; translate: 0 10px; scale: 0.8; } }
 

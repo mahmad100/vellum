@@ -1,6 +1,6 @@
 # Vellum for Calendar
 
-Version 0.29.1, last updated December 26, 2026.
+Version 0.30.0, last updated December 27, 2026.
 
 A Chrome extension that gives Google Calendar themes, and can switch them by itself depending on the time or what's on your calendar right now.
 
@@ -37,9 +37,9 @@ The first matching rule from the top wins; ↑ moves a rule up. If nothing match
 
 Today's events can only be read in Day or Week view with today showing. In other views Vellum uses what it last saw in that tab. All-day events are ignored, and the computer and calendar should be in the same time zone.
 
-## Time line and event edge
+## Lines and edges
 
-In the popup, **Time line and event edge** changes the current-time line (style, thickness, color, time or dot marker) and the colored left edge of events (style, thickness, color).
+In the popup, **Lines and edges** changes the current-time line (style, thickness, color, time or dot marker) and the colored left edge of events (style, thickness, color).
 
 ## Declutter, extras and animations
 
@@ -65,12 +65,13 @@ A cartoon cowboy who lives in the corner and bosses your events around. He works
 - **Battleship** is a small game: pick the cannon, plane, helicopter or nuke (keys 1 to 4) and click the calendar to strike. Four hits sink an event. Press Done or Esc to leave.
 - **Hostage:** a bandit sent by the Deadline ties up the cowboy's beans, guitar and boots until you agree to do the task. Promise twice, because he won't believe you the first time. The beans go first.
 - **At start** in his menu: one random move each time the calendar opens, with sound, silent, or not at all. It leaves no marks, and Thirsty and No Shame use the cowboy's normal lines for it.
-- **Voice** in his menu: Voice actors (recorded, the default), live AI, the Mac's voices, or off. **Sound** mutes everything.
+- **Voice** in his menu: Voice actors (recorded, the default), live AI, the Mac's voices, or just mumbling.
+- **Sound** is the same everywhere: in the popup, at the top of his menu, and in Cowork's bar and Settings. The big button silences everything. Under it, **Sound effects** and **Actors** each have a slider, and a speaker to click to mute just that one.
 - **Drag** him to an empty spot to give him a new home.
 - **Mood** in his menu changes how he talks: Cowboy, Smooth Talker, The Boss, Thirsty and No Shame (both innuendo, nothing explicit), Hothead, or Mood Swings (a mix). When he speaks up on his own, the two spicy moods fall back to his normal lines, in case someone else can see your screen.
 - **Thirsty and No Shame** come with a wah-wah guitar when he struts in, a sleazy saxophone after his last word, pleased noises, a record scratch on "EXCUSE me?!", and now and then suspicious squeaking before he hangs a Wanted poster. In Thirsty the event is a stuffy accountant, in No Shame a soap-opera diva in her fifties with her own organ sting; in all the other moods it's an anime heroine ("KYAAA!", "BAKA!").
 - **The event answers back** and acts: while he works on it, it has a face, arms and legs. It watches him nervously, flinches when hit, then cries, sulks, sees stars or cheers, depending on the move. Its lines are `CRIES` in `lines.js`, its feelings per move are `ACTING` in `buddy.js`, and the drawings are `mug` and `limbs` in `draw.js`.
-- **The event makes noises** for each feeling (gulps, yelps, sobs, giggles, tweeting birds), and when it flies and lands. They follow the Sound button, and stay quiet when he reacts to an event starting. They are `NOISES` in `buddy.js`.
+- **The event makes noises** for each feeling (gulps, yelps, sobs, giggles, tweeting birds), and when it flies and lands. They follow **Sound effects**, and stay quiet when he reacts to an event starting. They are `NOISES` in `buddy.js`.
 - **Everything has weight:** he walks, runs and skids to a stop; events bounce when they land and make the ones around them hop; smoke drifts, debris rolls and confetti settles.
 - **Marks stay** on the event (whip marks, craters, posters, campfires, holes) until you press the broom button next to him. They survive a refresh.
 
@@ -85,23 +86,23 @@ He also reacts when an event starts or the next one is five minutes away. Then h
 - **Annoy me** lists his 26 habits, such as counting his money, calling Mama about you and drawing you as a potato. He also does them on his own.
 - **Get rid of it** destroys the current event, or the next one, with one of his moves. It's pretend: a tombstone keeps the place, and the event returns with **Bring it back** or when Cowork ends.
 - **Unpredictable:** he does one thing after another, likes the crazy ones best, doesn't stop for your typing, sometimes does something else than you asked, and may get rid of events.
-- **Speaker button** at the end of the bar: mutes everything he does, keys included. It's the same switch as **Sound** in his menu.
+- **Sound**: the sliders for sound effects and actors. **Mute all** beside it silences everything at once, keys included, and turns red.
 - **Settings:** how often he does things (**Antics**: rarely, sometimes, a lot or nonstop), **Leave a mess** (off: what he drops fades away; on: drawings, paper planes, money, peels and puddles pile up until you turn it off), how annoying he is, his humor, the sound of the keys, the name he calls you, what he notices on your **other screens** (below), and **Center it**. While you type, the keys are the only sound: his remarks stay in the bubble.
 
 Click him and he tells Mama on you. Keep doing it and he's hurt, and then he cries. Move the mouse back and forth over him to pet him; it also comforts him. He remembers how you treat him for a while: he sulks with his back to you and ducks when your mouse comes at him fast, or he hums, leans over to you and hugs your mouse. Leave him alone and he falls asleep. After 100, 250 and 500 keys, and every 1,000, he celebrates. He only counts them, and forgets the count when Cowork ends.
 
-What he says is in his bubble. As a baby he has no words, only soft, lamb-like bleats that sound happy, sad or cross.
+He has two voice actors: **Button**, a shy little boy, and **Mouse**, a tiny little girl. Pick one under **Voice** in Settings, or **No voice**: then you only read what he says. They're made by a computer from a description, not copied from a real child. The bubble uses your name, but out loud he says “you” or leaves it out. His voice doesn't depend on **Voice** in the Foreman's menu; muting **Actors** silences him too.
 
 ### Other screens
 
 For when you have more than one screen. Chrome doesn't let the calendar see anything outside its own page, so this needs a small helper on your Mac:
 
 1. Double-click `helper/install.command`. It builds the helper on your Mac and tells Chrome about it. It needs Apple's free command line tools, and offers to install them. If macOS won't open the file, type `bash ` in Terminal, drag the file in and press Return. If macOS asks whether Terminal may access data from other apps, choose **Allow**: the helper has to be registered in Chrome's folder. Wait until it says **Done**.
-2. During Cowork, open **Settings** and click **Other screens** until it shows what you want. It's one at a time, because he can't be in two places at once:
+2. During Cowork, open **Settings** and click **Other screens** at the bottom until it shows what you want. It's one at a time, because he can't be in two places at once:
    - **My typing:** he mocks your typing in other apps. The helper only knows how many keys you press, never which, so he makes up the letters.
    - **My mouse:** his eyes follow it to your other screens, also outside Cowork. In Cowork he runs to the side it went to, presses himself against the glass and knocks until you come back.
 
-The popup says whether the helper is installed, under **Beyond the calendar**. Keep the calendar visible on one of your screens: Chrome pauses him when its window is covered. If you move the Vellum folder, install the helper again. `helper/uninstall.command` removes it. It works with Google Chrome on a Mac only; everything else in Vellum works without it.
+The text beside the button says whether the helper is installed. Keep the calendar visible on one of your screens: Chrome pauses him when its window is covered. If you move the Vellum folder, install the helper again. `helper/uninstall.command` removes it. It works with Google Chrome on a Mac only; everything else in Vellum works without it.
 
 ## Privacy
 
@@ -123,6 +124,8 @@ No server, account, analytics or tracking. Event titles and times are read from 
 - `ai/`: plays the recordings, and holds the live AI voices, borrowed from the Wren extension. `engine.js` is a hidden page that runs the Kokoro model on the graphics chip. The first use downloads the model from Hugging Face (about 330 MB, then kept); lines and event names never leave the computer. `background.js` connects it to the calendar. The bundled code includes eSpeak NG (GPL-3.0, see `ai/NOTICES.md`)
 - `motion.js`: how people walk, run, speed up and brake. Feet are placed first and the knees follow
 - `physics.js`: weight, speed, spin, bounce and gravity for events, debris, smoke and confetti
+- `panel.js`, `panel.css`: the settings (`popup.html`) in a panel on the calendar, because Chrome's own popup always has sharp corners
+- `soundpanel.js`, `sound.css`: the sound controls, shared by the popup, his menu and Cowork
 - `sounds.js`: all sound effects, his and the event's, generated in code
 - `buddy.js`, `buddy.css`: the Foreman, his moves and menu
 - `battle.js`: the Battleship game
@@ -140,11 +143,11 @@ No server, account, analytics or tracking. Event titles and times are read from 
 
 ## Recording new lines
 
-All 871 lines in `lines.js`, and four in `buddy.js`, are recorded; the ones in `banter.js` are not. If you change or add one in `lines.js`, it is mumbled until you record it. In short, from `tools/voices/`:
+All 871 lines in `lines.js`, and four in `buddy.js`, are recorded, and so is everything in `banter.js` that the baby says out loud, in both his voices. What he says right after you press a key (`SILENT` in `banter.js`) isn't, because he's silent then. If you change or add a line, it is mumbled, or for the baby silent, until you record it. In short, from `tools/voices/`:
 
 1. Once: make a Python environment, `pip install mlx-audio` (0.6.13 was used) and download `mlx-community/Qwen3-TTS-12Hz-1.7B-VoiceDesign-8bit` (3.1 GB) with `HF_HOME=hf`, so it lands in `tools/voices/hf`. Needs a Mac with Apple silicon. Delete `hf` and the environment afterwards, so they don't sync to OneDrive.
 2. `node script.js ../..` lists every line. A line with `{task}` or `{n}` also needs a version without it under `NAMELESS` in that file.
-3. `python record.py` records only what's missing, about 5 to 12 seconds a line. To redo a line, take its code out of `info.json` and `steady.json` first.
+3. `python record.py` (for the baby: `python baby.py`) records only what's missing, about 5 to 12 seconds a line. A baby line with a name or number needs a version without it under `NAMELESS` in `babylines.js`. To redo a line, take its code out of `info.json` and `steady.json` first; for the baby, out of `baby.json`, and delete its file in `voices/`.
 4. `python tighten.py` shortens long silent gaps, then `python pack.py ../../voices` adds the new recordings to Vellum, then `node audit.js ../..` shows what is still missing.
 
 Who sounds like what is written in `voice.py` (`OLD` is the Foreman) and `record.py` (`HER` is the anime heroine, `grump` the accountant, `diva` the soap-opera star). Every Foreman line is asked for as the same deep old man and checked by pitch, or he drifts into a younger voice.

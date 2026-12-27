@@ -81,7 +81,7 @@ function play(sound, { pitch, gain, feel }) {
 function hush() { playing?.stop(); playing = null; }
 
 const DO = {
-  sfx: ({ name, args, volume }) => { Sfx.set(true, volume * 100); Sfx.play(name, ...args); return {}; },
+  sfx: ({ name, args, volume }) => { Sfx.set(volume * 100, volume * 100); Sfx.play(name, ...args); return {}; },
   hush: () => { Sfx.hush(); return {}; },
   status: () => status,
   load: () => { load(); return status; },

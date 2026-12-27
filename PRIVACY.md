@@ -1,6 +1,6 @@
 # Privacy
 
-Last updated: December 26, 2026
+Last updated: December 27, 2026
 
 **In short: Vellum has no server, account, analytics, ads or tracking. Your events never leave your computer.**
 
@@ -31,7 +31,7 @@ Marks are saved with Google's ID for the event, not its title. That ID can conta
 ## Voices
 
 - **Voice actors (the default):** recordings that come with Vellum. Nothing is downloaded or sent.
-- **Live AI:** only if you choose it, Vellum downloads the Kokoro speech model from Hugging Face (about 330 MB, once). As with any download, Hugging Face sees your IP address. The speech is then made on your computer; the words are never sent.
+- **Live AI:** only if you choose it, Vellum downloads the Kokoro speech model from Hugging Face (about 330 MB, once), and a small file for each voice the first time it speaks. As with any download, Hugging Face sees your IP address. The speech is then made on your computer; the words are never sent.
 - **Your Mac's voices:** only voices installed on the computer. Chrome's online voices are never used, because they would send the words away.
 
 ## Permissions

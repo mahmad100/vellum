@@ -27,7 +27,7 @@ The loop is one endless `kit.play` in which he sits (`seated`). On each frame he
 - Whatever a habit changes on `me` must be reset in both `still()` and `tidy()` (in `buddy.js`).
 - The keyboard's springs, lifted keys and the hat are kept going on every frame by `ground0()`, whatever he's doing.
 - **While you type you only hear keys.** `Cowork.quiet` guards effects and voices. `kit.loud` is only for when you click him.
-- He's a baby (`me.young`), so his lines are babbled and never go to a voice.
+- He's a baby (`me.young`). `actor(text)` gives the voice that has a recording of a line (`cowork.voice`: `'button'` or `'mouse'`), or null: then he only moves his lips. Don't add sounds that imitate a voice (giggles, sighs, bleats): next to real voices they sound like a robot. Never let the next line start while `talks()`.
 - During "Get rid of it" he's a grown man again (`calm` is false), and can't be poked.
 - His seat keeps clear of the buttons (`lowest()`), and clicks go through him to an open list (`giveWay()`).
 - "Leave a mess" is off by default. Draw anything that lies around with `leave(draw, ms)`, never with an effect of your own.
@@ -49,7 +49,7 @@ When `kit.outside` has been set for 2.5 seconds and he has nothing to do, he doe
 
 ## What he says
 
-`BANTER` in `banter.js`: key → humor (`brat`, `sarcastic`, `dramatic`) → lines. A line has at most 44 characters; `|` starts a new bubble. `{me}`, `{task}` and `{n}` are filled in; without a name he calls you “Mister Important”. Every key must be used in `cowork.js` or `antics.js`, or a test fails.
+`BANTER` in `banter.js`: key → humor (`brat`, `sarcastic`, `dramatic`) → lines. A line has at most 44 characters; `|` starts a new bubble. `{me}`, `{task}` and `{n}` are filled in; without a name he calls you “Mister Important”. Recordings are filed under the line as it's written, before the names go in (`Banter.written`). Every key must be used in `cowork.js` or `antics.js`, or a test fails.
 
 ## Drawing him
 

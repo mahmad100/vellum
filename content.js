@@ -99,7 +99,7 @@ function update() {
   root.classList.toggle('vellum', settings.enabled);
   const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
   if (connected() && settings.enabled && settings.buddy && settings.animate && !reduced) { // after an update of Vellum he waits for a refresh; the theme and the clock carry on
-    Sfx.set(settings.sound, settings.volume); Voice.set(settings.sound ? settings.voice : 'off', settings.volume);
+    const loud = loudness(settings); Sfx.set(loud.effects, loud.actors); Voice.set(loud.actors ? settings.voice : 'off', loud.actors);
     Buddy.start(settings, (changes) => { if (!connected()) return; Object.assign(settings, changes); store(changes); });
     Away.check(settings, true); Buddy.greet(settings.opening !== 'off');
     if (settings.buddyReacts && looked) Buddy.notice(minutes, agenda);
@@ -137,6 +137,7 @@ setTimeout(update, 5100); // by now the calendar has its events, or this view ha
 chrome.storage.onChanged.addListener((_, area) => { if (area !== 'local') load(); }); // his marks are saved in 'local', several times a second
 chrome.runtime.onMessage.addListener((message, _sender, reply) => {
   if (message === 'vellum-status') { update(); reply(status); }
+  if (message === 'vellum-panel') { Panel.toggle(); reply(true); }
 });
 
 // When you move to another week, day or month, its events drift in, one column after another.

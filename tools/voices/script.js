@@ -22,4 +22,4 @@ for(const [,l] of HURT)for(const t of l){add('event','hurt','classic',t);add('gr
 for(const [mv,c] of Object.entries(require(V+'/lines.js').CRIES))for(const [w,ls] of Object.entries(c))for(const t of ls)add(w,mv==='done'||mv==='sworn'?'joy':'hurt',w==='event'?'classic':'shameless',t);
 for(const t of ['My beans!','My guitar!','My boots!'])add('foreman','shocked','classic',t); add('foreman','stern','classic','No events here to boss around.');
 if(missing.length){console.error('MISSING',missing);process.exit(1)}
-const all=[...out.values()]; fs.writeFileSync('lines.json',JSON.stringify(all)); const n={}; for(const l of all)n[l.who+' '+l.feel]=(n[l.who+' '+l.feel]||0)+1; console.log(all.length,n); console.log(all.filter((_,i)=>i%97===0).map(l=>l.who+'/'+l.feel+': '+l.text));
+const all=[...out.values(),...require('./babylines.js')(require('path').resolve(V),id)]; fs.writeFileSync('lines.json',JSON.stringify(all)); const n={}; for(const l of all)n[l.who+' '+l.feel]=(n[l.who+' '+l.feel]||0)+1; console.log(all.length,n); console.log(all.filter((_,i)=>i%97===0).map(l=>l.who+'/'+l.feel+': '+l.text));

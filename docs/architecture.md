@@ -4,13 +4,15 @@ Read this before changing anything. [cowork.md](cowork.md) covers Cowork, and [t
 
 ## Shape
 
-There is no build step. Chrome loads the files as they are, so what you edit is what runs. `manifest.json` puts 4 style sheets and 20 scripts into calendar.google.com, before the page is drawn. The scripts share one scope: each file adds one global (`const Marks = (() => { … })()`), and **their order in the manifest matters**.
+There is no build step. Chrome loads the files as they are, so what you edit is what runs. `manifest.json` puts 6 style sheets and 22 scripts into calendar.google.com, before the page is drawn. The scripts share one scope: each file adds one global (`const Marks = (() => { … })()`), and **their order in the manifest matters**.
 
 | File | Global | What it does |
 |---|---|---|
 | `themes.js` | `THEMES`, `CLUTTER`, `DEFAULTS`, `pickTheme`, `upNext`, `lineUp` | The themes, every setting with its default, and which theme or event it is now. No page access, so easy to test. Also used by the popup |
 | `icons.js`, `logo.js` | `ICONS`, `icon()`, `LOGOS`, `drawLogo`, `readableOn` | Icons and logo designs. Also used by the popup |
 | `sounds.js` | `SOUNDS`, `Sfx` | All sound effects, made in code |
+| `panel.js` | `Panel` | Shows `popup.html` in a panel on the calendar when you click the button in the toolbar. If it doesn't load, Chrome's own popup opens |
+| `soundpanel.js` | `SoundPanel` | The sound controls. Also used by the popup |
 | `lines.js`, `voices/clips.js`, `voice.js` | `Lines`, `CLIPS`, `Voice` | What everyone says, which lines are recorded, and saying them |
 | `motion.js`, `physics.js` | `Motion`, `World` | Steps and speed; weight, spin and gravity |
 | `draw.js`, `cowboy.js` | `Draw`, `Toon` | Drawing. `Draw.figure` picks the cartoon (`Toon.figure`) or the stick figure |
@@ -72,6 +74,8 @@ From the page, save with `store()` (or the `save` he is given). It does nothing 
 `storage.sync` holds settings. `storage.local` holds the marks and the last theme.
 
 ## Sound and voice
+
+`loudness(settings)` in `themes.js` says how loud the effects and the actors are, and is 0 when they or everything is muted. Whatever makes a sound has to go through it, by way of `Sfx.set` and `Voice.set`. Mumbling counts as an actor (`SPOKEN` in `sounds.js`).
 
 `sfx(name)` in `buddy.js` is the gate for effects: it's silent for moves you didn't start, and while you type in Cowork. `utter()` is the only way to speech you can hear. It uses a recording, a live AI voice or the Mac's voice, and else a mumble.
 

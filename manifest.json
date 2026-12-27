@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "Vellum for Calendar",
-  "version": "0.29.1",
+  "version": "0.30.0",
   "description": "Themes for Google Calendar that change with the time of day or what you are working on.",
   "minimum_chrome_version": "116",
   "permissions": [
@@ -24,13 +24,16 @@
         "themes.css",
         "theme.css",
         "extras.css",
-        "buddy.css"
+        "buddy.css",
+        "sound.css",
+        "panel.css"
       ],
       "js": [
         "themes.js",
         "icons.js",
         "logo.js",
         "sounds.js",
+        "soundpanel.js",
         "lines.js",
         "voices/clips.js",
         "voice.js",
@@ -46,6 +49,7 @@
         "cowork.js",
         "logopicker.js",
         "buddy.js",
+        "panel.js",
         "content.js"
       ],
       "run_at": "document_start"
@@ -71,7 +75,8 @@
     {
       "resources": [
         "assets/rye.ttf",
-        "assets/outlaw.jpg"
+        "assets/outlaw.jpg",
+        "popup.html"
       ],
       "matches": [
         "https://calendar.google.com/*"

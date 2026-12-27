@@ -7,12 +7,13 @@ const Buddy = (() => {
     ['keyboard', 'Cowork with me', () => Cowork.run(kit), 'full'],
     ['whip', 'Whip', whip], ['burst', 'Mega whip', ultra], ['plane', 'Airstrike', airstrike], ['dynamite', 'Dynamite', dynamite],
     ['horseshoe', 'Ride through', ride], ['lasso', 'Lasso', lasso], ['poster', 'Wanted poster', poster], ['flame', 'Brand it', brand],
-    ['tent', 'Campfire', camp], ['hardhat', 'Send the crew', crew], ['target', 'Duel', duel], ['done', 'It’s done!', celebrate], ['hand', 'Big slap', slap], ['sword', 'Sword', slash], ['dagger', 'Backstab', backstab], ['moon', 'Nap', nap], ['javelin', 'Javelin', javelin, true], ['hostage', 'Hostage', hostage, true],
-    ['tree', 'Shootout', shootout, true], ['ship', 'Battleship', () => Battle.run(kit), true], ['car', 'Drive-thru', driveThru, 'full'],
+    ['tent', 'Campfire', camp], ['hardhat', 'Send the crew', crew], ['target', 'Duel', duel], ['done', 'It’s done!', celebrate], ['hand', 'Big slap', slap], ['sword', 'Sword', slash], ['dagger', 'Backstab', backstab], ['moon', 'Nap', nap], ['javelin', 'Javelin', javelin], ['hostage', 'Hostage', hostage],
+    ['tree', 'Shootout', shootout], ['ship', 'Battleship', () => Battle.run(kit)], ['car', 'Drive-thru', driveThru],
   ];
   const STOPPED = Symbol('stopped'), SIZE = 1.2, TALL = 84; // from his feet to the middle of his head
 
-  let stage, paper, g, ink, handle, broom, menu, me, home, save = () => {}, volume = 50, mood = 'classic', speech = 'mac', scene = null;
+  let stage, paper, g, ink, handle, broom, menu, me, home, save = () => {}, live = {}, mixer = { sound: true, effects: true, volume: 50, actors: true, voiceVolume: null }, mood = 'classic', speech = 'mac', scene = null;
+  let resized = false; // the window changed, and he still has to go to his place in it
   let busy = false, tasks = [], effects = [], lastFrame = 0, scrolledAt = 0;
   let chosen = null;          // key of the event you picked for him; null means whatever is on now or next
   let homing = false, subject = null, goneAt = 0, ticking = 0; // homing: walking home, which can't be stopped. subject: the event he is working on
@@ -172,7 +173,7 @@ const Buddy = (() => {
   // ---------- Building blocks for moves ----------
   const play = (ms, step = () => {}) => new Promise((done, fail) => tasks.push({ start: performance.now(), ms, step, done, fail }));
   // Says a line out loud if voices are on, or mumbles it. Returns how open the mouth is, as it goes.
-  const utter = (text, who, name, tone, feel) => { const baby = me.young && who === 'foreman', mouth = Voice.say(text, who, { quiet: !aloud || baby || Cowork.quiet('voice'), name, tone, feel, missed: () => sfx('mumble', text) }); if (!mouth.voiced) { if (baby) sfx('babble', text, feel); else sfx('mumble', text); } return mouth; };
+  const utter = (text, who, name, tone, feel) => { const baby = me.young && who === 'foreman', actor = baby && Cowork.actor(text); if (actor) who = actor; const mouth = Voice.say(text, who, { quiet: !aloud || (baby && !actor) || Cowork.quiet('voice'), name, tone, feel, missed: () => { if (!baby) sfx('mumble', text); } }); if (!mouth.voiced && !baby) sfx('mumble', text); return mouth; };
   const mouth = (text, ms = 2400) => { const now = performance.now(); me.line = { text, hot: false, from: now, until: now + ms, mouth: Voice.say(text, 'foreman', { quiet: true }) }; }; // only moves his lips
   const say = (text, ms = 2400, hot = false, ...how) => { const now = performance.now(); me.line = { text, hot, from: now, until: now + ms, mouth: utter(text, 'foreman', ...how) }; };
   const readTime = (text) => (Voice.natural && aloud ? 800 + text.length * 58 : Voice.on && aloud ? 1400 + text.length * 72 : 850 + text.length * 42);
@@ -658,8 +659,11 @@ const Buddy = (() => {
   const short = (chip) => { const t = titleOf(chip) || 'This'; return t.length > 16 ? `${t.slice(0, 15).trim()}…` : t; };
 
   // What battle.js needs from here.
-  const toggleSound = () => { save({ sound: !Sfx.on }); Sfx.set(!Sfx.on, volume); Voice.set(Sfx.on ? speech : 'off', volume); };
-  const kit = { toggleSound, loud: (...args) => { if (aloud) Sfx.play(...args); }, get sound() { return Sfx.on; }, get g() { return g; }, get me() { return me; }, get prefs() { return coworking; }, save: (cowork) => { coworking = cowork; save({ cowork }); }, get pointer() { return pointer; }, get outside() { return beyond; }, SIZE, wreck, settle: () => { handle.blur(); }, cast, uncast: () => { if (task) task.leaving = performance.now(); }, mouth, hush: () => { Sfx.hush(); Voice.stop(); }, upcoming: () => { const today = drawn().filter(isToday); return today.length ? todaysLineUp().map((e) => ({ ...e, chip: today.find((c) => c === e.chip) ?? today.find((c) => c.dataset.eventid === e.chip.dataset.eventid) })).filter((e) => e.chip) : []; }, play, say, effect, sfx, mark, sparks, puff, explosion, blast, hit, shoot, drop, lead, casing, chips, target, reveal, walkTo, tell, talk, short: (chip) => short(chip) };
+  // Sound: the switch for everything, and the effects and the actors apart. While a slider moves it isn't saved yet, but the page's own settings (live) know it: they're read again every second, and would pull the slider back.
+  function tune(changes, final = true) { Object.assign(mixer, changes); Object.assign(live, changes); if (final) save(changes); const loud = loudness(mixer); Sfx.set(loud.effects, loud.actors); Voice.set(loud.actors ? speech : 'off', loud.actors); }
+  const toggleSound = () => tune({ sound: !mixer.sound });
+  const soundPanel = () => SoundPanel.build({ get: () => mixer, change: tune, sample: (which) => { if (which === 'effects') Sfx.play('pop'); else if (Cowork.open) Cowork.hello(); else if (!busy) { aloud = true; tell('hello'); } } });
+  const kit = { toggleSound, soundPanel, loud: (...args) => { if (aloud) Sfx.play(...args); }, get sound() { return mixer.sound; }, get g() { return g; }, get me() { return me; }, get prefs() { return coworking; }, save: (cowork) => { coworking = cowork; save({ cowork }); }, get pointer() { return pointer; }, get outside() { return beyond; }, SIZE, wreck, settle: () => { handle.blur(); }, cast, uncast: () => { if (task) task.leaving = performance.now(); }, mouth, hush: () => { Sfx.hush(); Voice.stop(); }, upcoming: () => { const today = drawn().filter(isToday); return today.length ? todaysLineUp().map((e) => ({ ...e, chip: today.find((c) => c === e.chip) ?? today.find((c) => c.dataset.eventid === e.chip.dataset.eventid) })).filter((e) => e.chip) : []; }, play, say, effect, sfx, mark, sparks, puff, explosion, blast, hit, shoot, drop, lead, casing, chips, target, reveal, walkTo, tell, talk, short: (chip) => short(chip) };
 
   // In the suggestive moods, a sleazy saxophone after his last word, and sometimes a pleased noise.
   async function encore(act) {
@@ -746,7 +750,7 @@ const Buddy = (() => {
     if (!active && now - lastFrame < 32) return; // a slower tick is plenty while he just stands there
     const dt = Math.min(now - lastFrame, 100); lastFrame = now;
     World.step(dt / 1000); swing(dt / 1000);
-    fit(paper); if (fit(stage) && !busy && !menu) [me.x, me.y] = spot();
+    fit(paper); if (fit(stage)) { resized = true; if (menu) { me.x = clamp(me.x, 30, innerWidth - 30); me.y = clamp(me.y, 110, innerHeight - 12); placeMenu(); } } if (resized && !busy && !menu && !me.held) { resized = false; [me.x, me.y] = spot(); }
     if (Marks.count || Marks.lively || paperUsed) { wipe(ink); Marks.draw(ink, now); paperUsed = Marks.count > 0 || Marks.lively; }
     wipe(g);
     for (const task of [...tasks]) {
@@ -781,7 +785,7 @@ const Buddy = (() => {
     for (const e of showing) { g.save(); if (!safely(e.draw, clamp((now - e.start) / e.ms, 0, 1))) effects = effects.filter((other) => other !== e); g.restore(); }
     World.draw(g);
     if (me.line) {
-      if (me.line.mouth.live() && me.line.until < now + 300) me.line.until = now + 300; // the words stay up while he says them
+      if (me.line.mouth.live() && Voice.busy && me.line.until < now + 300) me.line.until = now + 300; // the words stay up while he says them
       const { from, until, text, hot } = me.line;
       if (now < until) bubble(g, text, ...(me.voiceAt ?? [me.x, me.y - 118 * big]), hot, Math.max(0.01, Math.min(spring(Math.min(1, (now - from) / 420)), (until - now) / 140))); else me.line = null;
     }
@@ -802,6 +806,11 @@ const Buddy = (() => {
     const sign = (text) => { const now = performance.now(), silent = () => 0; silent.live = () => false; me.line = { text, hot: false, from: me.line?.from ?? now, until: now + 2500, mouth: silent }; };
     if (state === 'loading') sign(percent < 100 ? `Gettin’ my new voice… ${percent}%` : 'Clearin’ my throat…'); else if (state === 'failed') sign('New voice won’t start. Keepin’ the old one.'); else if (greet) { aloud = true; tell('hello'); }
   };
+  function placeMenu() {
+    const w = menu.offsetWidth, h = menu.offsetHeight, right = me.x + 44 + w < innerWidth - 8, x = right ? me.x + 44 : Math.max(8, me.x - 44 - w), y = Math.max(8, Math.min(me.y - h + 10, innerHeight - h - 8));
+    menu.classList.toggle('over', !right && me.x - 44 - w < 8); // no room beside him: then it lies in front of him
+    Object.assign(menu.style, { left: `${x}px`, top: `${y}px`, transformOrigin: `${right ? 0 : 100}% ${clamp(me.y - 50 - y, 0, h)}px` }); // grows out of him
+  }
   function openMenu() {
     if (menu) return closeMenu(true);
     aloud = true; Voice.warm(voiceNews(false)); Sfx.play('pop'); me.settle = performance.now() + 400;
@@ -823,29 +832,26 @@ const Buddy = (() => {
     moods.onchange = () => { mood = moods.value; save({ mood }); aloud = true; tell('hello'); };
     const grid = make('div', { className: 'acts' }, ...ACTS.map(([sign, name, act, wide], i) => {
       const b = make('button', { type: 'button', onclick: () => { aloud = true; perform(act); } }, icon(sign), name);
-      b.style.setProperty('--i', i); if (wide) b.classList.add(wide === 'full' ? 'full' : 'wide'); return b;
+      b.style.setProperty('--i', i); if (wide) b.classList.add(wide); return b;
     }));
-    const mute = make('button', { type: 'button', className: 'mute' }), label = () => { mute.replaceChildren(icon(Sfx.on ? 'sound' : 'mute'), Sfx.on ? 'Sound on' : 'Sound off'); };
-    const voices = make('select', { ariaLabel: 'His voice' }); voices.append(...[['acted', 'Voice actors'], ['live', 'Live AI (330 MB, once)'], ['mac', 'Robot (your Mac’s)'], ['off', 'Off']].map(([id, name]) => new Option(name, id, false, id === speech)));
+    const voices = make('select', { ariaLabel: 'His voice' }); voices.append(...[['acted', 'Voice actors'], ['live', 'Live AI (330 MB, once)'], ['mac', 'Robot (your Mac’s)'], ['off', 'Just mumbling']].map(([id, name]) => new Option(name, id, false, id === speech))), sound = soundPanel();
     voices.onchange = () => {
-      speech = voices.value; aloud = true; if (speech !== 'off' && !Sfx.on) { Sfx.set(true, volume); label(); }
-      save({ voice: speech, sound: Sfx.on }); Voice.set(Sfx.on ? speech : 'off', volume);
-      if (speech !== 'live') { if (speech !== 'off') tell('hello'); return; }
+      speech = voices.value; aloud = true; save({ voice: speech }); tune({ sound: true, actors: true }); sound.sync(); // you want to hear them
+      if (speech !== 'live') { tell('hello'); return; }
       Voice.warm(voiceNews(true));
     };
     const start = make('select', { ariaLabel: 'What he does when the calendar opens' }); start.append(...[['sound', 'A random scene, with sound'], ['silent', 'A random scene, silent'], ['off', 'Nothing']].map(([id, name]) => new Option(name, id, false, id === opening)));
     start.onchange = () => { opening = start.value; save({ opening }); };
-    mute.onclick = () => { toggleSound(); label(); }; label();
-    menu.append(make('label', { className: 'target' }, make('span', { textContent: 'Work on' }), select), make('label', { className: 'target' }, make('span', { textContent: 'Mood' }), moods), make('label', { className: 'target' }, make('span', { textContent: 'Voice' }), voices), make('label', { className: 'target' }, make('span', { textContent: 'At start' }), start), grid, make('div', { className: 'foot' }, make('button', { type: 'button', className: 'clean', disabled: !Marks.count, onclick: () => { aloud = true; perform(cleanUp); } }, icon('broom'), 'Clean up'), make('button', { type: 'button', className: 'logo', onclick: () => { closeMenu(); LogoPicker.open(); } }, icon('calendar'), 'Logo'), mute));
+    menu.append(sound, make('div', { className: 'choices' }, make('label', { className: 'target' }, make('span', { textContent: 'Work on' }), select), make('label', { className: 'target' }, make('span', { textContent: 'Mood' }), moods), make('label', { className: 'target' }, make('span', { textContent: 'Voice' }), voices), make('label', { className: 'target' }, make('span', { textContent: 'At start' }), start)), grid, make('div', { className: 'foot' }, make('button', { type: 'button', className: 'clean', disabled: !Marks.count, onclick: () => { aloud = true; perform(cleanUp); } }, icon('broom'), 'Clean up'), make('button', { type: 'button', className: 'logo', onclick: () => { closeMenu(true); LogoPicker.open(); } }, icon('calendar'), 'Logo')));
     document.body.append(menu);
-    const w = menu.offsetWidth, h = menu.offsetHeight, right = me.x + 44 + w < innerWidth - 8, x = right ? me.x + 44 : Math.max(8, me.x - 44 - w), y = clamp(me.y - h + 10, 8, innerHeight - h - 8);
-    Object.assign(menu.style, { left: `${x}px`, top: `${y}px`, transformOrigin: `${right ? 0 : 100}% ${clamp(me.y - 50 - y, 0, h)}px` }); // grows out of him
+    placeMenu();
     menu.focus({ preventScroll: true }); // so Tab goes to his moves
   }
 
   const outside = (e) => { if (menu && !menu.contains(e.target) && e.target !== handle) closeMenu(true); };
   const typing = Cowork.inText;
   function keys(e) {
+    if (e.key === 'Escape' && document.getElementById('vellum-logo-picker')) return; // that Esc closes the logo picker
     if (!typing(e) && !e.metaKey && !e.ctrlKey && !e.altKey && Battle.key(e)) { e.preventDefault(); e.stopPropagation(); }
     else if (e.key === 'Escape' && Cowork.open && (typing(e) || e.target.closest?.('[role="dialog"], [role="menu"], [role="listbox"]'))) return; // that Esc is for the text box, or for Google's window
     else if (e.key === 'Escape' && (menu || busy) && aloud) { if (menu) { closeMenu(true); handle.focus({ preventScroll: true }); } else stopNow(); e.stopPropagation(); e.preventDefault(); }
@@ -885,7 +891,7 @@ const Buddy = (() => {
 
   function start(settings, saveSettings) {
     if (!me?.held) home = settings.buddyHome;
-    Draw.style = settings.look; volume = settings.volume; mood = settings.mood; speech = settings.voice; opening = settings.opening; coworking = settings.cowork; save = saveSettings;
+    Draw.style = settings.look; live = settings; for (const key of Object.keys(mixer)) mixer[key] = settings[key]; menu?.querySelector('.vellum-sound')?.sync(); mood = settings.mood; speech = settings.voice; opening = settings.opening; coworking = settings.cowork; save = saveSettings;
     if (stage || !document.body) return;
     paper = document.createElement('canvas'); paper.id = 'vellum-buddy-marks'; ink = paper.getContext('2d');
     stage = document.createElement('canvas'); stage.id = 'vellum-buddy-canvas'; g = stage.getContext('2d');
@@ -897,7 +903,7 @@ const Buddy = (() => {
   }
   function stop() {
     if (!stage) return;
-    closeMenu(); Voice.stop(); Battle.close(); Cowork.close(); World.clear(); Marks.hide(); for (const e of [stage, paper, handle, broom]) e.remove(); stage = null; cancelAnimationFrame(ticking); cancel(); busy = own = homing = false; effects = []; Sfx.rest(); // the move he was in ends too, or it would wait forever
+    closeMenu(); document.querySelectorAll('[data-vellum-drop]').forEach((e) => { delete e.dataset.vellumDrop; }); Voice.stop(); Battle.close(); Cowork.close(); World.clear(); Marks.hide(); for (const e of [stage, paper, handle, broom]) e.remove(); stage = null; cancelAnimationFrame(ticking); cancel(); busy = own = homing = false; effects = []; Sfx.rest(); // the move he was in ends too, or it would wait forever
     removeEventListener('pointerdown', outside, true); removeEventListener('keydown', keys, true); removeEventListener('scroll', scrolled, true); removeEventListener('pointermove', watch, true);
   }
 

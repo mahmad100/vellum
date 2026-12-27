@@ -55,7 +55,7 @@ for k,l in enumerate(F):
     if d<.12: anchor.append(i['tone']); anchor=anchor[-60:]
     if rank(l)[0]<=0 and k%5==0 or k%20==0: print(k,len(F),f'{time.time()-t:.0f}s',flush=True)
     if k==0: print('started',flush=True)
-her={l['id'] for l in E}; O=[l for l in L if l['who']!='foreman' and l['id'] not in her]
+her={l['id'] for l in E}; O=[l for l in L if l['who']!='foreman' and l['who'] in WHO and l['id'] not in her] # the baby's lines are for baby.py
 for l in O:
     if l['id'] in info: continue
     for s in (7,11,23):

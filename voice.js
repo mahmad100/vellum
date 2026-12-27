@@ -7,6 +7,7 @@ const Voice = (() => {
     event: { names: ['Junior', 'Kathy', 'Flo', 'Samantha'], pitch: 1.3, rate: 1.15, ai: ['af_bella', 1.1, 1.05] },
     grump: { names: ['Grandpa', 'Albert', 'Daniel'], pitch: 1, rate: 1.05, ai: ['bm_fable', 1.04, 1.05] }, // the event in Thirsty
     diva: { names: ['Grandma', 'Moira', 'Samantha'], pitch: 0.8, rate: 0.95, ai: ['bf_emma', 0.94, 0.95] }, // the event in No Shame
+    button: { names: [], pitch: 1, rate: 1, ai: ['af_bella', 1, 1] }, mouse: { names: [], pitch: 1, rate: 1, ai: ['af_bella', 1, 1] }, // the baby in Cowork, a boy or a girl. Only recorded: without a recording he's silent
     rival: { names: ['Albert', 'Grandpa', 'Fred', 'Daniel'], pitch: 0.9, rate: 0.85, ai: ['bm_fable', 1, 0.92] },
     bandit: { names: ['Fred', 'Ralph', 'Daniel'], pitch: 0.6, rate: 0.95, ai: ['bm_george', 0.97, 1] },
     worker: { names: ['Eddy', 'Fred', 'Daniel'], pitch: 1.1, rate: 1.05, ai: ['am_michael', 1, 1] },
@@ -74,13 +75,14 @@ const Voice = (() => {
     ask('speak', { id, ...line, gain: line.gain * volume * (clip ? 2 : 1.9) }).then((r) => {
       if (!clip && r.state !== 'ready') ai = r;
       if (!clip && r.state === 'idle' && !track.over) { warm(listener); track.at = now(); track.levels = undefined; setTimeout(() => { track.over = true; }, (text.length / track.pace) * 1000); return void missed(); } // the hidden page had closed: mumble this one and wake it for the next
-      if (track.over) return; if (!r.length) { track.over = true; return; }
+      if (track.over) return; if (!r.length) { track.over = true; return void (clip && !r.skipped && missed()); } // a recording that won't play is mumbled
       Object.assign(track, { at: now(), asked: now(), levels: r.levels, length: r.length * 1000 }); setTimeout(() => { track.over = true; }, r.length * 1000);
     });
   }
   // ---------- Recordings ----------
   const idOf = (who, line) => { let h = 2166136261; for (const c of `${who}|${line}`) h = Math.imul(h ^ c.codePointAt(0), 16777619); return (h >>> 0).toString(36); };
-  const clipOf = (text, who) => { const id = idOf(who, typeof Lines === 'undefined' ? text : Lines.written(text)); return typeof CLIPS !== 'undefined' && CLIPS.has(id) ? id : null; };
+  const BABIES = new Set(['button', 'mouse']);
+  const clipOf = (text, who) => { const id = idOf(who, BABIES.has(who) ? Banter.written(text) : typeof Lines === 'undefined' ? text : Lines.written(text)); return typeof CLIPS !== 'undefined' && CLIPS.has(id) ? id : null; };
   const asked = Math.random().toString(36).slice(2); // tells tabs apart
 
   function choose(names) {
@@ -90,7 +92,7 @@ const Voice = (() => {
   }
   // Starts a line and returns a function that tells how open the mouth is right now, from 0 to 1.
   function say(text, who = 'foreman', { quiet = false, name = '', tone = [1, 1], feel = 'stern', missed = () => {} } = {}) {
-    const part = PARTS[who], loud = kind !== 'off' && volume && !quiet, clip = loud && kind === 'acted' ? clipOf(text, who) : null, smart = clip || (loud && kind === 'live' && ai.state === 'ready'), voice = loud && !smart && (kind === 'mac' || (kind === 'live' && ai.state === 'failed')) && globalThis.navigator?.userActivation?.hasBeenActive !== false ? choose(part.names) : null; // the Mac's voices step in if the AI ones can't start. Chrome keeps them silent until you click in the page
+    const part = PARTS[who], baby = BABIES.has(who), loud = (kind !== 'off' || baby) && volume && !quiet, clip = loud && (kind === 'acted' || baby) ? clipOf(text, who) : null, smart = clip || (loud && kind === 'live' && ai.state === 'ready'), voice = loud && !smart && (kind === 'mac' || (kind === 'live' && ai.state === 'failed')) && globalThis.navigator?.userActivation?.hasBeenActive !== false ? choose(part.names) : null; // the Mac's voices step in if the AI ones can't start. Chrome keeps them silent until you click in the page
     const track = { words: spoken(text, name), index: 0, at: voice || smart ? null : now(), pace: 17, over: false, asked: now(), held: [] };
     if (smart) sayAI(track, text, who, { name, tone, feel }, clip, missed);
     if (voice) {
@@ -108,9 +110,10 @@ const Voice = (() => {
   }
   function stop() { if (!current) return; const smart = !current.held.length; current.over = true; current = null; if (smart) ask('stop'); else speechSynthesis.cancel(); }
   return {
+    recorded: (text, who) => (kind === 'acted' || BABIES.has(who)) && volume > 0 && Boolean(clipOf(text, who)),
     say, stop, spoken, shape, perform, plan, warm, prepare, idOf,
     // 'acted' (recordings), 'live' (AI), 'mac' or 'off'
-    set(which, percent) { kind = which; volume = percent / 100; if (kind === 'off') stop(); else speechSynthesis.getVoices(); }, // the first call makes Chrome load them
+    set(which, percent) { const ended = which === 'off' && kind !== 'off'; kind = which; volume = percent / 100; if (ended || !volume) stop(); /* the baby has his own actors, also when the Foreman only mumbles */ if (kind === 'off') return; speechSynthesis.getVoices(); }, // the first call makes Chrome load them
     get on() { return kind !== 'off'; },
     get natural() { return kind === 'acted' || (kind === 'live' && ai.state === 'ready'); },
     // Still talking? A voice that never starts, or never says it's finished, doesn't hold anybody up.

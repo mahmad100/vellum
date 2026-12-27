@@ -19,30 +19,34 @@
   header { display: flex; justify-content: space-between; align-items: center; padding: 0 4px; }
   #status { margin: 3px 0 0; }
 
-  #themes { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin: 16px 0 12px; }
-  .card { position: relative; display: flex; flex-direction: column; padding: 5px; border: 0; border-radius: 18px; background: var(--card); color: inherit; font: inherit; text-align: left; cursor: pointer; transition: background-color 0.2s, box-shadow 0.2s, translate 0.2s; }
+  #themes { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; margin: 14px 0 8px; }
+  .card { position: relative; display: flex; flex-direction: column; padding: 5px; border: 0; border-radius: 20px; background: var(--card); color: inherit; font: inherit; text-align: left; cursor: pointer; transition: background-color 0.2s, box-shadow 0.2s, translate 0.2s; }
   .card:hover { translate: 0 -2px; background: var(--field); }
   .card:is([aria-pressed="true"], :has(:checked)) { box-shadow: 0 0 0 2px var(--accent); }
   .card:has(:focus-visible) { outline: 2px solid var(--accent); outline-offset: 4px; }
-  .art { display: block; height: 44px; padding: 8px 8px 0; overflow: hidden; border-radius: 13px; box-shadow: inset 0 0 0 1px rgb(128 128 128 / 0.22); }
+  .art { display: block; height: 44px; padding: 8px 8px 0; overflow: hidden; border-radius: 15px; box-shadow: inset 0 0 0 1px rgb(128 128 128 / 0.22); }
   .sheet { display: block; height: 36px; padding: 8px; border-radius: 8px 8px 0 0; }
   .sheet i { display: block; height: 4px; margin-bottom: 5px; border-radius: 2px; }
-  .label { display: block; padding: 6px 5px 4px; font-size: 12.5px; font-weight: 600; }
+  .label { display: block; padding: 5px 4px 3px; font-size: 12.5px; font-weight: 600; }
   .label small { display: block; font-size: 10.5px; font-weight: 400; white-space: nowrap; }
   .card input { position: absolute; opacity: 0; }
-  .card .round { display: grid; place-items: center; height: 44px; border-radius: 13px; background: var(--field); }
+  .card .round { display: grid; place-items: center; height: 44px; border-radius: 15px; background: var(--field); }
   .card .round svg { width: 23px; height: 23px; transition: rotate 0.5s; }
   .card:hover .round svg { rotate: 180deg; }
 
-  section, details { margin-top: 8px; border-radius: 18px; background: var(--card); }
-  section { padding: 2px 14px 12px; }
-  summary { display: flex; align-items: center; gap: 10px; padding: 12px 14px; border-radius: 18px; font-weight: 600; cursor: pointer; list-style: none; transition: background-color 0.2s; }
+  section, details { border-radius: 20px; background: var(--card); }
+  section { padding: 12px; }
+  /* Chrome never makes a popup taller than 600 pixels. So everything fits in that, and a section you open gets the whole popup. */
+  #more { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+  #more details:is([open], #rules-section) { grid-column: 1 / -1; }
+  body:has(details[open]) :is(#themes, #sound-panel, details:not([open])) { display: none; }
+  body:has(details[open]) #more { margin-top: 14px; }
+  summary { display: flex; align-items: center; gap: 10px; padding: 11px 12px; border-radius: 20px; font-weight: 600; white-space: nowrap; cursor: pointer; list-style: none; transition: background-color 0.2s; }
   summary:hover { background: var(--field); }
   summary::after { content: ""; width: 7px; height: 7px; margin: 0 4px 0 auto; border: solid var(--soft); border-width: 0 1.7px 1.7px 0; border-radius: 1px; rotate: -45deg; transition: rotate 0.25s; }
-  [open] > summary::after { rotate: 45deg; }
-  .inside { padding: 0 14px 10px; }
+  [open] > summary::after { content: "Back"; width: auto; height: auto; margin-right: 0; padding: 4px 12px; border: 0; border-radius: 12px; background: var(--field); font-size: 12px; rotate: none; }
+  .inside { max-height: 460px; overflow-y: auto; scrollbar-width: thin; padding: 0 14px 12px; }
   .inside h2:first-child { margin-top: 2px; }
-  @supports (interpolate-size: allow-keywords) { :root { interpolate-size: allow-keywords; } details::details-content { height: 0; overflow: clip; transition: height 0.28s ease, content-visibility 0.28s allow-discrete; } details[open]::details-content { height: auto; } }
 
   #logos { --lg: var(--accent); --lg-on: var(--on-accent, #fff); display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin-bottom: 6px; }
   #logos button { display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 8px 2px 7px; border: 0; border-radius: 15px; background: var(--field); color: inherit; font: 11px/1.2 system-ui, sans-serif; cursor: pointer; transition: background-color 0.2s; }
@@ -55,6 +59,7 @@
   .field, .rest { display: flex; align-items: center; gap: 8px; min-height: 36px; }
   .field label, .rest span { flex: 1; }
   .rest { margin-top: 8px; }
+  #clutter .field { min-height: 31px; } /* a long list, on one page */
   input[type="checkbox"]:not(.card *) { appearance: none; flex: none; position: relative; width: 36px; height: 22px; margin: 0; border-radius: 11px; background: color-mix(in srgb, var(--ink) 52%, var(--paper)); cursor: pointer; transition: background-color 0.2s; }
   input[type="checkbox"]:not(.card *)::after { content: ""; position: absolute; top: 3px; left: 3px; width: 16px; height: 16px; border-radius: 50%; background: var(--paper); transition: translate 0.25s cubic-bezier(0.3, 1.5, 0.5, 1); }
   input[type="checkbox"]:not(.card *):checked { background: var(--accent); }
@@ -66,6 +71,7 @@
   input[type="time"] { padding: 0 5px; }
   input[type="time"]::-webkit-calendar-picker-indicator { display: none; }
   select { flex: 0 0 104px; }
+  #opening, #look, #mood, #voice { flex-basis: 192px; } /* long choices */
   option { background: var(--paper); color: var(--ink); }
   .rule button { width: 24px; height: 28px; padding: 0; border: 0; border-radius: 9px; background: none; color: var(--soft); font: 15px/1 system-ui, sans-serif; cursor: pointer; }
   .rule button:hover:not(:disabled) { background: var(--field); }
@@ -84,15 +90,20 @@
     .card:is(:focus-visible, :has(:focus-visible)), #logos button:focus-visible { outline: 3px dashed ButtonText !important; }
   }
   @media (prefers-reduced-motion: reduce) { *, ::after, ::details-content { transition: none !important; } }
+  #sound-panel { --vl-ink: var(--ink); --vl-raised: var(--field); --vl-accent: var(--accent); --vl-on-accent: var(--on-accent, #fff); margin-bottom: 8px; }
 </style>
+<link rel="stylesheet" href="sound.css">
 <header><div><h1>Vellum</h1><div id="status" role="status"></div></div><input type="checkbox" id="enabled" aria-label="Vellum on or off"></header>
 <div id="themes"><label class="card" title="Changes theme by your rules. Picking a theme turns this off."><input type="checkbox" id="auto"><span class="round" data-icon="auto"></span><span class="label">Auto<small>By your rules</small></span></label></div>
-<section id="rules-section">
-  <h2>Rules <small>The first match from the top wins</small></h2>
+<section id="sound-panel" aria-label="Sound"></section>
+<div id="more">
+<details id="rules-section">
+  <summary data-icon="auto">Rules for Auto</summary><div class="inside">
+  <p class="hint">The first match from the top wins.</p>
   <div id="rules"></div>
   <button class="add" data-add="words">Add words</button><button class="add" data-add="time">Add time</button>
   <label class="rest"><span>The rest of the time</span><select id="fallback"></select></label>
-</section>
+</div></details>
 <details>
   <summary data-icon="calendar">Calendar icon</summary><div class="inside">
   <div id="logos"></div>
@@ -101,7 +112,7 @@
   <div class="field"><label for="logoColor">Color</label><button class="add" data-reset="logoColor">Use theme color</button><input type="color" id="logoColor"></div>
 </div></details>
 <details>
-  <summary data-icon="clock">Time line and event edge</summary><div class="inside">
+  <summary data-icon="clock">Lines and edges</summary><div class="inside">
   <h2>Current-time line</h2>
   <div class="field"><label for="nowStyle">Style</label><select id="nowStyle"><option value="glow">Glow<option value="highlighter">Highlighter<option value="comet">Comet<option value="dotted">Dotted<option value="dashed">Dashed<option value="solid">Solid<option value="fade">Fading<option value="none">No line</select></div>
   <div class="field"><label for="nowWidth">Thickness</label><input type="range" id="nowWidth" min="1" max="6"></div>
@@ -125,21 +136,16 @@
   <div class="field"><label for="animate">Animations</label><input type="checkbox" id="animate"></div>
   <div class="field"><label for="buddy">The Foreman <small>needs animations on</small></label><input type="checkbox" id="buddy"></div>
   <div class="field"><label for="buddyReacts">Let him react on his own</label><input type="checkbox" id="buddyReacts"></div>
-  <div class="field"><label for="opening">When I open my calendar</label><select id="opening"><option value="sound">Random scene, with sound</option><option value="silent">Random scene, silent</option><option value="off">Nothing</option></select></div>
+  <div class="field"><label for="opening">At start</label><select id="opening"><option value="sound">Random scene, with sound</option><option value="silent">Random scene, silent</option><option value="off">Nothing</option></select></div>
   <div class="field"><label for="look">His look</label><select id="look"><option value="toon">Cartoon cowboy</option><option value="stick">Stick figure</option></select></div>
   <div class="field"><label for="mood">His mood <small>how he talks</small></label><select id="mood"></select></div>
-  <div class="field"><label for="sound">Sound effects <small>only for moves you start</small></label><input type="checkbox" id="sound"></div>
-  <div class="field"><label for="voice">His voice <small>needs sound effects on</small></label><select id="voice"><option value="acted">Voice actors</option><option value="live">Live AI (330 MB, once)</option><option value="mac">Robot (your Mac’s)</option><option value="off">Off</option></select></div>
-  <div class="field"><label for="volume">Volume</label><input type="range" id="volume" min="5" max="100" step="5"></div>
+  <div class="field"><label for="voice">His voice</label><select id="voice"><option value="acted">Voice actors</option><option value="live">Live AI (330 MB, once)</option><option value="mac">Robot (your Mac’s)</option><option value="off">Just mumbling</option></select></div>
 </div></details>
-<details>
-  <summary data-icon="window">Beyond the calendar</summary><div class="inside">
-  <p class="hint">During Cowork he can mock your typing in other apps, or follow your mouse to your other screens. Choose in his <b>Settings</b>, under <b>Other screens</b>. It needs a small helper on your Mac.</p>
-  <p class="hint" id="helper" role="status"></p>
-  <p class="hint">He only learns how many keys you press, never which. Nothing is saved or sent. Keep the calendar visible: Chrome pauses him when it’s covered.</p>
-</div></details>
+</div>
 <script src="themes.js"></script>
 <script src="icons.js"></script>
+<script src="sounds.js"></script>
+<script src="soundpanel.js"></script>
 <script src="lines.js"></script>
 <script src="logo.js"></script>
 <script src="popup.js"></script>

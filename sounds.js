@@ -46,14 +46,6 @@ const SOUNDS = (() => {
   function vowel(c, out, t, { from, to = from, open = 700, peak, length, attack = 0.03, wobble = 0, rate = 7 }) {
     for (const [hz, k] of [[open, 1], [open * 2.3, 0.5]]) tone(c, filter(c, out, 'bandpass', hz, 2.2), t, { type: 'sawtooth', from, to, peak: peak * k, length, attack, wobble, rate });
   }
-  // A little lamb: a soft, woolly voice behind a mouth that opens and closes. shake is how much it trembles, like a bleat.
-  function bleat(c, out, t, { from, to = from, open = 800, peak, length, shake = 0.3, rate = 9 }) {
-    const wool = filter(c, fade(c, out, t, peak * 0.45, length, Math.min(0.06, length * 0.3)), 'lowpass', 1500, 0.4), trem = c.createGain(), lfo = c.createOscillator(), deep = c.createGain(), bend = c.createGain(), mouth = filter(c, trem, 'bandpass', 380, 0.9);
-    mouth.frequency.setValueAtTime(380, t); mouth.frequency.linearRampToValueAtTime(open, t + length * 0.35); mouth.frequency.linearRampToValueAtTime(420, t + length); // m-eh-m
-    trem.gain.value = 1 - shake / 2; trem.connect(wool); lfo.frequency.value = rate; deep.gain.setValueAtTime(0, t); deep.gain.linearRampToValueAtTime(shake / 2, t + length * 0.4); lfo.connect(deep).connect(trem.gain); bend.gain.value = from * shake * 0.05; lfo.connect(bend);
-    for (const [type, k] of [['triangle', 1], ['sawtooth', 0.28]]) { const o = c.createOscillator(), v = c.createGain(); v.gain.value = k; o.type = type; o.frequency.setValueAtTime(from * 0.94, t); o.frequency.exponentialRampToValueAtTime(from, t + length * 0.25); o.frequency.exponentialRampToValueAtTime(to, t + length); bend.connect(o.frequency); o.connect(v).connect(mouth); o.start(t); o.stop(t + length); }
-    lfo.start(t); lfo.stop(t + length);
-  }
   // Slow, absent-minded whistling: one voice sliding from note to note, with some breath in it.
   function whistle(c, out, t) {
     const o = c.createOscillator(), v = c.createGain(), w = c.createOscillator(), depth = c.createGain();
@@ -168,19 +160,10 @@ const SOUNDS = (() => {
     // A puff of magic, with a little run of bells: up when he gets small, down when he grows again.
     poof: (c, o, t, up = 1) => { noise(c, o, t, { type: 'lowpass', from: 2600, to: 240, peak: 0.42, length: 0.42, attack: 0.012 }); const bells = [784, 988, 1175, 1568, 1976]; (up > 0.5 ? bells : [...bells].reverse()).forEach((f, i) => { tone(c, o, t + 0.05 + i * 0.055, { from: f, peak: 0.1, length: 0.42, attack: 0.003 }); tone(c, o, t + 0.05 + i * 0.055, { from: f * 3, peak: 0.018, length: 0.18, attack: 0.002 }); }); },
     unfold: (c, o, t) => { tone(c, o, t, { from: 150, to: 620, peak: 0.26, length: 0.36, attack: 0.05, wobble: 16, rate: 15 }); for (let i = 0; i < 8; i++) noise(c, o, t + 0.1 + i * 0.034, { from: 1300 + i * 120, q: 1.8, peak: 0.24, length: 0.02, attack: 0.001 }); tone(c, o, t + 0.42, { from: 150, to: 82, peak: 0.42, length: 0.13, attack: 0.003 }); },
-    // "Nyah nyah nyah-nyah nyah", the tune every child knows.
-    nyah: (c, o, t) => [[392, 0, 0.2], [330, 0.23, 0.2], [440, 0.46, 0.13], [392, 0.6, 0.18], [330, 0.82, 0.42]].forEach(([f, at, length], i) => bleat(c, o, t + at, { from: f, to: f * 1.03, open: 950, peak: 0.6, length: length + 0.03, shake: i === 4 ? 0.55 : 0.1 })),
     raspberry: (c, o, t) => { for (let i = 0; i < 26; i++) { const k = Math.sin(((i + 1) / 27) * Math.PI) ** 0.5; noise(c, o, t + i * 0.033 + rand(0, 0.006), { from: rand(330, 520), to: 240, q: 1, peak: 0.1 + 0.62 * k, length: 0.027, attack: 0.003 }); } },
-    wail: (c, o, t) => [[0, 0.8], [1, 0.65], [1.8, 1.1]].forEach(([at, length], i) => { bleat(c, o, t + at, { from: 470 + i * 25, to: 330 - i * 10, open: 980, peak: 0.7, length, shake: 0.7, rate: 7.5 }); noise(c, o, t + at + length, { from: 700, to: 1300, q: 1.2, peak: 0.05, length: 0.14, attack: 0.09 }); }), // sobs, and sniffs in between
     suck: (c, o, t) => { for (const at of [0, 0.19]) { noise(c, o, t + at, { from: 900, to: 1700, q: 3, peak: 0.13, length: 0.07, attack: 0.03 }); tone(c, o, t + at + 0.06, { from: 330, to: 520, peak: 0.06, length: 0.04, attack: 0.004 }); } },
     squirt: (c, o, t) => { noise(c, o, t, { from: 2400, to: 4200, q: 1.1, peak: 0.24, length: 0.2, attack: 0.02 }); tone(c, o, t, { from: 620, to: 1250, peak: 0.07, length: 0.12, attack: 0.01 }); },
     splat: (c, o, t) => { noise(c, o, t, { type: 'lowpass', from: 1500, to: 260, peak: 0.36, length: 0.12, attack: 0.002 }); tone(c, o, t + 0.02, { from: 520, to: 190, peak: 0.14, length: 0.1, attack: 0.004 }); },
-    // The baby has no words, only bleats and hums: one for every few letters, and how he feels is in the tune.
-    babble: (c, o, t, text = '', mood = 'joy') => {
-      const [base, end, length, gap, most, shake] = { joy: [330, 1.12, 0.17, 0.2, 5, 0.15], sad: [345, 0.76, 0.42, 0.47, 3, 0.6], cross: [265, 0.84, 0.19, 0.22, 5, 0.3], shocked: [430, 1.22, 0.2, 0.26, 3, 0.2], sleepy: [235, 0.86, 0.45, 0.6, 2, 0.1] }[mood] ?? [330, 1.12, 0.17, 0.2, 5, 0.15];
-      const count = Math.min(most, Math.max(2, Math.round(String(text).length / 7)));
-      for (let i = 0; i < count; i++) { const last = i === count - 1, f = base * rand(0.93, 1.08) * (i % 2 ? 1.08 : 1); bleat(c, o, t + i * gap + rand(0, 0.02), { from: f, to: f * (last || mood !== 'joy' ? end : rand(0.93, 1.05)), open: rand(620, 980), peak: 0.62, length: length * (last ? 1.9 : 1), shake: last ? Math.max(0.5, shake) : shake }); }
-    },
     paper: (c, o, t) => { noise(c, o, t, { from: 1500, to: 2600, q: 0.9, peak: 0.13, length: 0.07, attack: 0.015 }); noise(c, o, t + 0.06, { from: 2200, to: 1100, q: 0.9, peak: 0.1, length: 0.09, attack: 0.02 }); },
     tap: (c, o, t) => { tone(c, o, t, { from: 260, to: 150, peak: 0.14, length: 0.07, attack: 0.004 }); noise(c, o, t, { from: 1100, peak: 0.08, length: 0.03, attack: 0.002 }); },
 // A soap film bursting is hardly more than a tick; big ones are a little lower.
@@ -189,7 +172,6 @@ const SOUNDS = (() => {
     // Drinking: a wet pull at the teat; and then he swallows, while air glugs into the bottle.
     suckle: (c, o, t) => { noise(c, o, t, { from: 700, to: 1500, q: 2.2, peak: 0.26, length: 0.13, attack: 0.05 }); noise(c, o, t + 0.13, { from: 2300, peak: 0.13, length: 0.018, attack: 0.002 }); },
     swig: (c, o, t) => { tone(c, o, t, { from: 185, to: 96, peak: 0.24, length: 0.1, attack: 0.015 }); noise(c, o, t, { type: 'lowpass', from: 420, to: 180, peak: 0.12, length: 0.09, attack: 0.01 }); for (let i = 0; i < 3; i++) { const f = rand(230, 300) + i * 38; tone(c, o, t + 0.13 + i * rand(0.07, 0.1), { from: f, to: f * 1.7, peak: 0.1 - i * 0.02, length: 0.06, attack: 0.01 }); } },
-    ahh: (c, o, t) => { bleat(c, o, t, { from: 330, to: 235, open: 1050, peak: 0.5, length: 0.75, shake: 0.05 }); noise(c, o, t + 0.08, { from: 1300, to: 700, q: 0.7, peak: 0.07, length: 0.75, attack: 0.15 }); },
     bottle: (c, o, t) => { for (const [at, k] of [[0, 1], [0.11, 0.5], [0.19, 0.25]]) { for (const f of [2350, 3720, 5480]) tone(c, o, t + at, { from: f, peak: 0.05 * k, length: 0.13, attack: 0.001 }); tone(c, o, t + at, { from: 420, to: 330, peak: 0.1 * k, length: 0.04, attack: 0.002 }); } },
     // Wax over paper: a hiss that swells and dies with every movement of his hand, rough because the paper catches the crayon.
     // One call is one line: how long it takes, how often it changes direction, and how thick it is.
@@ -199,25 +181,24 @@ const SOUNDS = (() => {
       v.gain.value = (0.13 + Math.min(width, 6) * 0.017) * press; v.connect(o); source.buffer = buffer; const body = c.createGain(), hiss = c.createGain(); body.gain.value = 0.8; hiss.gain.value = 0.55; body.connect(v); hiss.connect(v); source.connect(filter(c, body, 'bandpass', 900 + 500 / Math.max(1, width), 0.7)); source.connect(filter(c, hiss, 'bandpass', 3400, 0.5)); source.start(t);
     },
     munch: (c, o, t) => { noise(c, o, t, { type: 'lowpass', from: 1300, to: 500, peak: 0.2, length: 0.07, attack: 0.004 }); for (const at of [0.2, 0.36, 0.52]) { noise(c, o, t + at, { from: 620, to: 950, q: 1.6, peak: 0.1, length: 0.07, attack: 0.02 }); tone(c, o, t + at + 0.05, { from: 210, to: 150, peak: 0.05, length: 0.05, attack: 0.01 }); } },
-    achoo: (c, o, t) => { bleat(c, o, t, { from: 520, to: 700, open: 900, peak: 0.6, length: 0.12, shake: 0 }); noise(c, o, t + 0.1, { from: 3400, to: 900, q: 0.5, peak: 0.6, length: 0.42, attack: 0.006 }); bleat(c, o, t + 0.12, { from: 560, to: 240, open: 1200, peak: 0.9, length: 0.4, shake: 0.1 }); },
+    achoo: (c, o, t) => noise(c, o, t + 0.05, { from: 3400, to: 900, q: 0.5, peak: 0.6, length: 0.42, attack: 0.006 }), // only the air: his voice is the actors' work
     slip: (c, o, t) => { tone(c, o, t, { from: 420, to: 1500, peak: 0.13, length: 0.2, attack: 0.01 }); noise(c, o, t, { from: 1500, to: 3200, q: 2, peak: 0.1, length: 0.16, attack: 0.02 }); },
     falling: (c, o, t) => tone(c, o, t, { from: 1500, to: 480, peak: 0.1, length: 0.6, attack: 0.03, wobble: 14, rate: 9 }),
     tada: (c, o, t) => { for (const [at, f] of [[0, 523], [0.13, 523], [0.13, 659], [0.13, 784]]) tone(c, o, t + at, { type: 'triangle', from: f, peak: 0.1, length: at ? 0.5 : 0.11, attack: 0.008 }); },
-    burp: (c, o, t) => bleat(c, o, t, { from: 128, to: 92, open: 620, peak: 1.5, length: 0.6, shake: 0.85, rate: 24 }),
     ring: (c, o, t) => { for (const at of [0, 0.62]) for (let i = 0; i < 7; i++) tone(c, o, t + at + i * 0.055, { from: i % 2 ? 1175 : 988, peak: 0.09, length: 0.09, attack: 0.004 }); },
-    heehee: (c, o, t) => { for (let i = 0; i < 4; i++) bleat(c, o, t + i * 0.13, { from: 430 - i * 14, to: 385 - i * 14, open: 820, peak: 0.5, length: 0.12, shake: 0 }); },
     // Soft, low nonsense, about one murmur per syllable, shaped by the two resonances of a mouth.
     mumble: (c, o, t, text = '') => { const count = Math.min(7, Math.max(1, Math.round(text.length / 4.5))), warm = filter(c, o, 'lowpass', 850, 0.5); for (let i = 0; i < count; i++) { const f = rand(108, 140) * (1 - i * 0.015), open = rand(360, 560); for (const [hz, peak] of [[open, 0.26], [open * 2.1, 0.07]]) tone(c, filter(c, warm, 'bandpass', hz, 1.8), t + i * 0.145, { type: 'triangle', from: f * 1.03, to: f * 0.93, peak: peak * 1.5, length: 0.2, attack: 0.06 }); } },
   };
 })();
 
 const Sfx = (() => {
-  let context, master, room, bus, on = true, volume = 0.5, sent = false; // sent: the hidden page may still be playing something for this tab
+  let context, master, room, buses = {}, sent = false; const level = { effects: 0.5, actors: 0.5 }, SPOKEN = new Set(['mumble']); // SPOKEN: this is somebody's voice, so it goes with the actors.
+  // sent: the hidden page may still be playing something for this tab
   // Chrome keeps a page silent until you click in it. Until then, the hidden page (ai/engine.js) makes the sounds.
   const blocked = () => typeof chrome !== 'undefined' && location.protocol !== 'chrome-extension:' && navigator.userActivation?.hasBeenActive === false;
   const away = (what, more) => { try { chrome.runtime.sendMessage({ type: 'voice', do: what, ...more }).catch(() => {}); } catch { /* Vellum was updated; this page needs a refresh */ } };
   function open() {
-    context = new AudioContext(); master = context.createGain(); master.gain.value = volume;
+    context = new AudioContext(); master = context.createGain(); 
     master.connect(context.createDynamicsCompressor()).connect(context.destination); // keeps several bombs from distorting
     // A little room echo glues the sounds together.
     const size = Math.round(context.sampleRate * 0.9), echo = context.createBuffer(2, size, context.sampleRate);
@@ -225,18 +206,18 @@ const Sfx = (() => {
     room = context.createConvolver(); room.buffer = echo; const wet = context.createGain(); wet.gain.value = 0.22; room.connect(wet).connect(master);
   }
   return {
-    set(enabled, percent) { const was = on; on = enabled; volume = percent / 100; if (master) master.gain.value = volume; if (was && !on) this.hush(); },
-    get on() { return on; },
+    // How loud, from 0 (muted) to 100. It also changes what is already playing.
+    set(effects, actors) { const silenced = (level.effects && !effects) || (level.actors && !actors); level.effects = effects / 100; level.actors = actors / 100; for (const [kind, bus] of Object.entries(buses)) bus.gain.value = level[kind]; if (sent && silenced) this.hush(); },
     play(name, ...args) {
-      if (!on || !volume) return;
+      const kind = SPOKEN.has(name) ? 'actors' : 'effects', volume = level[kind]; if (!volume) return;
       if (blocked()) { sent = true; return void away('sfx', { name, args: args.map((a) => (typeof a === 'string' && a.includes(' ') ? 'x'.repeat(a.length) : a)), volume }); } // a mumble only needs to know how long a line is, so its words stay in this tab
       if (!context) open();
       if (context.state === 'suspended') context.resume();
-      if (!bus) { bus = context.createGain(); bus.connect(master); bus.connect(room); }
-      SOUNDS[name](context, bus, context.currentTime + 0.01, ...args);
+      if (!buses[kind]) { const bus = buses[kind] = context.createGain(); bus.gain.value = volume; bus.connect(master); bus.connect(room); }
+      SOUNDS[name](context, buses[kind], context.currentTime + 0.01, ...args);
     },
     // Fades out whatever is playing or still scheduled.
-    hush() { if (sent) { sent = false; away('hush'); } if (!bus) return; const old = bus; bus = null; old.gain.setTargetAtTime(0, context.currentTime, 0.03); setTimeout(() => old.disconnect(), 250); },
+    hush() { if (sent) { sent = false; away('hush'); } const old = Object.values(buses); buses = {}; for (const bus of old) { bus.gain.setTargetAtTime(0, context.currentTime, 0.03); setTimeout(() => bus.disconnect(), 250); } },
     rest() { context?.suspend(); }, // frees the speakers between moves
   };
 })();

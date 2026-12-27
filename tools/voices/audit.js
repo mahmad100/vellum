@@ -7,4 +7,5 @@ for(const [m,v] of Object.entries(VOICES)){let n=0,gone=[];const see=(w,t)=>{n++
  for(const [mv,ss] of Object.entries(v.scenes))for(const s of ss)s.forEach((t,i)=>{const w=(OTHERS[BEATS[mv][i]]??['foreman'])[0];see(w==='event'?v.partner??w:w,t)});for(const l of Object.values(v.lines).flat())see('foreman',l);
  for(const c of Object.values(CRIES))for(const t of c[v.partner??'event']??[])see(v.partner??'event',t);
  console.log(m,`${n-gone.length}/${n}`,gone.length<16?gone:'')}
+{const L=JSON.parse(fs.readFileSync('lines.json')),gone=L.filter(l=>!have.has(l.id));console.log('all lines, the baby too',`${L.length-gone.length}/${L.length}`,gone.slice(0,15).map(l=>`${l.who}: ${l.line}`))}
 fs.writeFileSync('first.json',JSON.stringify([...miss]));console.log('to do first',miss.size)

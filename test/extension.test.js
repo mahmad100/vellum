@@ -15,7 +15,7 @@ function page() {
 const run = page();
 
 test('all content scripts load in order and find each other', () => {
-  for (const name of ['Sfx', 'Voice', 'Draw', 'Toon', 'World', 'Marks', 'Battle', 'Banter', 'Antics', 'Away', 'Cowork', 'Buddy']) assert.equal(run(`typeof ${name}`) === 'undefined', false, name);
+  for (const name of ['Sfx', 'Voice', 'Draw', 'Toon', 'World', 'Marks', 'Battle', 'Banter', 'Antics', 'Away', 'Cowork', 'Buddy', 'SoundPanel', 'Panel']) assert.equal(run(`typeof ${name}`) === 'undefined', false, name);
 });
 test('every file the manifest names exists', () => {
   const { content_scripts: [{ css, js }], background, action, icons, web_accessible_resources: open } = manifest;
@@ -48,7 +48,7 @@ test('buttons, menus and checkboxes still work, and passwords and shortcuts are 
 });
 
 test('a line mumbled before your first click keeps its words in the tab', () => {
-  run(`navigator.userActivation = { hasBeenActive: false }; globalThis.passed = []; chrome.runtime.sendMessage = async (m) => { passed.push(JSON.stringify(m)); return {}; }; Sfx.set(true, 50); Sfx.play('mumble', 'Secret meeting: DONE!')`);
+  run(`navigator.userActivation = { hasBeenActive: false }; globalThis.passed = []; chrome.runtime.sendMessage = async (m) => { passed.push(JSON.stringify(m)); return {}; }; Sfx.set(50, 50); Sfx.play('mumble', 'Secret meeting: DONE!')`);
   assert.equal(run('passed.length'), 1); assert.ok(!/secret|meeting/i.test(run('passed[0]')));
 });
 
@@ -64,6 +64,28 @@ test('noticing what happens outside the calendar is off until you choose it, and
 });
 test('the helper only counts keys, and everyone calls it by the same name', () => {
   const helper = read('helper/vellum-helper.swift').replace(/\/\/.*/g, ''); assert.ok(helper.includes('counterForEventType')); assert.doesNotMatch(helper, /tapCreate|addGlobalMonitor|keycode|IOHID|URLSession|FileManager/i);
-  for (const f of ['background.js', 'popup.js', 'helper/install.command', 'helper/uninstall.command']) assert.ok(read(f).includes('com.vellum.helper'), f);
+  for (const f of ['background.js', 'helper/install.command', 'helper/uninstall.command']) assert.ok(read(f).includes('com.vellum.helper'), f);
   for (const f of ['helper/install.command', 'helper/uninstall.command']) assert.ok(fs.statSync(file(f)).mode & 0o100, `${f} can be opened`);
+});
+test('every recording on the list is there, and nothing else is', () => {
+  const { CLIPS } = require('../voices/clips.js'), files = new Set(fs.readdirSync(file('voices')).filter((f) => f.endsWith('.m4a')).map((f) => f.slice(0, -4)));
+  assert.deepEqual([...CLIPS].filter((id) => !files.has(id)), [], 'no file'); assert.deepEqual([...files].filter((id) => !CLIPS.has(id)), [], 'not on the list');
+});
+test('the sound controls change what they say, and nothing else', () => {
+  const make = () => ({ children: [], append(...c) { this.children.push(...c); }, replaceChildren() {}, setAttribute() {}, blur() { this.onblur?.(); }, classList: { toggle() {} } }), timers = [];
+  const world = vm.createContext({ document: { createElement: make }, icon: () => '', setTimeout: (f) => timers.push(f), clearTimeout() {} }); vm.runInContext(read('soundpanel.js'), world);
+  const settings = { sound: true, effects: true, actors: true, volume: 50, voiceVolume: null }, saved = []; const { loudness } = require('../themes.js');
+  const panel = vm.runInContext('SoundPanel', world).build({ get: () => settings, change: (c, final) => { Object.assign(settings, c); if (final) saved.push({ ...c }); }, sample() {} }), [all, effects, actors] = panel.children, slide = (row, to) => { const s = row.children[2]; s.value = to; s.oninput(); s.onchange(); };
+  all.onclick(); assert.deepEqual(loudness(settings), { effects: 0, actors: 0 }); all.onclick(); assert.deepEqual(loudness(settings), { effects: 50, actors: 50 });
+  effects.children[2].onpointerdown(); slide(effects, 0); assert.deepEqual(loudness(settings), { effects: 0, actors: 50 }); assert.equal(saved.at(-1).voiceVolume, 50); // the actors stay as loud as they were
+  actors.children[0].onclick(); assert.equal(loudness(settings).actors, 0); actors.children[0].onclick(); assert.equal(loudness(settings).actors, 50);
+  const before = saved.length; effects.children[2].onkeydown(); for (const v of [5, 10, 15]) slide(effects, v); assert.equal(saved.length, before); timers.at(-1)(); assert.equal(saved.length, before + 1); assert.equal(settings.volume, 15); // arrow keys: saved once, when you pause
+});
+test('the toolbar button opens the settings on the calendar', () => {
+  const [, name] = read('background.js').match(/tabs\.sendMessage\(tab\.id, '([\w-]+)'\)/); assert.ok(read('content.js').includes(`message === '${name}'`)); assert.match(read('panel.js'), /popup\.html/);
+});
+test('a key without a name is left alone', () => { assert.equal(verdict({ target: null }), 'leave'); });
+test('the baby has his own voice, whatever the Foreman’s is, unless the actors are muted', () => {
+  const heard = () => run(`Voice.recorded(BANTER.poke.brat[0].split('|')[0], 'button')`), foreman = () => run(`Voice.recorded('Now it’s awake.', 'foreman')`); run('globalThis.speechSynthesis = { getVoices: () => [], cancel() {} }');
+  for (const kind of ['acted', 'live', 'mac', 'off']) { run(`Voice.set('${kind}', 50)`); assert.equal(heard(), true, kind); assert.equal(foreman(), kind === 'acted', kind); run(`Voice.set('${kind}', 0)`); assert.equal(heard(), false, kind); }
 });

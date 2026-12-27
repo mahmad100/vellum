@@ -7,7 +7,7 @@ const save = (changes) => {
 };
 let later = 0, waiting = null;
 const flush = () => { clearTimeout(later); const changes = waiting; waiting = null; if (changes) save(changes); };
-addEventListener('pagehide', flush);
+addEventListener('pagehide', () => { document.activeElement?.blur(); flush(); }); // a box you're still typing in saves when it loses the focus
 const soon = (changes) => { Object.assign(settings, changes); waiting = changes; clearTimeout(later); later = setTimeout(flush, 400); }; // not on every letter: Chrome limits how often settings may be saved
 
 function element(tag, props = {}, ...children) {
@@ -45,14 +45,6 @@ async function showStatus() {
   $('status').textContent = !settings.enabled ? 'Vellum is off'
     : status ? `${name}: ${status.reason}`
     : 'Open or refresh Google Calendar to see the current theme';
-}
-
-// Is the helper on this Mac there, and does it know this copy of Vellum?
-function lookForHelper() {
-  chrome.runtime.sendNativeMessage('com.vellum.helper', {}).then(() => 'The helper is installed.', ({ message }) => (/forbidden/i.test(message)
-    ? 'The helper doesn’t know this copy of Vellum. Open the “helper” folder inside your Vellum folder and double-click install.command again.'
-    : /not found/i.test(message) ? 'The helper isn’t installed yet. Open the “helper” folder inside your Vellum folder and double-click install.command.'
-      : 'The helper doesn’t start. Double-click install.command in the “helper” folder again.')).then((text) => { $('helper').textContent = text; });
 }
 
 function drawThemes() {
@@ -112,7 +104,7 @@ chrome.storage.sync.get(DEFAULTS).then((stored) => {
     $(key).checked = settings[key];
     $(key).onchange = () => { save({ [key]: $(key).checked }); drawRules(); };
   }
-  for (const key of ['upNext', 'spotlight', 'animate', 'buddy', 'buddyReacts', 'sound']) {
+  for (const key of ['upNext', 'spotlight', 'animate', 'buddy', 'buddyReacts']) {
     $(key).checked = settings[key];
     $(key).onchange = () => save({ [key]: $(key).checked });
   }
@@ -121,8 +113,8 @@ chrome.storage.sync.get(DEFAULTS).then((stored) => {
   $('opening').value = settings.opening; $('opening').onchange = () => save({ opening: $('opening').value });
   $('look').value = settings.look; $('look').onchange = () => save({ look: $('look').value });
   $('voice').value = settings.voice === 'ai' ? 'acted' : settings.voice; $('voice').onchange = () => save({ voice: $('voice').value });
-  $('volume').value = settings.volume;
-  $('volume').onchange = () => save({ volume: Number($('volume').value) });
+  const tune = (changes, final) => { Object.assign(settings, changes); if (final) save(changes); const loud = loudness(settings); Sfx.set(loud.effects, loud.actors); }; tune({}, false);
+  $('sound-panel').append(SoundPanel.build({ get: () => settings, change: tune, sample: (which) => Sfx.play(...(which === 'effects' ? ['pop'] : ['mumble', 'Howdy, partner'])) }));
   $('clutter').append(...CLUTTER.map(({ id, name }) => {
     const box = element('input', { type: 'checkbox', id: `hide-${id}`, checked: settings.hidden.includes(id) });
     box.onchange = () => save({ hidden: box.checked ? [...settings.hidden, id] : settings.hidden.filter((h) => h !== id) });
@@ -150,8 +142,14 @@ chrome.storage.sync.get(DEFAULTS).then((stored) => {
     };
   }
   $('still').hidden = !matchMedia('(prefers-reduced-motion: reduce)').matches;
-  $('helper').closest('details').addEventListener('toggle', (e) => { if (e.target.open) lookForHelper(); });
   drawThemes();
   drawRules();
-  showStatus();
+  showStatus().then(() => { if (parent !== window) parent.postMessage({ height: document.body.offsetHeight }, 'https://calendar.google.com'); });
 });
+
+// In the panel on your calendar (panel.js), this page says how tall it is, and passes on Esc.
+if (parent !== window) {
+  const tell = (message) => parent.postMessage(message, 'https://calendar.google.com');
+  new ResizeObserver(() => { if (settings) tell({ height: document.body.offsetHeight }); }).observe(document.body);
+  addEventListener('keydown', (e) => { if (e.key === 'Escape' && !e.defaultPrevented) { document.activeElement?.blur(); tell({ close: true }); } });
+}

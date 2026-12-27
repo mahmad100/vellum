@@ -46,11 +46,14 @@ const DEFAULTS = {
   buddyReacts: true,   // he acts on his own when events start or are coming up
   look: 'toon',        // the Foreman himself: 'toon' or 'stick'
   mood: 'classic',     // how the Foreman talks; the lines are in lines.js
-  sound: true,         // only for moves you start yourself
-  voice: 'acted',      // how lines are said after you start a move: 'acted' (recordings), 'live' (AI), 'mac' or 'off'
+  sound: true,         // the switch for everything: false is not a sound from Vellum
+  effects: true,       // sound effects, only for moves you start yourself; `volume` is how loud
+  actors: true,        // everyone's voice, mumbling too
+  voiceVolume: null,   // how loud the actors are; null is as loud as the effects
+  voice: 'acted',      // how lines are said after you start a move: 'acted' (recordings), 'live' (AI), 'mac' or 'off' (they mumble)
   volume: 50,
   opening: 'sound',    // a random scene when the calendar opens: 'sound', 'silent' or 'off'
-  cowork: { level: 2, humor: 'sarcastic', keys: 'clack', wild: false, often: 0, mess: false, name: '', spot: null, beyond: 'off' }, // how annoying he is while he keeps you company (cowork.js)
+  cowork: { level: 2, humor: 'sarcastic', keys: 'clack', wild: false, often: 0, mess: false, name: '', spot: null, beyond: 'off', voice: 'button' }, // how annoying he is while he keeps you company (cowork.js)
   buddyHome: { x: 0.065, y: 0.97 }, // share of the window's width and height
   auto: true,
   theme: 'vellum',     // used when auto is off
@@ -71,6 +74,9 @@ const DEFAULTS = {
     { type: 'time', from: '21:00', to: '02:00', theme: 'outlaw' },
   ],
 };
+
+// How loud the effects and the actors are right now, from 0 to 100. Everything that makes a sound asks this.
+const loudness = (s) => ({ effects: s.sound && s.effects ? s.volume : 0, actors: s.sound && s.actors ? s.voiceVolume ?? s.volume : 0 });
 
 const toMinutes = (hhmm) => {
   const [h, m] = String(hhmm).split(':').map(Number);
@@ -127,4 +133,4 @@ function duration(minutes) {
   return [h && `${h}h`, (m || !h) && `${m}m`].filter(Boolean).join(' ');
 }
 
-if (typeof module !== 'undefined') module.exports = { THEMES, CLUTTER, DEFAULTS, upNext, lineUp, duration, inTimeRange, matchedWord, pickTheme };
+if (typeof module !== 'undefined') module.exports = { THEMES, CLUTTER, DEFAULTS, loudness, upNext, lineUp, duration, inTimeRange, matchedWord, pickTheme };

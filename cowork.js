@@ -8,15 +8,16 @@ const Cowork = (() => {
   const KEYS = [['clack', 'Clack', 'keyClack'], ['type', 'Typewriter', 'keyType'], ['banjo', 'Banjo', 'keyBanjo'], ['quack', 'Duck', 'keyQuack'], ['toot', 'Rude', 'keyToot'], ['mix', 'Surprise', null], ['off', 'Off', null]];
   // For each level: how many keys he lets pass between two remarks. And how often he has an idea of his own, in seconds.
   const LEVELS = [['Barely', 45], ['Annoying', 24], ['Very', 13], ['Unbearable', 6]], OFTEN = [['Rarely', 120, 12], ['Sometimes', 45, 7], ['A lot', 18, 4], ['Nonstop', 2.5, 1.5]]; // the last number is for Unpredictable
+  const VOICES = [['button', 'Button, a boy'], ['mouse', 'Mouse, a girl'], ['none', 'No voice']]; // without a voice he only has his bubble
   const BEYOND = [['off', 'Off'], ['keys', 'My typing'], ['mouse', 'My mouse']]; // what he notices on your other screens (away.js). Never both: they'd pull him two ways
   const SEAT = 2.5, SIT = { lean: 0.04, armF: [0.5, 1], armB: [0.1, 0.7], legF: [1.42, 1.3], legB: [1.2, 1.36] }; // how big he is while he sits by the keyboard
   const OUT = (p) => 1 - (1 - p) ** 3, next = (list, id) => list[(list.findIndex(([k]) => k === id) + 1) % list.length][0];
 
-  let kit, board = null, caps, ends, done, order, deck, tray, calm = true, playing = false; // playing: he's in the middle of a habit
+  let kit, speakers, board = null, caps, ends, done, order, deck, tray, calm = true, playing = false; // playing: he's in the middle of a habit
   let lastAt, presses, quietAt, ideaAt, same = [], script = [];  // same: a key, and how often it came in a row. script: what's left of a monologue
   let held, down, hands, lastFrame, gone, fall, sucked, keyedAt = -1e4, noisy = false, feeling = null, pokes = 0, pokedAt = -1e5, count = 0, strokes = { x: 0, way: 0, turns: 0, at: 0 }; // count: how many keys this time // keyedAt: your last key. lastAt also counts his own
 
-  const prefs = () => ({ level: 2, humor: 'sarcastic', keys: 'clack', wild: false, often: 0, mess: false, name: '', spot: null, beyond: 'off', ...kit.prefs });
+  const prefs = () => ({ level: 2, humor: 'sarcastic', keys: 'clack', wild: false, often: 0, mess: false, name: '', spot: null, beyond: 'off', voice: 'button', ...kit.prefs });
   const change = (part) => { kit.save({ ...prefs(), ...part }); label(); };
   const level = () => LEVELS[clamp(prefs().level, 1, 4) - 1], often = () => clamp(prefs().often || prefs().level, 1, 4), pace = () => OFTEN[often() - 1]; // until you choose, he's as busy as he is annoying
   // ---------- Where everything goes ----------
@@ -146,7 +147,7 @@ const Cowork = (() => {
     const { me } = kit; if (!lid) return; if (feeling || moving || hands.size || typing()) return dropHat(); if (!lid.hand && !(lid.down && now - lid.down > 350)) return; const home = lap('armF');
     if (!lid.hand) { lid.hand = [...home]; lid.t0 = now; lid.from = [lid.x, lid.y]; if (!typing()) kit.sfx('stretch'); } const p = (now - lid.t0) / 480, top = crown(); me.peek = clamp(((lid.x - me.x) * me.dir) / 200, -1, 1); me.high = 0.7; me.look = FACES.stern; me.paci = false; ideaAt = Math.max(ideaAt, now + 2500);
     if (p < 1) lid.hand = [mix(home[0], lid.from[0], ease(p)), mix(home[1], lid.from[1], ease(p)) - Math.sin(p * Math.PI) * 26];
-    else { const q = Math.min(1, (p - 1) / 0.85), e = q * q * (3 - 2 * q); lid.size = mix(lid.size, hatSize(), q); lid.x = mix(lid.from[0], top[0], e); lid.y = mix(lid.from[1], top[1], e) - Math.sin(q * Math.PI) * 38; lid.rot = Math.sin(q * Math.PI) * -0.5 * me.dir; lid.hand = [lid.x, lid.y]; if (q === 1) { lid = null; me.bare = false; me.grab = null; me.squashing += 5; me.flopping += 5; if (!typing()) kit.sfx('pop'); if (Math.random() < 0.7) remark('hat', 1500); return; } }
+    else { const q = Math.min(1, (p - 1) / 0.85), e = q * q * (3 - 2 * q); lid.size = mix(lid.size, hatSize(), q); lid.x = mix(lid.from[0], top[0], e); lid.y = mix(lid.from[1], top[1], e) - Math.sin(q * Math.PI) * 38; lid.rot = Math.sin(q * Math.PI) * -0.5 * me.dir; lid.hand = [lid.x, lid.y]; if (q === 1) { lid = null; me.bare = false; me.grab = null; me.squashing += 5; me.flopping += 5; if (!typing()) kit.sfx('pop'); if (!talks() && Math.random() < 0.7) remark('hat', 1500); return; } }
     me.grab = { armF: lid.hand }; me.slack = null;
   }
   // No time to pick it up: it hops back on by itself.
@@ -175,7 +176,7 @@ const Cowork = (() => {
   let wentAt = 0, edgeAt = 0; // when your mouse left the window, and when he may run after it again
   let lid = null, touching = false, safeAt = 0, hop = { at: 0, v: 0 }, wet = 0, pool = null, dripAt = 0, sobAt = 0, dart = { x: 0, y: 0, next: 0 }, paw = { at: null, v: 0, far: 1e4, moved: 0, shy: 0, hug: 0 }; // hop: a jolt lifts him. wet: how much he has cried. dart: small jumps of his eyes. paw: your mouse
   const feels = (change) => { heart = clamp(heart + change, -1, 1); };
-  // The tune of what he says; joy if it isn't here.
+  // How he feels when he says it; joy if it isn't here.
   const MOODS = { eyes: 'sad', bye: 'sad', hurt: 'sad', cry: 'sad', poke: 'shocked', carried: 'shocked', mash: 'shocked', caught: 'joy', moved: 'cross', tantrum: 'cross', no: 'cross', nag: 'cross', nap: 'sleepy', pet: 'sleepy', milk: 'sleepy', soothed: 'sad', phone: 'cross', thrown: 'shocked', bowled: 'shocked', flinch: 'sad', hug: 'sleepy', hat: 'joy', landed: 'cross', sulk: 'cross', phew: 'sleepy', woke: 'shocked' }; let mood = 'joy';
   // While you type, the only sound is the keys: he says his lines in the bubble, without a voice.
   const typing = () => performance.now() - keyedAt < 2500;
@@ -185,21 +186,24 @@ const Cowork = (() => {
     const [said, ...more] = (text ?? Banter.line(key, prefs().humor, { task: event() ? kit.short(event().chip) : undefined, n: left(), me: prefs().name })).split('|');
     if (text === null) script = more; const time = Math.max(ms, 800 + said.length * 50); const mute = how === 'lips' || (how !== 'loud' && typing()); if (!mute) noisy = true; (mute ? kit.mouth : kit.say)(said, time, false, '', kit.me.young ? [1.12, 1.6] : [1, 1], mood); quietAt = performance.now() + time + (more.length || script.length ? 60 : 900);
   }
-  const goOn = (now) => { if (script.length && now > quietAt - 40) { const [line, ...rest] = script; script = rest; remark(null, 1500, line); return true; } return false; };
+  // Which actor has a recording of this line, or null: then he only moves his lips.
+  const actor = (text) => { const who = prefs().voice; return Voice.recorded(text, who) ? who : null; };
+  const talks = () => Boolean(kit.me.line?.mouth?.live?.()); // he's still saying something out loud
+  const goOn = (now) => { if (script.length && now > quietAt - 40 && !talks()) { const [line, ...rest] = script; script = rest; remark(null, 1500, line); return true; } return false; };
 
   // ---------- The keyboard ----------
   const el = (tag, props = {}, ...children) => { const e = Object.assign(document.createElement(tag), props); e.append(...children); return e; };
   const cap = (id, sign, act, className = '') => { const b = el('button', { type: 'button', className, onclick: () => { act(); b.blur(); label(); } }, icon(sign), el('span')); caps.set(id, b); return b; };
   function open() {
-    caps = new Map(); const keys = el('div', { className: 'deck' }), habits = el('div', { className: 'panel habits', hidden: true }), knobs = el('div', { className: 'panel knobs', hidden: true });
+    caps = new Map(); const keys = el('div', { className: 'deck' }), habits = el('div', { className: 'panel habits', hidden: true }), knobs = el('div', { className: 'panel knobs', hidden: true }), mixer = kit.soundPanel(), inKnobs = kit.soundPanel(); speakers = [mixer, inKnobs]; // the sound controls have their own button, and are in Settings too
     for (const [row, ...extra] of ROWS) keys.append(el('div', { className: 'row' }, ...[...row].map((c) => key(`${/\d/.test(c) ? 'Digit' : 'Key'}${c}`, c)), ...extra.map((code) => key(code, SIGNS[code]))));
     keys.append(el('button', { type: 'button', className: 'turn', title: 'Turn me', ariaLabel: 'Turn the keyboard', onclick: (e) => { if (!e.detail) quarter(); } }, el('span'))); // a dial in the wood: click for a quarter turn, or turn it
     for (const [id, name, sign] of HABITS) { habits.append(cap(id, sign, () => ask(id))); caps.get(id).lastChild.textContent = name; }
     const name = el('input', { type: 'text', maxLength: 20, value: prefs().name, placeholder: 'Your name', ariaLabel: 'What he calls you', autocomplete: 'off', spellcheck: false });
     name.onchange = () => { const mine = name.value.trim(); if (mine === prefs().name) return; change({ name: mine }); if (!board) return; board.classList.remove('asking'); if (mine) show(null); if (mine) remark('named'); }; name.onkeydown = (e) => { if (e.key === 'Enter') name.blur(); };
-    knobs.append(cap('often', 'clock', () => { change({ often: (often() % 4) + 1 }); plan(); }), cap('mess', 'broom', () => { change({ mess: !prefs().mess }); if (!prefs().mess) sweep(); remark(prefs().mess ? 'messy' : 'tidied'); }), cap('level', 'flame', () => { const was = clamp(prefs().level, 1, 4); change({ level: (was % 4) + 1 }); remark(prefs().level > was ? 'worse' : 'meek'); plan(); }), cap('humor', 'poster', () => { change({ humor: next(HUMORS, prefs().humor) }); remark('bored'); }), cap('keys', 'sound', () => { change({ keys: next(KEYS, prefs().keys) }); click(); }), cap('beyond', 'window', () => { change({ beyond: next(BEYOND, prefs().beyond) }); remark(prefs().beyond === 'off' ? 'meek' : 'worse'); }), cap('center', 'target', center), el('label', {}, 'He calls you', name), el('output'));
-    board = el('div', { id: 'vellum-buddy-keyboard', role: 'toolbar', ariaLabel: 'Cowork' }, el('div', { className: 'stage' }, el('div', { className: 'plane' }, keys)), el('div', { className: 'dock' }, habits, knobs,
-      el('div', { className: 'front' }, cap('deck', 'keyboard', () => { lay(!deck); if (deck) remark('letters'); }), cap('tray', 'tongue', () => show(tray === 'habits' ? null : 'habits')), cap('kill', 'dynamite', () => ask('kill')), cap('wild', 'dice', () => { change({ wild: !prefs().wild }); remark(prefs().wild ? 'wild' : 'meek'); plan(); }), cap('undo', 'undo', () => { revive(); remark('back'); }), cap('knobs', 'sliders', () => show(tray === 'knobs' ? null : 'knobs')), cap('leave', 'door', () => { done = 'bye'; }), cap('mute', 'sound', () => kit.toggleSound(), 'mute'))));
+    knobs.append(cap('often', 'clock', () => { change({ often: (often() % 4) + 1 }); plan(); }), cap('mess', 'broom', () => { change({ mess: !prefs().mess }); if (!prefs().mess) sweep(); remark(prefs().mess ? 'messy' : 'tidied'); }), cap('level', 'flame', () => { const was = clamp(prefs().level, 1, 4); change({ level: (was % 4) + 1 }); remark(prefs().level > was ? 'worse' : 'meek'); plan(); }), cap('humor', 'poster', () => { change({ humor: next(HUMORS, prefs().humor) }); remark('bored'); }), cap('keys', 'sound', () => { change({ keys: next(KEYS, prefs().keys) }); click(); }), cap('voice', 'note', () => { change({ voice: next(VOICES, prefs().voice) }); kit.hush(); remark('hello'); }), cap('center', 'target', center), el('label', {}, 'He calls you', name), el('output'), inKnobs, el('div', { className: 'beyond' }, cap('beyond', 'window', () => { change({ beyond: next(BEYOND, prefs().beyond) }); remark(prefs().beyond === 'off' ? 'meek' : 'worse'); }), el('p', {}, 'On your other screens he can mock your typing or follow your mouse. He only learns how many keys you press, never which. Keep the calendar visible. ', el('b')))); askHelper();
+    board = el('div', { id: 'vellum-buddy-keyboard', role: 'toolbar', ariaLabel: 'Cowork' }, el('div', { className: 'stage' }, el('div', { className: 'plane' }, keys)), el('div', { className: 'dock' }, habits, knobs, el('div', { className: 'panel mixer', hidden: true }, mixer),
+      el('div', { className: 'front' }, cap('deck', 'keyboard', () => { lay(!deck); if (deck) remark('letters'); }), cap('tray', 'tongue', () => show(tray === 'habits' ? null : 'habits')), cap('kill', 'dynamite', () => ask('kill')), cap('wild', 'dice', () => { change({ wild: !prefs().wild }); remark(prefs().wild ? 'wild' : 'meek'); plan(); }), cap('undo', 'undo', () => { revive(); remark('back'); }), cap('knobs', 'sliders', () => show(tray === 'knobs' ? null : 'knobs')), cap('leave', 'door', () => { done = 'bye'; }), cap('mixer', 'sound', () => show(tray === 'mixer' ? null : 'mixer')), cap('mute', 'mute', () => kit.toggleSound(), 'mute'))));
     board.onpointerdown = (e) => { if (e.target.closest('input')) return; e.preventDefault(); if (e.button === 0) hold(e); }; // preventDefault leaves the cursor in the text you're writing
     document.body.append(board); kit.me.floor = ground0; deck = true; tray = null; place(); thump(0.6); label();
     board.addEventListener('keydown', (e) => { if (e.repeat && e.key === 'Enter') e.preventDefault(); }); // holding Enter on the dial would save dozens of times
@@ -209,16 +213,19 @@ const Cowork = (() => {
   const keyAt = (code) => board?.querySelector(`[data-key="${code}"]`);
   // Where a key is on screen, or null when the keyboard is off: a folded key still has a place in the layout.
   function spotOf(code) { if (!deck) return null; const r = keyAt(code)?.getBoundingClientRect(); return r?.width ? [r.x + r.width / 2, r.y + r.height / 2] : null; }
-  // Puts the keyboard down or away, and opens one of the two panels.
+  // Puts the keyboard down or away, and opens one of the three panels.
   function lay(out) { if (deck === out) return; deck = out; board.classList.toggle('folded', !deck); letGo(); down.clear(); board.querySelectorAll('.down').forEach((k) => k.classList.remove('down')); if (!deck) for (const h of hands.values()) { h.state = 'home'; h.t0 = performance.now(); } if (!deck && order === null && (doing === 'mock' || doing === 'nap')) order = 'back'; if (deck && playing && !chair) rest = null; kit.sfx(deck ? 'unfold' : 'whoosh'); label(); }
   // With a list of buttons open he moves up if he can. Where there's no room, he lets your clicks through to them.
   function giveWay() { kit.me.through = Boolean(tray && kit.me.y > lowest() + 12); } // buddy.js reads it on every frame
-  function show(which) { tray = which; board.querySelector('.habits').hidden = tray !== 'habits'; board.querySelector('.knobs').hidden = tray !== 'knobs'; if (playing && deck) rest = null; kit.sfx('pop'); label(); }
+  // Whether he can notice your other screens at all. Asked again each time you open Settings: you may have just installed the helper.
+  const askHelper = () => Away.news().then((text) => { const line = board?.querySelector('.beyond b'); if (line) line.textContent = text; });
+  const covered = (spot) => { if (!tray || !spot) return false; const r = board.querySelector(`.panel.${tray}`).getBoundingClientRect(); return spot[0] > r.left - 12 && spot[0] < r.right + 12 && spot[1] > r.top - 12 && spot[1] < r.bottom + 12; }; // is this key under an open list? Then his arms stay off it
+  function show(which) { if (which === 'knobs') askHelper(); tray = which; for (const name of ['habits', 'knobs', 'mixer']) board.querySelector(`.panel.${name}`).hidden = tray !== name; if (playing && deck) rest = null; kit.sfx('pop'); label(); }
   function label() {
     if (!board) return; const p = prefs(), set = (id, text, on) => { const b = caps.get(id); if (b.lastChild.textContent !== text) b.lastChild.textContent = text; if (on !== undefined && b.getAttribute('aria-pressed') !== String(on)) b.setAttribute('aria-pressed', on); };
-    set('deck', 'Keyboard', deck); set('tray', 'Annoy me', tray === 'habits'); set('kill', 'Get rid of it'); set('wild', 'Unpredictable', p.wild); set('undo', 'Bring it back'); set('center', 'Center it'); set('knobs', 'Settings', tray === 'knobs'); set('leave', 'Go away'); const quiet = caps.get('mute'), hint = kit.sound ? 'Mute' : 'Sound on'; if (quiet.title !== hint) { quiet.title = hint; quiet.ariaLabel = 'Mute'; quiet.firstChild.replaceWith(icon(kit.sound ? 'sound' : 'mute')); quiet.setAttribute('aria-pressed', !kit.sound); } if (caps.get('undo').hidden !== !gone.size) caps.get('undo').hidden = !gone.size;
+    set('deck', 'Keyboard', deck); set('tray', 'Annoy me', tray === 'habits'); set('kill', 'Get rid of it'); set('wild', 'Unpredictable', p.wild); set('undo', 'Bring it back'); set('center', 'Center it'); set('knobs', 'Settings', tray === 'knobs'); set('leave', 'Go away'); for (const s of speakers) s.sync(); set('mixer', 'Sound', tray === 'mixer'); set('mute', kit.sound ? 'Mute all' : 'Muted', !kit.sound); caps.get('mute').title = kit.sound ? 'Mute everything' : 'Turn the sound back on'; if (caps.get('undo').hidden !== !gone.size) caps.get('undo').hidden = !gone.size;
     set('often', `Antics: ${pace()[0]}`); set('mess', `Leave a mess: ${p.mess ? 'On' : 'Off'}`, p.mess); set('level', `Annoyance: ${level()[0]}`); set('humor', `Humor: ${HUMORS.find(([id]) => id === p.humor)?.[1] ?? 'Sarcastic'}`); set('keys', `Keys: ${KEYS.find(([id]) => id === p.keys)?.[1] ?? 'Clack'}`);
-    set('beyond', `Other screens: ${BEYOND.find(([id]) => id === p.beyond)?.[1] ?? 'Off'}${p.beyond !== 'off' && Away.missing ? ' (needs the helper)' : ''}`); const time = `${left()} min left`, out = board.querySelector('output'); if (out.textContent !== time) out.textContent = time;
+    set('voice', `Voice: ${VOICES.find(([id]) => id === p.voice)?.[1] ?? 'Button, a boy'}`); set('beyond', `Other screens: ${BEYOND.find(([id]) => id === p.beyond)?.[1] ?? 'Off'}`); const time = `${left()} min left`, out = board.querySelector('output'); if (out.textContent !== time) out.textContent = time;
   }
   function close() {
     if (!board) return; kit.settle(); tray = null; giveWay(); const old = board; board = null; old.style.pointerEvents = 'none'; if (old.dataset.packed) old.remove(); else old.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 220, easing: 'ease-in', fill: 'forwards' }).onfinish = () => old.remove();
@@ -232,7 +239,7 @@ const Cowork = (() => {
   const inText = ({ target: t }) => Boolean(t?.isContentEditable || t?.closest?.('textarea, select') || (t?.closest?.('input') && !NOT_TEXT.test(t.type)));
   // What happens to a key: 'leave' it alone, 'copy' it (you're writing, and he imitates you) or 'take' it from Google.
   function verdict(e) {
-    if (e.metaKey || e.ctrlKey || e.altKey || e.isComposing || e.target?.type === 'password') return 'leave';
+    if (!e.key || e.metaKey || e.ctrlKey || e.altKey || e.isComposing || e.target?.type === 'password') return 'leave';
     if (e.key.length !== 1 && !['Backspace', 'Delete', 'Enter'].includes(e.key)) return 'leave';
     if (inText(e)) return 'copy'; return /^( |Enter)$/.test(e.key) && e.target?.closest?.(CHOICES) ? 'leave' : 'take'; // Space and Enter still work on buttons, menus and checkboxes
   }
@@ -275,7 +282,7 @@ const Cowork = (() => {
   // are holding a key does he use his head and feet.
   const lap = (part) => { const { me } = kit, s = me.size * 0.64, x = { armF: 22, armB: 12, legF: 26, legB: 24, head: 3 }[part], y = { armF: 15, armB: 17, legF: 5, legB: 5, head: 48 }[part]; return [me.x + x * s * me.dir, me.y - y * s]; };
   function send(code, now) {
-    const to = spotOf(code); if (!to) return; const busy = (h) => h && (h.state === 'go' || (h.state === 'down' && held.has(h.code) && h.code !== code));
+    const to = spotOf(code); if (!to) return; if (covered(to)) { strike(code, now); return; } const busy = (h) => h && (h.state === 'go' || (h.state === 'down' && held.has(h.code) && h.code !== code));
     const holding = (h) => (h?.state === 'down' || h?.state === 'go') && held.has(h.code) && h.code !== code, far = (part) => Math.hypot((hands.get(part)?.at ?? lap(part))[0] - to[0], (hands.get(part)?.at ?? lap(part))[1] - to[1]);
     const arms = ['armF', 'armB'], free = arms.filter((p) => !busy(hands.get(p))).sort((a, b) => far(a) - far(b) + (last.hand === a ? 70 : last.hand === b ? -70 : 0)); // takes turns, unless the other one is far away
     let part = free[0] ?? arms.filter((p) => !holding(hands.get(p))).sort((a, b) => hands.get(a).t0 - hands.get(b).t0)[0] ?? ['head', 'legF', 'legB'].find((p) => !busy(hands.get(p))); if (!part) return;
@@ -287,7 +294,7 @@ const Cowork = (() => {
     const { me, g } = kit, grab = {}, slack = {}, near = (h, to, ms) => { const k = 1 - Math.exp(-dt / ms); h.at = [mix(h.at[0], to[0], k), mix(h.at[1], to[1], k)]; };
     for (const [part, h] of hands) {
       const up = part === 'head' ? 26 : part[0] === 'l' ? 5 : 4, spot = h.state === 'home' ? null : spotOf(h.code), to = spot && [spot[0], spot[1] - up];
-      if (!to && h.state !== 'home') { h.state = 'home'; h.t0 = now; }
+      if (h.state !== 'home' && (!to || (h.state !== 'go' && covered(spot)))) { h.state = 'home'; h.t0 = now; }
       if (h.state === 'go') { const p = clamp((now - h.t0) / h.ms, 0, 1), e = ease(p); h.at = [mix(h.from[0], to[0], e), mix(h.from[1], to[1], e) - Math.sin(p ** 0.75 * Math.PI) * h.high]; if (p === 1) { h.state = 'down'; h.t0 = now; strike(h.code, now); if (part === 'head') kit.sparks(...spot, 6, ['#ffd34d', '#fff']); } }
       else if (h.state === 'down') { near(h, [to[0], to[1] + 4], 14); if (!held.has(h.code) && now - h.t0 > 75) { h.state = part === 'armF' || part === 'armB' ? 'hover' : 'home'; h.t0 = now; } }
       else if (h.state === 'hover') { near(h, [to[0] + Math.sin(now / 260 + (part === 'armF' ? 0 : 2)) * 3, to[1] - 17 + Math.sin(now / 190 + (part === 'armF' ? 0 : 1.6)) * 3], 55); if (now - lastAt > 1300) { h.state = 'home'; h.t0 = now; } }
@@ -339,6 +346,7 @@ const Cowork = (() => {
   // One stretch of time in one of his habits. It ends early as soon as you want something else.
   const act = async (ms, step = () => {}) => { if (order !== null || done) return; noisy = true; await kit.play(ms, (p) => { if (!typing()) noisy = true; /* whatever sounds next is cut by your next key */ liftKeys(performance.now()); const enough = step(p, performance.now()) === true; if (Date.now() >= ends) done ??= 'over'; return enough || order !== null || Boolean(done); }); };
   const off = () => order !== null || Boolean(done);
+  const finish = (step) => act(4000, (p, now) => { step?.(p, now); return !talks(); }); // lets him say all of his line before the next one
   const still = () => { const { me } = kit; Object.assign(me, { quick: false, grab: null, slack: null, after: null, hidden: null, voiceAt: null, rot: 0, lift: 0, shake: 0, mouth: null, blink: false, yawn: 0, paci: false, cover: false, peek: null, pose: STAND, look: FACES.calm }); };
   const stand = (size, y = Math.max(floor(), Math.min(innerHeight - 90, 60 + 68 * size))) => { const { me } = kit; me.grow = Math.min(size, (y - 60) / 68); me.y = mix(me.y, y, 0.3); me.x = mix(me.x, clamp(me.x, 34 * size, innerWidth - 34 * size), 0.12); };
   const home = async () => { const { me } = kit, [x, y] = seat();
@@ -354,7 +362,7 @@ const Cowork = (() => {
     kit.effect(1500, (p) => { const t = p * 1.5; Toon.moustache(kit.g, x + vx * t, y + vy * t + 900 * t * t, t * 11, me.size * 1.1); });
     await kit.play(420, (p) => { me.quick = true; me.pose = { ...STAND, lean: 0.16, armF: [mix(1.5, 1.9, p), mix(2.2, 1.7, p)], armB: [-0.4, -0.2] }; }); me.quick = false;
     await kit.play(300, (p) => { me.shake = p * 2; me.squash = 0.12 * p; }); me.shake = 0; kit.sfx('poof', 1); kit.puff(me.x, me.y - 40, 1.2, '#f3ead6'); kit.sparks(me.x, me.y - 50, 18, ['#ffd34d', '#fff', '#8fd3f7'], 0.9); me.young = 1; me.grow = 2.1; me.squashing -= 5;
-    await kit.play(700, (p) => { me.look = p < 0.45 ? FACES.shocked : FACES.joy; me.lift = Math.abs(Math.sin(p * TAU)) * 16 * (1 - p); me.pose = { ...STAND, armF: [2.2, 2.6], armB: [-2.2, -2.6] }; }); me.lift = 0; kit.sfx('heehee');
+    await kit.play(700, (p) => { me.look = p < 0.45 ? FACES.shocked : FACES.joy; me.lift = Math.abs(Math.sin(p * TAU)) * 16 * (1 - p); me.pose = { ...STAND, armF: [2.2, 2.6], armB: [-2.2, -2.6] }; }); me.lift = 0;
   }
   // The keyboard while he carries it, before it's put down.
   function toy(x, y, turn, size) { const { g } = kit; g.save(); g.translate(x, y); g.rotate(turn); g.scale(size, size); g.lineJoin = 'round'; const box = (bx, by, w, h, r, color, line) => { g.beginPath(); g.roundRect(bx, by, w, h, r); g.fillStyle = color; g.strokeStyle = INK; if (line) { g.lineWidth = line; g.stroke(); } g.fill(); }; box(-50, -22, 100, 44, 7, '#7d5230', 4); for (let r = 0; r < 4; r++) for (let c = 0; c < 9; c++) if (r < 3 || c === 0 || c === 8) box(-45 + c * 10.1, -18 + r * 9.4, 8.4, 7.4, 2, '#fff3da', 1); box(-34.9, 10.2, 69, 7.4, 2, '#fff3da', 1); g.restore(); }
@@ -403,7 +411,7 @@ const Cowork = (() => {
     if (!seated || kit.me.held) return; const now = performance.now(), d = e.clientX - strokes.x; if (Math.abs(d) > 5) { const way = Math.sign(d); if (now - strokes.at > 700) strokes.turns = 0; if (way !== strokes.way) { strokes.turns++; strokes.at = now; } strokes.way = way; strokes.x = e.clientX; } if (strokes.turns < 4) return;
     const crying = feeling && feeling.key !== 'pet'; if (feeling?.key === 'pet') { feeling.until = Math.max(feeling.until, now + 900); feels(0.004); return; } if (crying) kit.hush(); pokes = 0; script = []; feels(0.4); asleep = false; stirred = now; feeling = { key: 'pet', from: now, until: now + 2600, heart: 0 }; kit.me.shake = kit.me.yawn = 0; ideaAt = Math.max(ideaAt, now + 6000); remark(crying ? 'soothed' : 'pet', 2300);
   }
-  const antics = Antics({ get kit() { return kit; }, act: (...a) => act(...a), stand: (...a) => stand(...a), remark: (...a) => remark(...a), off: () => off(), leave: (...a) => leave(...a), loseHat: (...a) => loseHat(...a), inked, SIT, messy: () => prefs().mess, name: () => prefs().name.toUpperCase(), floor: () => floor(), deckAt: () => (deck ? shown : null) });
+  const antics = Antics({ get kit() { return kit; }, act: (...a) => act(...a), stand: (...a) => stand(...a), remark: (...a) => remark(...a), off: () => off(), leave: (...a) => leave(...a), loseHat: (...a) => loseHat(...a), inked, SIT, messy: () => prefs().mess, name: () => prefs().name.toUpperCase(), floor: () => floor(), deckAt: () => (deck ? shown : null), finish: (...a) => finish(...a) });
   const CRAZY = ['sneeze', 'slip', 'stampede', 'ceiling', 'giant'];
   const DO = {
     milk: antics.milk, bubbles: antics.bubbles, paint: antics.paint, sneeze: antics.sneeze, slip: antics.slip, stampede: antics.stampede, ceiling: antics.ceiling, giant: antics.giant,
@@ -413,8 +421,8 @@ const Cowork = (() => {
       await act(9000, (p, now) => { const dt = Math.min(60, now - was); was = now; if (now > due) { due = now + rand(90, 210); const c = pick(all); held.set(c, now); send(c, now); setTimeout(() => held.delete(c), 60); lastAt = now; } goOn(now); sitting(now, dt); return !script.length && now - start > 1500 && now > quietAt - 500; });
       lastAt = 0;
     },
-    async raspberry() { const { me } = kit, tune = Math.random() < 0.5; remark('raspberry', 1700); await act(tune ? 300 : 900, () => { stand(4); me.look = FACES.smug; me.pose = STAND; }); if (off()) return; kit.sfx(tune ? 'nyah' : 'raspberry');
-      await act(1900, (p, now) => { stand(4.6); me.look = FACES.nyah; const w = Math.sin(now / 75) * 0.25; me.pose = { ...STAND, lean: Math.sin(now / 210) * 0.12, armF: [1.7, 2.9 + w], armB: [-1.7, -2.9 + w] }; if (!tune && Math.random() < 0.3) kit.sparks(me.x + 14 * me.size * me.dir * 0.64, me.y - 47 * me.size * 0.64, 1, ['#bfe6f7', '#e8f7fd'], 1.2, [me.dir, -0.2]); }); },
+    async raspberry() { const { me } = kit; remark('raspberry', 1700); await act(900, () => { stand(4); me.look = FACES.smug; me.pose = STAND; }); if (off()) return; kit.sfx('raspberry');
+      await act(1900, (p, now) => { stand(4.6); me.look = FACES.nyah; const w = Math.sin(now / 75) * 0.25; me.pose = { ...STAND, lean: Math.sin(now / 210) * 0.12, armF: [1.7, 2.9 + w], armB: [-1.7, -2.9 + w] }; if (Math.random() < 0.3) kit.sparks(me.x + 14 * me.size * me.dir * 0.64, me.y - 47 * me.size * 0.64, 1, ['#bfe6f7', '#e8f7fd'], 1.2, [me.dir, -0.2]); }); },
     // He follows your mouse with it, and that's what he hits
     async squirt() {
       const { me } = kit, aim = () => { const [x, y] = kit.pointer ?? [innerWidth * 0.6, innerHeight * 0.35]; return [clamp(x, 4, innerWidth - 4), clamp(y, 4, innerHeight - 4)]; }; let shots = 0, was = performance.now(), to = aim(), muzzle = null; remark('squirt');
@@ -452,7 +460,7 @@ const Cowork = (() => {
       const { me } = kit; let beat = 0; remark('dance', 2400);
       await act(7200, (p, now) => { stand(2.9); const t = p * 7200 / 230, k = Math.sin(t * Math.PI / 2), move = Math.floor(t / 8) % 3; me.look = move === 2 ? FACES.smug : FACES.joy; me.lift = Math.abs(Math.sin(t * Math.PI / 2)) * 10; me.quick = true; if (move === 1) me.dir = Math.floor(t / 2) % 2 ? 1 : -1;
         me.pose = [{ ...STAND, lean: k * 0.2, armF: [1.6 + k, 2.2 + k * 0.7], armB: [-1.6 + k, -2.2 + k * 0.7], legF: [0.2 + Math.max(0, k) * 0.5, 0.1], legB: [-0.2 + Math.min(0, k) * 0.5, -0.1] }, { ...STAND, lean: 0.06, armF: [2.6, 2.9 + k * 0.2], armB: [-0.7, 0.8], legF: [0.35, Math.max(0, k) * 0.5] }, { ...STAND, lean: -0.1 + k * 0.08, armF: [0.8, 2.4 + k * 0.5], armB: [0.8, 2.4 - k * 0.5], legF: [0.3, 0.3], legB: [-0.3, -0.2] }][move];
-        if (Math.floor(t) > beat) { beat = Math.floor(t); kit.sfx('keyBanjo'); if (beat % 2 === 0) { me.squashing += 1.5; const x = me.x + rand(-60, 60), y = me.y - 130, color = pick(['#c9412f', '#1f5fa8', '#d99a2b']), sign = pick(['♪', '♫']); kit.effect(1300, (q) => write(sign, x, y - q * 80, 24, color, 1 - q)); } } });
+        if (Math.floor(t) > beat) { beat = Math.floor(t); if (!typing()) kit.sfx('keyBanjo'); if (beat % 2 === 0) { me.squashing += 1.5; const x = me.x + rand(-60, 60), y = me.y - 130, color = pick(['#c9412f', '#1f5fa8', '#d99a2b']), sign = pick(['♪', '♫']); kit.effect(1300, (q) => write(sign, x, y - q * 80, 24, color, 1 - q)); } } });
       me.lift = 0; me.quick = false;
     },
     async eyes() {
@@ -462,28 +470,29 @@ const Cowork = (() => {
     async roll() {
       const { me } = kit, middle = me.x, room = Math.min(middle - 80, innerWidth - middle - 80, 480), aside = room < 160, out = middle > innerWidth / 2 ? -1 : 1, far = aside ? Math.min(480, innerWidth - 240) * out : room, ground = floor(); /* at the edge he only rolls the open way, and back */ remark('roll'); kit.sfx('whoosh');
       await act(4200, (p) => { me.grow = 2.4; const high = 24 * me.size * 0.64, x = middle + Math.sin(ease(p) * (aside ? Math.PI : TAU)) * far; me.rot = (x - middle) / high; me.look = FACES.joy; me.x = x - high * Math.sin(me.rot); me.y = ground - high + high * Math.cos(me.rot); me.voiceAt = [clamp(x, 90, innerWidth - 90), ground - 76 * me.size * 0.64 - 20]; me.pose = { lean: 0.7, armF: [0.9, 1.5], armB: [0.8, 1.4], legF: [2.1, -0.3], legB: [1.9, -0.5] }; });
-      me.x = clamp(me.x, 80, innerWidth - 80); me.y = floor(); me.rot = 0; me.voiceAt = null; kit.sfx('birds'); await act(1400, (p, now) => { stand(2.2); me.look = FACES.out; me.pose = { ...STAND, lean: Math.sin(now / 160) * 0.22 }; }); // dizzy
+      me.x = clamp(me.x, 80, innerWidth - 80); me.y = floor(); me.rot = 0; me.voiceAt = null; if (!off()) kit.sfx('birds'); await act(1400, (p, now) => { stand(2.2); me.look = FACES.out; me.pose = { ...STAND, lean: Math.sin(now / 160) * 0.22 }; }); // dizzy
     },
     async knock() {
       const { me } = kit; let raps = 0, fist = null; remark('knock', 3000); await act(700, () => { stand(5); me.look = FACES.shocked; }); me.after = (hand) => { fist = hand; };
       await act(4400, (p, now) => { stand(5); const beat = Math.floor(p * 14), on = beat % 7 < 3, q = (p * 14) % 1; me.look = on ? FACES.shocked : FACES.stern; me.pose = { ...STAND, lean: 0.1, armF: on ? [1.5, 2 - Math.sin(q * Math.PI) * 0.5] : [1.3, 2.3], armB: [-0.3, 0.2] }; if (on && beat !== raps && q > 0.4) { raps = beat; kit.sfx('knock'); const at = fist; if (at) kit.effect(420, (r) => { const { g } = kit; g.globalAlpha = 1 - r; for (const k of [1, 0.6]) { g.strokeStyle = k === 1 ? '#fff' : INK; g.lineWidth = k === 1 ? 5 : 2; g.beginPath(); g.arc(...at, 12 + r * 44, 0, TAU); g.stroke(); } }); } });
     },
     async fog() {
-      const { me } = kit, side = me.x > 300 ? -1 : 1; me.dir = side; remark('fog', 2800); await act(1200, (p) => { stand(4); me.look = FACES.calm; me.mouth = 1; me.pose = { ...STAND, lean: 0.12 * p }; }); me.mouth = null; if (off()) return; kit.sfx('sigh', 1.3);
+      const { me } = kit, side = me.x > 300 ? -1 : 1; me.dir = side; remark('fog', 2800); await act(1200, (p) => { stand(4); me.look = FACES.calm; me.mouth = 1; me.pose = { ...STAND, lean: 0.12 * p }; }); me.mouth = null; if (off()) return; kit.sfx('breath', 0.7);
       const x = me.x + 200 * side, y = Math.max(190, floor() - 220), lines = [[[-28, -18], [-28, -6]], [[28, -18], [28, -6]], Array.from({ length: 13 }, (_, i) => { const a = 0.35 + (i / 12) * (Math.PI - 0.7); return [-Math.cos(a) * 42, 4 + Math.sin(a) * 34]; })]; let drawn = 0, shown = 0;
       const mist = (alpha) => { const { g } = kit; g.save(); g.globalAlpha = alpha; const f = g.createRadialGradient(x, y, 20, x, y, 105); f.addColorStop(0, 'rgb(225 236 242 / 0.96)'); f.addColorStop(0.7, 'rgb(225 236 242 / 0.8)'); f.addColorStop(1, 'rgb(225 236 242 / 0)'); g.fillStyle = f; g.beginPath(); g.arc(x, y, 105, 0, TAU); g.fill(); g.lineCap = g.lineJoin = 'round'; g.strokeStyle = '#3f525c'; g.lineWidth = 8; lines.forEach((points, i) => { const upTo = Math.ceil(clamp(drawn * 3 - i, 0, 1) * (points.length - 1)); if (!upTo) return; g.beginPath(); points.slice(0, upTo + 1).forEach(([a, b], n) => (n ? g.lineTo(x + a, y + b) : g.moveTo(x + a, y + b))); g.stroke(); }); g.restore(); };
-      me.before = () => mist(shown); await act(700, (p) => { stand(4); shown = p; }); kit.sfx('squeak', true); let at = null;
+      me.before = () => mist(shown); await act(700, (p) => { stand(4); shown = p; }); if (!off()) kit.sfx('squeak', true); let at = null;
       await act(2400, (p) => { stand(4); const was = Math.floor(drawn * 3); drawn = p; if (Math.floor(p * 3) > was && p < 1) kit.sfx('squeak', was % 2 === 1); const line = lines[Math.min(2, Math.floor(p * 3))], f = ((p * 3) % 1) * (line.length - 1), i = Math.min(line.length - 2, Math.floor(f)), goal = [x + mix(line[i][0], line[i + 1][0], f - i), y + mix(line[i][1], line[i + 1][1], f - i)]; at = at ? [mix(at[0], goal[0], 0.35), mix(at[1], goal[1], 0.35)] : lap('armF'); me.look = FACES.joy; me.grab = { armF: at }; });
       me.grab = null; await act(2000, () => { stand(4); me.look = FACES.smug; me.pose = STAND; }); me.before = null; if (prefs().mess) leave(() => mist(kit.g.globalAlpha * 0.6)); else kit.effect(700, (p) => mist((1 - p) * shown));
     },
     async chase() {
-      const { me } = kit, start = performance.now(); let was = start, caught = 0, run = 0, lost = 0; remark('chase');
+      const { me } = kit, start = performance.now(); let was = start, caught = 0, told = false, run = 0, lost = 0; remark('chase');
       await act(8000, (p, now) => {
         const dt = Math.min(50, now - was); was = now; me.grow = 1.9; lost = kit.outside ? lost + dt : 0; if (lost > 350) return true; const [px, py] = kit.pointer ?? [innerWidth / 2, innerHeight / 2]; me.quick = true;
+        if (caught && !told && !talks()) { told = true; remark('caught'); }
         if (caught) { const k = 1 - Math.exp(-dt / 45); me.x = mix(me.x, px, k); me.y = mix(me.y, clamp(py + 62, 120, innerHeight + 60), k); const t = now / 90; me.look = FACES.joy; me.pose = { lean: clamp((px - me.x) / 60, -0.4, 0.4), armF: [2.8, 3], armB: [-2.8, -3], legF: [Math.sin(t) * 0.6, 0.2], legB: [-Math.sin(t) * 0.6, -0.2] }; return; } // hangs on to it
         const dx = px - me.x, dy = py + 60 - me.y, far = Math.hypot(dx, dy), pace = Math.min(far, 0.5 * dt); if (far > 1) { me.x += (dx / far) * pace; me.y = clamp(me.y + (dy / far) * pace, 120, innerHeight + 60); } if (Math.abs(dx) > 4) me.dir = dx > 0 ? 1 : -1;
         run += pace; me.look = FACES.joy; me.lift = Math.abs(Math.sin(run / 34)) * 9; me.pose = { ...Draw.walkPose(run / 11), armF: [1.7, 2.1], armB: [1.5, 2] };
-        if (far < 14 && now - start > 900) { caught = now; me.lift = 0; kit.sfx('pop'); kit.sfx('heehee'); remark('caught'); }
+        if (far < 14 && now - start > 900) { caught = now; me.lift = 0; kit.sfx('pop'); }
       });
       me.lift = 0; me.quick = false; if (kit.outside && !off()) return DO.edge(); if (!off()) { const at = [me.x, me.y]; await act(420, (p) => { me.x = clamp(at[0], 60, innerWidth - 60); me.y = mix(at[1], Math.max(floor(), at[1]), p * p); }); me.squashing += 3; kit.sfx('boing', 0.5); }
     },
@@ -521,29 +530,29 @@ const Cowork = (() => {
     },
     async nag() {
       const { me } = kit; remark(Math.random() < 0.3 && left() ? 'time' : 'nag', 1300); let i = 0; const many = script.length; me.voiceAt = null;
-      for (;;) { await act(many ? 1700 : 3000, (p, now) => { stand(many ? 2.4 + i * 1.5 : 3.4); me.look = [FACES.calm, FACES.stern, FACES.tired, FACES.furious][i] ?? FACES.stern; me.pose = { ...STAND, lean: 0.05 * i, armF: [0.75, -0.75], armB: [-0.8, 0.7], legF: [0.35, 0.3 + Math.max(0, Math.sin(now / 80)) * 0.3] }; }); if (!script.length || off()) return; i++; const [line, ...rest] = script; script = rest; kit.sfx('boing', 0.4 + i * 0.2); remark(null, 1300, line); }
+      for (;;) { await act(many ? 1700 : 3000, (p, now) => { stand(many ? 2.4 + i * 1.5 : 3.4); me.look = [FACES.calm, FACES.stern, FACES.tired, FACES.furious][i] ?? FACES.stern; me.pose = { ...STAND, lean: 0.05 * i, armF: [0.75, -0.75], armB: [-0.8, 0.7], legF: [0.35, 0.3 + Math.max(0, Math.sin(now / 80)) * 0.3] }; }); await act(4000, () => !talks()); if (!script.length || off()) return; i++; const [line, ...rest] = script; script = rest; kit.sfx('boing', 0.4 + i * 0.2); remark(null, 1300, line); }
     },
     async prod() {
       const e = event(), chip = e?.chip.isConnected ? e.chip : null, { me } = kit; if (!chip) return DO.nag(); await kit.reveal(chip); if (off()) return; me.grow = 1.9; me.voiceAt = null;
       const start = Marks.restBox(chip), side = start.left > 90 ? 1 : -1; let b = start; const spot = () => [side > 0 ? b.left : b.right, clamp(b.y, Math.min(b.top + 14, innerHeight - 130), Math.max(150, Math.min(b.bottom - 10, innerHeight - 130)))]; // where his finger lands
-      const stance = () => { const [x, y] = spot(); return [x - 40 * side, clamp(y + 46, 160, innerHeight - 90)]; }; await kit.walkTo(...stance(), 0.6); me.dir = side; kit.cast(chip); remark('prod', 2800); let pokes = 0;
+      const stance = () => { const [x, y] = spot(); return [x - 40 * side, clamp(y + 46, 160, innerHeight - 90)]; }; await kit.walkTo(...stance(), 0.6); if (off()) return; me.dir = side; kit.cast(chip); remark('prod', 2800); let pokes = 0;
       await act(4600, (p) => { const q = (p * 7) % 1, n = Math.floor(p * 7), jab = q < 0.35; if (chip.isConnected) b = Marks.restBox(chip); const [x, y] = spot(), at = stance(); me.x = mix(me.x, at[0], 0.3); me.y = mix(me.y, at[1], 0.3); me.dir = side; me.quick = true; me.look = n > 4 ? FACES.joy : FACES.smug; me.pose = { ...STAND, lean: jab ? 0.2 : 0.04, armF: [0.9, 2.3] }; me.grab = jab ? { armF: [x + 7 * side, y] } : null; if (jab && n >= pokes) { pokes = n + 1; kit.sfx('boing', 0.5 + (n % 3) * 0.2); kit.hit(chip, [x, y], [side, -0.5], 125); kit.sparks(x, y, 4, ['#ffd34d', '#fff'], 0.4, [-side, -0.6]); } return b.bottom < 80 || b.top > innerHeight - 70; }); // you scrolled it away
       me.grab = null; kit.uncast(); me.quick = false;
     },
     // He throws himself about until the whole week shakes
     async tantrum() {
-      const { me } = kit; let beat = 0; remark('tantrum', 2600); kit.sfx('wail'); const shake = () => { for (const chip of kit.chips()) { const b = Marks.restBox(chip); kit.hit(chip, [b.x + rand(-0.3, 0.3) * b.w, b.bottom], [rand(-0.4, 0.4), -1], rand(110, 220)); } };
+      const { me } = kit; let beat = 0; remark('tantrum', 2600); const shake = () => { for (const chip of kit.chips()) { const b = Marks.restBox(chip); kit.hit(chip, [b.x + rand(-0.3, 0.3) * b.w, b.bottom], [rand(-0.4, 0.4), -1], rand(110, 220)); } };
       await act(3000, (p, now) => { stand(3.6); me.look = FACES.bawl; me.yawn = 0.6 + Math.sin(now / 90) * 0.4; const k = Math.sin(p * TAU * 6); me.lift = Math.abs(k) * 16; me.pose = { lean: k * 0.1, armF: [1.8 + k * 0.8, 2 + k], armB: [-1.8 + k * 0.8, -2 + k], legF: [0.5 + Math.max(0, k) * 0.7, 0.1], legB: [-0.2 + Math.max(0, -k) * 0.7, -0.1] }; if (Math.floor(p * 12) > beat) { beat = Math.floor(p * 12); kit.sfx('land', 0.7); kit.puff(me.x, me.y, 0.4, '#c9b08c'); if (beat % 3 === 1) shake(); } }); if (off()) { kit.hush(); return; }
       me.yawn = 0; me.lift = 0; await act(1400, () => { stand(2.6); me.look = FACES.smug; me.pose = STAND; }); // …and it never happened
     },
     async nap() {
       const { me } = kit; let snores = 0; lay(true); remark('nap', 2300); const ground = floor(); await act(1500, (p, now) => { me.grow = SEAT; me.look = FACES.tired; me.blink = p > 0.5; me.pose = { ...SIT, lean: Math.sin(p * 5) * 0.12 + p * 0.2 }; }); let hand = lap('armF'); if (off()) return; kit.sfx('keyClack');
       await act(6500, (p, now) => { me.blink = true; me.paci = true; me.look = FACES.calm; me.y = ground; me.pose = { ...SIT, lean: 0.5 + Math.sin(now / 700) * 0.04 }; const to = spotOf('KeyZ'); if (to) { hand = [mix(hand[0], to[0], 0.12), mix(hand[1], to[1] - 3, 0.12)]; me.grab = { armF: hand }; } else me.grab = null; if (Math.floor(p * 4) >= snores) { snores++; kit.sfx('snore'); if (snores > 1) strike('KeyZ', now); kit.effect(1900, (q) => write('z', me.x + 40 + q * 34, me.y - 110 - q * 70, 18 + q * 20, '#1f5fa8', 1 - q)); } });
-      me.grab = null; me.blink = false; me.paci = false; if (!done) remark('woke'); await act(1300, () => { me.look = FACES.shocked; me.pose = { ...SIT, armF: [2.4, 2.8], armB: [-2.4, -2.8] }; });
+      me.grab = null; me.blink = false; me.paci = false; if (off()) return; remark('woke'); await act(1300, () => { me.look = FACES.shocked; me.pose = { ...SIT, armF: [2.4, 2.8], armB: [-2.4, -2.8] }; });
     },
     // Pretends to destroy what's on now, or else the next event. In your calendar nothing changes.
     async kill() {
-      const e = event(), chip = e?.chip; if (!chip) { remark('nothing'); return act(1800, () => stand(2.2)); } const id = Marks.keyOf(chip), { me } = kit; remark(Math.random() < 0.5 ? 'comb' : 'kill', 1700); await act(1500, () => { stand(2.2); me.look = FACES.smug; me.pose = STAND; }); if (off()) return;
+      const e = event(), chip = e?.chip; if (!chip) { remark('nothing'); return act(1800, () => stand(2.2)); } const id = Marks.keyOf(chip), { me } = kit; remark(Math.random() < 0.5 ? 'comb' : 'kill', 1700); await act(1500, () => { stand(2.2); me.look = FACES.smug; me.pose = STAND; }); await finish(); if (off()) return;
       let killed = false; calm = false; board.classList.add('away');
       try {
         await regrow(true); await kit.wreck(chip); me.floor = ground0; const now = Marks.chipFor(id);
@@ -565,7 +574,7 @@ const Cowork = (() => {
   function sweep() { if (mess.length) kit.sfx('whoosh'); mess.forEach((m, i) => { m.until = Math.min(m.until, performance.now() + 500 + i * 18); }); }
   function ground0() { const now = performance.now(), dt = Math.min(60, now - (ground0.was ?? now)), { g } = kit; ground0.was = now; mess = mess.filter((m) => m.until > now); for (const m of mess) { g.save(); g.globalAlpha = clamp((m.until - now) / 500, 0, 1); m.draw(g); g.restore(); } tombs(); hatFalls(now, dt); drift(now); }
   // The keyboard lives its own life: it can be dragged, turned and knocked while he is busy with something else.
-  function drift(now) { const dt = now - placedAt; if (!board || dt < 8) return; place(Math.min(60, dt)); liftKeys(now); giveWay(); }
+  function drift(now) { const dt = now - placedAt; if (!board || dt < 8) return; place(Math.min(60, dt)); liftKeys(now); giveWay(); if (!seated) label(); }
 
   // ---------- Events he got rid of ----------
   // They're only hidden, by their id, because Google redraws events all the time. A tombstone keeps the place, so you still see something is on.
@@ -607,17 +616,17 @@ const Cowork = (() => {
       if (what === 'no') { remark('no', 1600); await act(1500, () => { me.grow = SEAT; me.look = FACES.nyah; me.pose = SIT; }); if (order !== null) continue; what = idea(); } if (what === 'any') what = idea();
       playing = true; doing = what; const folded = !deck; try { await DO[what]?.(); } finally { playing = false; doing = null; } if (folded && deck && (what === 'mock' || what === 'nap')) lay(false); /* he only borrowed it */ asleep = false; stirred = performance.now(); if (what !== 'mock') { still(); me.before = null; if (order === 'back') me.grow = SEAT; else await home(); } plan();
     }
-    wearHat(); const over = done === 'over'; seated = asleep = false; fly = null; me.held = false; kit.settle(); still(); me.before = null; script = []; me.x = clamp(me.x, 62, innerWidth - 62); me.y = clamp(me.y, 170, Math.max(170, lowest())); remark(over ? 'over' : 'bye', 2300);
+    wearHat(); const over = done === 'over'; seated = asleep = false; fly = null; if (me.held) me.moved = true; me.held = me.pressed = false; kit.settle(); still(); me.before = null; script = []; me.x = clamp(me.x, 62, innerWidth - 62); me.y = clamp(me.y, 170, Math.max(170, lowest())); remark(over ? 'over' : 'bye', 2300);
     if (over) { kit.sfx('fanfare'); kit.sparks(me.x, me.y - 90, 50, ['#ffd34d', '#ef2b55', '#1f5fa8', '#5c8a3a'], 1.7); }
-    await kit.play(1500, () => { me.grow = 2.1; me.look = over ? FACES.joy : FACES.bawl; me.pose = over ? { ...STAND, armF: [2.6, 2.9], armB: [-2.6, -2.9] } : { ...STAND, lean: 0.12, armF: [1.2, 2.6], armB: [0.8, 2.5] }; }); revive(); await pack(); close(); await regrow();
+    await kit.play(1500, () => { me.grow = 2.1; me.look = over ? FACES.joy : FACES.bawl; me.pose = over ? { ...STAND, armF: [2.6, 2.9], armB: [-2.6, -2.9] } : { ...STAND, lean: 0.12, armF: [1.2, 2.6], armB: [0.8, 2.5] }; }); if (talks()) await kit.play(4000, () => !talks()); /* a grown man doesn't finish a baby's line */ revive(); await pack(); close(); await regrow();
   }
   // You clicked him, and he takes it personally: first he's startled and tells Mama, then he's hurt, and then he cries.
   function poke() {
     const { me } = kit, now = performance.now(); kit.settle(); if (!board || !calm) return; me.squashing += 6; // while he blows up the event he's a grown man
     if (feeling?.key === 'cry' && now < feeling.until) return; // he's busy crying
-    pokes = now - pokedAt < 9000 ? pokes + 1 : 1; pokedAt = now; const key = pokes < 3 ? 'poke' : pokes < 5 ? 'hurt' : 'cry'; if (key === 'cry') pokes = 0; feels(key === 'poke' ? -0.16 : -0.24); asleep = false; stirred = now;
+    pokes = now - pokedAt < 9000 ? pokes + 1 : 1; pokedAt = now; keyedAt = -1e4; /* you've stopped typing, so you hear him */ const key = pokes < 3 ? 'poke' : pokes < 5 ? 'hurt' : 'cry'; if (key === 'cry') pokes = 0; feels(key === 'poke' ? -0.16 : -0.24); asleep = false; stirred = now;
     if (!seated && order === null) order = 'back'; script = []; kit.hush(); kit.loud('boing', 0.9); feeling = { key, from: now, until: now + { poke: 2300, hurt: 3000, cry: 4200 }[key] }; ideaAt = Math.max(ideaAt, feeling.until + 3000);
-    kit.sparks(me.x, me.y - 50 * me.size, 6, ['#ffd34d', '#fff'], 0.5); if (key === 'cry') { kit.loud('wail'); noisy = true; } remark(key, feeling.until - now - 300, null, key === 'cry' ? 'lips' : 'loud');
+    kit.sparks(me.x, me.y - 50 * me.size, 6, ['#ffd34d', '#fff'], 0.5); remark(key, feeling.until - now - 300, null, 'loud');
   }
   // How it shows, while he sits there.
   function feel(now) {
@@ -636,9 +645,9 @@ const Cowork = (() => {
       me.look = FACES.joy; me.pose = { ...SIT, lean: Math.sin(now / 210) * 0.1, armF: [0.7, 1.9], armB: [0.4, 1.7], legF: [1.42, 1.3 + Math.max(0, Math.sin(now / 160)) * 0.35] };
       if (now - feeling.heart > 330) { feeling.heart = now; const x = me.x + rand(-45, 45), y = me.y - 50 * me.size, color = pick(['#ef4d6b', '#ff8fab', '#c9412f']); kit.effect(1300, (q) => write('♥', x + Math.sin(q * 6) * 8, y - q * 70, 20, color, 1 - q)); }
     } else { me.look = FACES.bawl; me.yawn = 0.55 + sob * 0.35; me.pose = { ...SIT, lean: -0.12 + sob * 0.06, armF: [2.1 + sob * 0.3, 2.5], armB: [-2.1 - sob * 0.3, -2.5], legF: [1.42, 1.2 + Math.max(0, sob) * 0.4], legB: [1.2, 1.2 + Math.max(0, -sob) * 0.4] }; }
-    if (p >= 1) { const was = feeling.key; feeling = null; me.shake = 0; me.yawn = 0; if (was === 'hug' || was === 'flinch') me.grab = null; if (was === 'pet' && heart > 0.45 && paw.far < 260 && now > paw.hug) { paw.hug = now + 25_000; feeling = { key: 'hug', from: now, until: now + 2600 }; remark('hug', 2000); } }
+    if (p >= 1) { const was = feeling.key; feeling = null; me.shake = 0; me.yawn = 0; if (was === 'hug' || was === 'flinch') me.grab = null; if (was === 'pet' && heart > 0.45 && paw.far < 260 && now > paw.hug) { paw.hug = now + 25_000; feeling = { key: 'hug', from: now, until: now + 2600 }; if (!talks()) remark('hug', 2000); } }
   }
 
   const quiet = (sound) => Boolean(board) && typing() && !sound.startsWith('key'); // while you type you only hear the keys, whatever he or an event is up to
-  return { run, close, elsewhere, quiet, inText, verdict, habits: Object.keys(DO), HABITS, poke, pet, lift, sit, get open() { return Boolean(board); }, get calm() { return Boolean(board) && calm; } };
+  return { run, close, elsewhere, actor, hello: () => remark('hello'), quiet, inText, verdict, habits: Object.keys(DO), HABITS, poke, pet, lift, sit, get open() { return Boolean(board); }, get calm() { return Boolean(board) && calm; } };
 })();

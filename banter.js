@@ -1,5 +1,5 @@
-// What the baby cowboy says while he "coworks" (cowork.js), by kind of humor. You only read these lines: his voice is
-// a little lamb's (babble, in sounds.js). {task} is the current event, {n} the minutes left.
+// What the baby cowboy says while he "coworks" (cowork.js), by kind of humor. Two actors recorded them, Button and
+// Mouse (tools/voices/babylines.js). {task} is the current event, {n} the minutes left.
 // {me} is your name, if you told him. A | splits a line into parts he says one after the other.
 // brat: an annoying little brother. sarcastic: dry as dust. dramatic: everything is a tragedy about him.
 const HUMORS = [['brat', 'Little brother'], ['sarcastic', 'Sarcastic'], ['dramatic', 'Drama queen'], ['mix', 'All of them']];
@@ -326,15 +326,21 @@ const BANTER = {
   over: { brat: ['TIME’S UP! We did it! Mostly me!'], sarcastic: ['Time’s up. You did… things.'], dramatic: ['It’s over! We SURVIVED!'] },
 };
 
+// He only says these right after you press a key, and while you type he makes no sound. So nobody recorded them.
+const SILENT = new Set(['type', 'elsewhere', 'fast', 'typo', 'mash', 'stuck', 'enter', 'streak']);
+
 const Banter = (() => {
-  const used = new Map();
+  const used = new Map(), written = new Map(); // written: what he says, and the line it came from, before your name went in. Recordings are filed under that
   // A line for a moment. Nothing comes back until the others have had their turn.
   function line(key, humor = 'sarcastic', { task = 'this', n = '', me = '' } = {}) {
+    task = String(task).replace(/\|/g, '/'); me = String(me).replace(/\|/g, '/'); // a | starts a new bubble
     const kinds = Object.keys(BANTER[key]), kind = kinds.includes(humor) ? humor : kinds[Math.floor(Math.random() * kinds.length)], pool = BANTER[key][kind], name = `${key} ${kind}`;
     let left = (used.get(name) ?? []).filter((l) => pool.includes(l)); if (!left.length) { left = [...pool]; const last = used.get(`${name} last`); if (left.length > 1) left = left.filter((l) => l !== last); }
     const said = left.splice(Math.floor(Math.random() * left.length), 1)[0]; used.set(name, left); used.set(`${name} last`, said);
-    return said.replace(/(\{n\} minutes)/, () => (n === 1 ? '1 minute' : `${n} minutes`)).replace('{n}', () => n).replaceAll('{me}', () => me || 'Mister Important').replace('{task}', () => task);
+    const fill = (text) => text.replace(/(\{n\} minutes)/, () => (n === 1 ? '1 minute' : `${n} minutes`)).replace('{n}', () => n).replaceAll('{me}', () => me || 'Mister Important').replace('{task}', () => task);
+    if (written.size > 300) written.clear();
+    return said.split('|').map((part) => { const full = fill(part); written.set(full, part); return full; }).join('|');
   }
-  return { line };
+  return { line, written: (said) => written.get(said) ?? said };
 })();
-if (typeof module !== 'undefined') module.exports = { HUMORS, BANTER, Banter };
+if (typeof module !== 'undefined') module.exports = { HUMORS, BANTER, SILENT, Banter };

@@ -54,3 +54,10 @@ test('every declutter option has a style', () => {
   const css = require('node:fs').readFileSync(`${__dirname}/../theme.css`, 'utf8');
   for (const c of CLUTTER) assert.ok(css.includes(`[data-vellum-hide~="${c.id}"]`), c.id);
 });
+
+test('the sound switch silences everything, and effects and actors can be muted apart', () => {
+  const { loudness, DEFAULTS } = require('../themes.js'), of = (more) => loudness({ ...DEFAULTS, ...more });
+  assert.deepEqual(of({ volume: 40 }), { effects: 40, actors: 40 }); assert.deepEqual(of({ volume: 40, voiceVolume: 0 }), { effects: 40, actors: 0 });
+  assert.deepEqual(of({ effects: false, voiceVolume: 80 }), { effects: 0, actors: 80 }); assert.deepEqual(of({ actors: false }), { effects: 50, actors: 0 });
+  assert.deepEqual(of({ sound: false, volume: 100, voiceVolume: 100 }), { effects: 0, actors: 0 });
+});

@@ -1,5 +1,18 @@
 # Changelog
 
+## 0.30.0 (2026-12-27)
+- The baby cowboy has voice actors: **Button**, a shy little boy, and **Mouse**, a tiny little girl. Choose under **Voice** in Cowork's Settings, or **No voice**. The computer-made bleats, giggles, sighs and wails are gone; real noises such as splats, gulps and knocks stay. He lets himself finish a line before the next one, and stays silent while you type.
+- Cowork's bar has a **Sound** button for the sliders and a **Mute all** button, so you don't have to open Settings.
+- The Foreman's menu is wider and lower, and fits without scrolling in all but very small windows. In the popup, a section you open gets the whole popup, with **Back** to return; **Rules for Auto** is a section too. On your calendar, the button in the toolbar now opens these settings in a panel with round corners; on other pages it's still Chrome's own popup. Equal theme cards, and sound controls that stay readable when muted.
+- One set of sound controls, the same in the popup, the Foreman's menu and Cowork's Settings: a big switch that silences everything, and under it **Sound effects** and **Actors**, each with its own slider and a speaker to mute just that one.
+- Muting the actors really silences them, mumbling too. Prefer the mumbling? Choose **Just mumbling** as the voice.
+- **Other screens** moved to the bottom of Cowork's Settings, with its explanation and whether the helper is installed. It's gone from the popup.
+- Cowork: his arms no longer lie across a list or Settings when you open it right after typing. In the popup's **Extras**, long choices are no longer cut off.
+- The baby has his own voice, whatever **Voice** in the Foreman's menu says.
+- A check of everything together, and what it turned up: Cowork's mute button also keeps up while he's busy with something; an event with a `|` in its title no longer splits his line; clicking him right after typing makes a sound again; his banjo is quiet while you type; choosing a voice turns the sound back on; and a recording that won't play is mumbled.
+- He finds his way back when the window shrinks while he's walking home or his menu is open. In small windows his menu lies in front of him, and Battleship's **Done** stays on screen. Esc in the logo picker no longer stops his move as well.
+- The sound sliders work with the arrow keys, and turning **Sound effects** down leaves the actors alone.
+
 ## 0.29.1 (2026-12-26)
 - What he notices on your other screens is now one choice in Cowork's **Settings**: **Other screens**, with Off, My typing or My mouse. Both at once pulled him back and forth. It starts at Off, so choose again if you had it on.
 - It works right away when you switch it off and on again, or come back to the calendar. It used to take up to half a minute.

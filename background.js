@@ -35,3 +35,17 @@ chrome.runtime.onConnect.addListener((port) => {
   port.onDisconnect.addListener(() => { void chrome.runtime.lastError; if (listeners.delete(port)) arrange(); });
 });
 chrome.tabs.onZoomChange.addListener(({ tabId, newZoomFactor: zoom }) => { for (const port of listeners.keys()) if (port.sender?.tab?.id === tabId) port.postMessage({ zoom }); });
+// Is the helper on this Mac there, and does it know this copy of Vellum? Cowork's settings ask when they open.
+chrome.runtime.onMessage.addListener((m, sender, answer) => {
+  if (m.type !== 'helper') return;
+  chrome.runtime.sendNativeMessage('com.vellum.helper', {}).then(() => answer('ready'), ({ message }) => answer(/forbidden/i.test(message) ? 'stranger' : /not found/i.test(message) ? 'missing' : 'broken'));
+  return true;
+});
+
+// ---------- The button in the toolbar ----------
+// On the calendar it opens the settings in a panel with round corners (panel.js). Everywhere else, and when that doesn't work,
+// it opens Chrome's own popup. Chrome forgets this choice by itself when the tab goes to another page.
+const popup = (tabId, on) => chrome.action.setPopup({ tabId, popup: on ? 'popup.html' : '' });
+const openPopup = (tabId) => popup(tabId, true).then(() => chrome.action.openPopup?.()).catch(() => {}); // older versions of Chrome can't open it for you: click again
+chrome.runtime.onMessage.addListener((m, sender) => { if (m.type !== 'panel' || !sender.tab) return; if (m.panel) popup(sender.tab.id, false).catch(() => {}); else openPopup(sender.tab.id); });
+chrome.action.onClicked.addListener((tab) => { chrome.tabs.sendMessage(tab.id, 'vellum-panel').catch(() => openPopup(tab.id)); });

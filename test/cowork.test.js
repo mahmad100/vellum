@@ -29,3 +29,15 @@ test('every habit has a move and an icon, every sound exists, and the settings a
 test('every script in the extension can be read by the browser', () => {
   const { content_scripts: parts } = JSON.parse(read('manifest.json')); for (const file of new Set(parts.flatMap((p) => p.js))) assert.doesNotThrow(() => new (require('node:vm').Script)(read(file), { filename: file }), file);
 });
+test('both of his voices have a recording of everything he says out loud', (t) => {
+  const { CLIPS } = require('../voices/clips.js'), { SILENT } = require('../banter.js'), { Voice } = require('../voice.js'), silent = [];
+  for (const who of ['button', 'mouse']) for (const [key, all] of Object.entries(BANTER)) if (!SILENT.has(key)) for (const line of Object.values(all).flat()) for (const part of line.split('|')) if (!CLIPS.has(Voice.idOf(who, part))) silent.push(`${who}: ${part}`);
+  assert.deepEqual(silent, []);
+});
+test('a recording is found by the line as it was written, before your name went in', () => {
+  const said = Banter.line('poke', 'brat', { me: 'Sam' }), line = Banter.written(said); assert.ok(BANTER.poke.brat.includes(line), line); assert.ok(!said.includes('{'));
+  const [first] = Banter.line('phone', 'sarcastic', { me: 'Sam' }).split('|'); assert.ok(BANTER.phone.sarcastic.some((l) => l.split('|')[0] === Banter.written(first)));
+});
+test('a | in a title or a name does not cut his line in two', () => {
+  for (const [key, all] of Object.entries(BANTER)) for (const line of all.brat) { const said = Banter.line(key, 'brat', { task: 'Team | Sync', me: 'Sam|x', n: 5 }); assert.ok(!said.includes('Team |') && !said.includes('Sam|'), `${line}: ${said}`); }
+});

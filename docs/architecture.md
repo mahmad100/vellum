@@ -55,6 +55,7 @@ Google throws event elements away and draws new ones whenever it likes, also in 
 ## Beyond the calendar
 
 A page can't see other apps. `helper/vellum-helper.swift` can: `helper` → `background.js` (`connectNative`) → a port to each calendar tab → `away.js`, which calls `Cowork.elsewhere(n)` and `Buddy.follow([x, y])`.
+- `cowork.beyond` is `'off'`, `'keys'` or `'mouse'`. Never both: his keyboard and the edge of the window would pull him two ways.
 - `Away.check()` runs in every `update()` and says what this tab wants. When no tab wants anything, the helper is stopped. Without a helper it tries again every 20 seconds at most.
 - The helper reads the Mac's running **count** of key presses. That needs no permission, and it can't tell which keys. Keep it that way: which keys would make it a keylogger.
 - While the calendar has the focus, the count is ignored, because he sees those keys himself.

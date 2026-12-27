@@ -10,12 +10,12 @@ Vellum runs only on `calendar.google.com`. It reads the titles and times of the 
 
 During Cowork, while his keyboard is out, Vellum notices which key you press in the calendar tab, only to decide where the Foreman's hands go. While it's away, he only notices that you're writing, so he stays quiet. Keys are never kept, saved or sent. It can't see keys you press in other tabs or apps.
 
-**Beyond the calendar** is off until you switch it on, and needs a small helper that you install on your Mac yourself (the `helper` folder; its code is there to read). The helper tells Vellum two things, and only while a calendar tab is visible and asks for them:
+**Other screens**, in Cowork's Settings, is off until you switch it on, and needs a small helper that you install on your Mac yourself (the `helper` folder; its code is there to read). The helper tells Vellum one of two things, whichever you chose, and only while a calendar tab is visible and asks for it:
 
-- **He mocks my typing in other apps**, during Cowork only: *how many* keys were pressed anywhere on your Mac. Never which keys, and not in which app. The letters he hits are made up.
-- **He follows my mouse outside the window:** where the mouse is on your screens. Not what's under it, and not your clicks.
+- **My typing**, during Cowork only: *how many* keys were pressed anywhere on your Mac. Never which keys, and not in which app. The letters he hits are made up.
+- **My mouse:** where the mouse is on your screens. Not what's under it, and not your clicks.
 
-Both are used at once and forgotten: never saved, never sent over the internet. The helper needs none of the Mac's special permissions, and stops when it isn't needed. `helper/uninstall.command` removes it.
+It's used right away and forgotten: never saved, never sent over the internet. The helper needs none of the Mac's special permissions, and stops when it isn't needed. `helper/uninstall.command` removes it.
 
 ## What Vellum stores
 
@@ -43,7 +43,7 @@ Marks are saved with Google's ID for the event, not its title. That ID can conta
 
 ## Screen sharing
 
-The writing beside the logo and the marks are visible to anyone who can see your screen. So is Cowork: the keys you press light up on his keyboard, also while you write in a text box (never in a password field), and his remarks can contain your name and the event you're working on. With **Beyond the calendar** on, people can also see that you're typing in another app, and how fast. Switch his keyboard off, or end Cowork, before you share your screen. When the Foreman speaks up on his own, he skips his two suggestive moods.
+The writing beside the logo and the marks are visible to anyone who can see your screen. So is Cowork: the keys you press light up on his keyboard, also while you write in a text box (never in a password field), and his remarks can contain your name and the event you're working on. With **Other screens** on **My typing**, people can also see that you're typing in another app, and how fast. Switch his keyboard off, or end Cowork, before you share your screen. When the Foreman speaks up on his own, he skips his two suggestive moods.
 
 ## Questions
 

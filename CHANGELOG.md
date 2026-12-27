@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.29.1 (2026-12-26)
+- What he notices on your other screens is now one choice in Cowork's **Settings**: **Other screens**, with Off, My typing or My mouse. Both at once pulled him back and forth. It starts at Off, so choose again if you had it on.
+- It works right away when you switch it off and on again, or come back to the calendar. It used to take up to half a minute.
+- The helper's installer says what to do when macOS doesn't let it into Chrome's folder.
+
 ## 0.29.0 (2026-12-26)
 For people with more than one screen. Both are off until you switch them on in the popup, under **Beyond the calendar**, and need a small helper on your Mac (double-click `helper/install.command`).
 - Cowork: he mocks your typing in other apps too. He only learns how many keys you press, never which, so he makes up the letters.

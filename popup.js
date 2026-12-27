@@ -112,7 +112,7 @@ chrome.storage.sync.get(DEFAULTS).then((stored) => {
     $(key).checked = settings[key];
     $(key).onchange = () => { save({ [key]: $(key).checked }); drawRules(); };
   }
-  for (const key of ['upNext', 'spotlight', 'animate', 'buddy', 'buddyReacts', 'sound', 'awayKeys', 'awayMouse']) {
+  for (const key of ['upNext', 'spotlight', 'animate', 'buddy', 'buddyReacts', 'sound']) {
     $(key).checked = settings[key];
     $(key).onchange = () => save({ [key]: $(key).checked });
   }
@@ -151,7 +151,6 @@ chrome.storage.sync.get(DEFAULTS).then((stored) => {
   }
   $('still').hidden = !matchMedia('(prefers-reduced-motion: reduce)').matches;
   $('helper').closest('details').addEventListener('toggle', (e) => { if (e.target.open) lookForHelper(); });
-  for (const key of ['awayKeys', 'awayMouse']) $(key).addEventListener('change', lookForHelper);
   drawThemes();
   drawRules();
   showStatus();

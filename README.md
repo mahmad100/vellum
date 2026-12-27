@@ -1,6 +1,6 @@
 # Vellum for Calendar
 
-Version 0.29.0, last updated December 26, 2026.
+Version 0.29.1, last updated December 26, 2026.
 
 A Chrome extension that gives Google Calendar themes, and can switch them by itself depending on the time or what's on your calendar right now.
 
@@ -86,22 +86,22 @@ He also reacts when an event starts or the next one is five minutes away. Then h
 - **Get rid of it** destroys the current event, or the next one, with one of his moves. It's pretend: a tombstone keeps the place, and the event returns with **Bring it back** or when Cowork ends.
 - **Unpredictable:** he does one thing after another, likes the crazy ones best, doesn't stop for your typing, sometimes does something else than you asked, and may get rid of events.
 - **Speaker button** at the end of the bar: mutes everything he does, keys included. It's the same switch as **Sound** in his menu.
-- **Settings:** how often he does things (**Antics**: rarely, sometimes, a lot or nonstop), **Leave a mess** (off: what he drops fades away; on: drawings, paper planes, money, peels and puddles pile up until you turn it off), how annoying he is, his humor, the sound of the keys, the name he calls you, and **Center it**. While you type, the keys are the only sound: his remarks stay in the bubble.
+- **Settings:** how often he does things (**Antics**: rarely, sometimes, a lot or nonstop), **Leave a mess** (off: what he drops fades away; on: drawings, paper planes, money, peels and puddles pile up until you turn it off), how annoying he is, his humor, the sound of the keys, the name he calls you, what he notices on your **other screens** (below), and **Center it**. While you type, the keys are the only sound: his remarks stay in the bubble.
 
 Click him and he tells Mama on you. Keep doing it and he's hurt, and then he cries. Move the mouse back and forth over him to pet him; it also comforts him. He remembers how you treat him for a while: he sulks with his back to you and ducks when your mouse comes at him fast, or he hums, leans over to you and hugs your mouse. Leave him alone and he falls asleep. After 100, 250 and 500 keys, and every 1,000, he celebrates. He only counts them, and forgets the count when Cowork ends.
 
 What he says is in his bubble. As a baby he has no words, only soft, lamb-like bleats that sound happy, sad or cross.
 
-### Beyond the calendar
+### Other screens
 
 For when you have more than one screen. Chrome doesn't let the calendar see anything outside its own page, so this needs a small helper on your Mac:
 
-1. Double-click `helper/install.command`. It builds the helper on your Mac and tells Chrome about it. It needs Apple's free command line tools, and offers to install them. If macOS won't open the file, type `bash ` in Terminal, drag the file in and press Return.
-2. Click the Vellum icon, open **Beyond the calendar** and switch on what you want:
-   - **He mocks my typing in other apps**, during Cowork. The helper only knows how many keys you press, never which, so he makes up the letters.
-   - **He follows my mouse outside the window.** His eyes follow it to your other screens. In Cowork he runs to the side it went to, presses himself against the glass and knocks until you come back.
+1. Double-click `helper/install.command`. It builds the helper on your Mac and tells Chrome about it. It needs Apple's free command line tools, and offers to install them. If macOS won't open the file, type `bash ` in Terminal, drag the file in and press Return. If macOS asks whether Terminal may access data from other apps, choose **Allow**: the helper has to be registered in Chrome's folder. Wait until it says **Done**.
+2. During Cowork, open **Settings** and click **Other screens** until it shows what you want. It's one at a time, because he can't be in two places at once:
+   - **My typing:** he mocks your typing in other apps. The helper only knows how many keys you press, never which, so he makes up the letters.
+   - **My mouse:** his eyes follow it to your other screens, also outside Cowork. In Cowork he runs to the side it went to, presses himself against the glass and knocks until you come back.
 
-Keep the calendar visible on one of your screens: Chrome pauses him when its window is covered. If you move the Vellum folder, install the helper again. `helper/uninstall.command` removes it. It works with Google Chrome on a Mac only; everything else in Vellum works without it.
+The popup says whether the helper is installed, under **Beyond the calendar**. Keep the calendar visible on one of your screens: Chrome pauses him when its window is covered. If you move the Vellum folder, install the helper again. `helper/uninstall.command` removes it. It works with Google Chrome on a Mac only; everything else in Vellum works without it.
 
 ## Privacy
 

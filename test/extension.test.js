@@ -59,7 +59,7 @@ test('a place on another screen becomes a place in the page', () => {
   assert.deepEqual(at([300, 337], [100, 50], [0, 87], 2), [100, 100]); // zoomed in
 });
 test('noticing what happens outside the calendar is off until you choose it, and needs no broad permission', () => {
-  assert.equal(run('DEFAULTS.awayKeys'), false); assert.equal(run('DEFAULTS.awayMouse'), false);
+  assert.equal(run('DEFAULTS.cowork.beyond'), 'off');
   assert.deepEqual(manifest.permissions, ['storage', 'offscreen', 'nativeMessaging']); assert.equal(manifest.host_permissions, undefined);
 });
 test('the helper only counts keys, and everyone calls it by the same name', () => {

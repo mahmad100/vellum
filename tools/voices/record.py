@@ -58,9 +58,17 @@ for k,l in enumerate(F):
 her={l['id'] for l in E}; O=[l for l in L if l['who']!='foreman' and l['who'] in WHO and l['id'] not in her] # the baby's lines are for baby.py
 for l in O:
     if l['id'] in info: continue
-    for s in (7,11,23):
-        x,i=take(l,s)
-        if not bad(l,i): break
+    best=None
+    if l['who'] in DEEP:
+        for s,how in [(s,KEEP[l['feel']].replace('old man','man')) for s in (11,7,23)]+[(s,RUMBLE) for s in (3,19,31,53)]:
+            x,i=take3(l,s,how); d=high(l,i)
+            if best is None or d<best[0]: best=(d,x,i)
+            if d<.12: break
+        d,x,i=best
+    else:
+        for s in (7,11,23):
+            x,i=take(l,s)
+            if not bad(l,i): break
     i['odd']=bool(bad(l,i)); save(l,x,i)
 print('EVERYONE HAS A VOICE',flush=True)
 print('ALLDONE',flush=True)

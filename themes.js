@@ -2,8 +2,10 @@
 // Colors and fonts for each theme live in themes.css under the same id.
 const THEMES = [
   { id: 'vellum',     name: 'Vellum',     blurb: 'Calm paper',        swatch: ['#f1ebde', '#fbf7ee', '#2f2a23', '#8c4a32'] },
-  { id: 'notebook',   name: 'Notebook',   blurb: 'CFA notes',         swatch: ['#7a4a2c', '#fbf8ef', '#1f3a68', '#b3352b'] },
-  { id: 'outlaw',     name: 'Outlaw',     blurb: 'Your TV',           swatch: ['#b3141a', '#1c100d', '#ede3d1', '#ffb347'] },
+  { id: 'notebook',   name: 'Notebook',   blurb: 'Blue ink',          swatch: ['#7a4a2c', '#fbf8ef', '#1f3a68', '#b3352b'] },
+  { id: 'outlaw',     name: 'Outlaw',     blurb: 'My favorite',       swatch: ['#b3141a', '#1c100d', '#ede3d1', '#ffb347'], credit: 'Inspired by Red Dead Redemption 2 by Rockstar Games, my favorite game ever. The wallpaper is their artwork.' },
+  { id: 'gta',        name: 'GTA 6',      blurb: 'Neon beach',        swatch: ['#ff5c8a', '#1f1035', '#fbeaf4', '#ff8ac0'], credit: 'Inspired by Grand Theft Auto VI by Rockstar Games. The sunset is drawn for Vellum.' },
+  { id: 'claude',     name: 'Claude',     blurb: 'Warm ivory',        swatch: ['#ece9de', '#ffffff', '#1f1e1c', '#a5482a'], credit: 'Inspired by Claude by Anthropic.' },
   { id: 'python',     name: 'Python',     blurb: 'Code editor',       swatch: ['#161b26', '#1e2430', '#d7deea', '#ffd43b'] },
   { id: 'jupyter',    name: 'Jupyter',    blurb: 'Lab notes',         swatch: ['#eeeeee', '#ffffff', '#212121', '#c4500c'] },
   { id: 'terminal',   name: 'Terminal',   blurb: 'Trading desk',      swatch: ['#000000', '#0b0b0b', '#e8e2d4', '#ff9f1c'] },

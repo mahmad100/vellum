@@ -48,13 +48,13 @@ async function showStatus() {
 }
 
 function drawThemes() {
-  $('themes').prepend(...THEMES.map(({ id, name, blurb, swatch: [desk, paper, ink, accent] }) => {
+  $('themes').prepend(...THEMES.map(({ id, name, blurb, credit = '', swatch: [desk, paper, ink, accent] }) => {
     const bar = (color, width) => { const i = element('i'); i.style.background = color; i.style.width = width; return i; };
     const sheet = element('span', { className: 'sheet' }, bar(accent, '45%'), bar(ink, '80%'));
     const art = element('span', { className: 'art' }, sheet);
     sheet.style.background = paper;
     art.style.background = desk;
-    const card = element('button', { type: 'button', className: 'card' }, art, element('span', { className: 'label' }, name, element('small', { textContent: blurb })));
+    const card = element('button', { type: 'button', className: 'card', title: credit }, art, element('span', { className: 'label' }, name, element('small', { textContent: blurb })));
     card.dataset.id = id;
     card.onclick = () => { $('auto').checked = false; save({ theme: id, auto: false }); drawRules(); };
     return card;

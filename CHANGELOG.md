@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.31.0 (2026-12-27)
+- Two new themes: **GTA 6**, a beach at sunset with neon pink, and **Claude**, ivory and clay.
+- Outlaw's card says whose artwork it is: Rockstar Games', from Red Dead Redemption 2, my favorite game ever. Notebook's card no longer mentions CFA.
+- For anyone who records new lines: the scripts now ask for the deeper voices of the bandit and the Drive-thru. `ai/NOTICES.md` lists only what Vellum really includes.
+
 ## 0.30.0 (2026-12-27)
 - The baby cowboy has voice actors: **Button**, a shy little boy, and **Mouse**, a tiny little girl. Choose under **Voice** in Cowork's Settings, or **No voice**. The computer-made bleats, giggles, sighs and wails are gone; real noises such as splats, gulps and knocks stay. He lets himself finish a line before the next one, and stays silent while you type.
 - Cowork's bar has a **Sound** button for the sliders and a **Mute all** button, so you don't have to open Settings.

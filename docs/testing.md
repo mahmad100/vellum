@@ -20,7 +20,7 @@ It isn't the real thing. Check on calendar.google.com after changes to `theme.cs
 
 ## Not checked on the real calendar yet
 
-Everything up to 0.28.1 was tested on the playground only. Still to try on calendar.google.com: Sword (the lower half of a cut event), reloading during an event (the theme shouldn't flash), Esc in Google's dialogs, and month and schedule view. Sounds need a person to listen. From 0.29.0: typing in another app, and the mouse on a second screen, also one to the left or above, and with the page zoomed. From 0.30.0: the settings panel that the toolbar button opens, and the baby's voices in Cowork. Take things off this list once they're checked.
+Everything up to 0.28.1 was tested on the playground only. Still to try on calendar.google.com: Sword (the lower half of a cut event), reloading during an event (the theme shouldn't flash), Esc in Google's dialogs, and month and schedule view. Sounds need a person to listen. From 0.29.0: typing in another app, and the mouse on a second screen, also one to the left or above, and with the page zoomed. From 0.30.0: the settings panel that the toolbar button opens, and the baby's voices in Cowork. From 0.31.0: the GTA 6 and Claude themes. Take things off this list once they're checked.
 
 ## Before you finish
 

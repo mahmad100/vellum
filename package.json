@@ -1,6 +1,6 @@
 {
   "name": "vellum-for-calendar",
-  "version": "0.30.0",
+  "version": "0.31.0",
   "private": true,
   "description": "A Chrome extension that gives Google Calendar themes, and a cartoon cowboy who bosses your events around.",
   "license": "GPL-3.0-or-later",

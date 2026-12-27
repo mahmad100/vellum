@@ -1,6 +1,6 @@
 # Vellum for Calendar
 
-Version 0.30.0, last updated December 27, 2026.
+Version 0.31.0, last updated December 27, 2026.
 
 A Chrome extension that gives Google Calendar themes, and can switch them by itself depending on the time or what's on your calendar right now.
 
@@ -20,7 +20,9 @@ After changing a file, click the reload arrow on Vellum's card, then refresh the
 |---|---|
 | Vellum | Calm off-white paper, serif dates |
 | Notebook | Study notes: wooden desk, blue ink, red margin line, handwriting |
-| Outlaw | Red sunset, amber accents, Western lettering. Inspired by my all-time favorite game, Red Dead Redemption 2 |
+| Outlaw | Red sunset, amber accents, Western lettering. Inspired by my favorite game ever, Red Dead Redemption 2 by Rockstar Games |
+| GTA 6 | Beach sunset with palms, neon pink on dark purple |
+| Claude | Ivory around a white page, clay accent, round corners |
 | Python | Dark code editor with a `>>>` prompt |
 | Jupyter | White cells, orange accent, `In [ ]:` prompt |
 | Terminal | Black trading screen, amber type |
@@ -139,7 +141,7 @@ No server, account, analytics or tracking. Event titles and times are read from 
 - `test/`: tests, run with `node --test`. One fails if any line has no recording by the right character, another if a foot slides while he walks, another if one of the event's feelings has no sound
 - `docs/`: [how Vellum works](docs/architecture.md), [how Cowork works](docs/cowork.md), [testing and adding things](docs/testing.md), and the picture above
 - `tools/playground/`: a stand-in calendar with made-up events, to try and photograph things on
-- `assets/`: Rye font (OFL) and the Outlaw wallpaper (see Credits)
+- `assets/`: Rye font (OFL), the Outlaw wallpaper and the GTA 6 sunset (see Credits)
 
 ## Recording new lines
 
@@ -150,7 +152,7 @@ All 871 lines in `lines.js`, and four in `buddy.js`, are recorded, and so is eve
 3. `python record.py` (for the baby: `python baby.py`) records only what's missing, about 5 to 12 seconds a line. A baby line with a name or number needs a version without it under `NAMELESS` in `babylines.js`. To redo a line, take its code out of `info.json` and `steady.json` first; for the baby, out of `baby.json`, and delete its file in `voices/`.
 4. `python tighten.py` shortens long silent gaps, then `python pack.py ../../voices` adds the new recordings to Vellum, then `node audit.js ../..` shows what is still missing.
 
-Who sounds like what is written in `voice.py` (`OLD` is the Foreman) and `record.py` (`HER` is the anime heroine, `grump` the accountant, `diva` the soap-opera star). Every Foreman line is asked for as the same deep old man and checked by pitch, or he drifts into a younger voice.
+Who sounds like what is written in `voice.py` (`OLD` is the Foreman) and `record.py` (`HER` is the anime heroine, `grump` the accountant, `diva` the soap-opera star). Every Foreman line is asked for as the same deep old man and checked by pitch, or he drifts into a younger voice. The bandit and the three in the Drive-thru car are checked too (`DEEP` in `voice.py`).
 
 ## Development
 
@@ -162,8 +164,10 @@ GPL-3.0-or-later (see `LICENSE`), because the bundled speech code includes eSpea
 
 ## Credits
 
-The Outlaw theme and the Foreman are inspired by my all-time favorite game, **Red Dead Redemption 2** by Rockstar Games. The Outlaw wallpaper (`assets/outlaw.jpg`, also visible in `docs/foreman.jpg`) is artwork from that game. It belongs to Rockstar Games and is **not** covered by this project's license. If you are the rights holder and want it removed, please open an issue.
+The Outlaw theme and the Foreman are inspired by my favorite game ever, **Red Dead Redemption 2** by Rockstar Games. The Outlaw wallpaper (`assets/outlaw.jpg`, also visible in `docs/foreman.jpg`) is artwork from that game. It belongs to Rockstar Games and is **not** covered by this project's license. If you are the rights holder and want it removed, please open an issue.
 
-This is a free, non-commercial fan project. It is not affiliated with or endorsed by Rockstar Games, Take-Two Interactive or Google. Red Dead Redemption and Google Calendar are trademarks of their owners.
+The GTA 6 theme is inspired by **Grand Theft Auto VI**, also by Rockstar Games. Its sunset (`assets/sunset.svg`) was drawn for Vellum and isn't from the game. The Claude theme is inspired by **Claude** by Anthropic.
+
+This is a free, non-commercial fan project. It is not affiliated with or endorsed by Rockstar Games, Take-Two Interactive, Anthropic or Google. Red Dead Redemption, Grand Theft Auto, Claude and Google Calendar are trademarks of their owners.
 
 The voices were made with Qwen3-TTS; live speech uses Kokoro. Details are in `ai/NOTICES.md`.

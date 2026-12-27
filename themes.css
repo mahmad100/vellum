@@ -12,7 +12,7 @@ html.vellum {
   --vl-veil: rgb(253 250 243 / 0.76); --vl-veil-past: rgb(253 250 243 / 0.76); --vl-veil-hover: rgb(253 250 243 / 0.62); --vl-chip-radius: 4px;
   --vl-display: "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif; --vl-title-size: 25px; --vl-body: inherit; --vl-prefix: none;
 }
-/* CFA notes: blue ink on a taped page, on a wooden desk */
+/* Notebook: blue ink on a taped page, on a wooden desk */
 html.vellum[data-vellum-theme="notebook"] {
   --vl-desk: #6f4327;
   --vl-desk-image: radial-gradient(120% 100% at 50% 40%, transparent 45%, rgb(20 10 4 / 0.4)), repeating-linear-gradient(90deg, rgb(0 0 0 / 0.07) 0 2px, transparent 2px 17px, rgb(255 255 255 / 0.025) 17px 23px, transparent 23px 41px), linear-gradient(#7d4c2e, #5f3920);
@@ -23,7 +23,7 @@ html.vellum[data-vellum-theme="notebook"] {
   --vl-veil: rgb(255 254 249 / 0.76); --vl-veil-past: rgb(255 254 249 / 0.74); --vl-veil-hover: rgb(255 254 249 / 0.6); --vl-chip-radius: 3px;
   --vl-display: Caveat, "Bradley Hand", Noteworthy, cursive; --vl-title-size: 29px; --vl-body: Kalam, Noteworthy, "Bradley Hand", cursive;
 }
-/* My TV: red sunset, amber clock, western lettering */
+/* Outlaw: red sunset, amber clock, western lettering. Inspired by Red Dead Redemption 2; the wallpaper is Rockstar Games' artwork */
 html.vellum[data-vellum-theme="outlaw"] {
   --vl-scheme: dark; --vl-blend: screen;
   --vl-desk: #8f1014; --vl-desk-image: linear-gradient(rgb(20 6 5 / 0.62), rgb(20 6 5 / 0.35)), url("chrome-extension://__MSG_@@extension_id__/assets/outlaw.jpg"), linear-gradient(#a81217, #d9531e 62%, #120807 63%);
@@ -33,6 +33,26 @@ html.vellum[data-vellum-theme="outlaw"] {
   --vl-accent: #ffb347; --vl-on-accent: #24100b; --vl-today: rgb(255 179 71 / 0.06);
   --vl-veil: rgb(30 17 13 / 0.66); --vl-veil-past: rgb(30 17 13 / 0.86); --vl-veil-hover: rgb(30 17 13 / 0.5); --vl-chip-radius: 6px;
   --vl-display: "Vellum Rye", Rockwell, Georgia, serif; --vl-title-size: 22px;
+}
+/* GTA 6: a beach at sunset, neon pink on dark purple. The picture is our own */
+html.vellum[data-vellum-theme="gta"] {
+  --vl-scheme: dark; --vl-blend: screen;
+  --vl-desk: #5c2470; --vl-desk-image: linear-gradient(rgb(30 10 52 / 0.62), rgb(30 10 52 / 0.3)), url("chrome-extension://__MSG_@@extension_id__/assets/sunset.svg");
+  --vl-desk-ink: #fff3f8; --vl-desk-soft: #f8d9e8; --vl-desk-raised: #421a5a; --vl-desk-hi: #6d2a78; --vl-desk-accent: #ffc27a; --vl-desk-on-accent: #2a0f3d;
+  --vl-paper: #1f1035; --vl-paper-rgb: 31,16,53; --vl-sheet: rgb(27 13 47 / 0.88);
+  --vl-ink: #fbeaf4; --vl-ink-rgb: 251,234,244; --vl-soft: #d3b3d2; --vl-line: rgb(255 138 192 / 0.17); --vl-raised: #2d1848; --vl-hi: #5a2468;
+  --vl-accent: #ff8ac0; --vl-on-accent: #2a0f3d; --vl-today: rgb(255 138 192 / 0.07);
+  --vl-veil: rgb(32 16 54 / 0.64); --vl-veil-past: rgb(32 16 54 / 0.86); --vl-veil-hover: rgb(32 16 54 / 0.48); --vl-chip-radius: 8px;
+  --vl-display: Futura, "Avenir Next", "Century Gothic", sans-serif; --vl-title-size: 23px;
+}
+/* Claude: ivory around a white page, clay accent */
+html.vellum[data-vellum-theme="claude"] {
+  --vl-desk: #ece9de; --vl-desk-ink: #1f1e1c; --vl-desk-soft: #5f5c53; --vl-desk-raised: #f7f5ee; --vl-desk-hi: #f0d2c4; --vl-desk-accent: #a5482a; --vl-desk-on-accent: #fff;
+  --vl-paper: #ffffff; --vl-paper-rgb: 255,255,255;
+  --vl-ink: #1f1e1c; --vl-ink-rgb: 31,30,28; --vl-soft: #5f5c53; --vl-line: #e8e5da; --vl-raised: #f7f5ee; --vl-hi: #f0d2c4;
+  --vl-accent: #a5482a; --vl-on-accent: #fff; --vl-today: rgb(217 119 87 / 0.06);
+  --vl-veil: rgb(253 252 249 / 0.77); --vl-veil-past: rgb(253 252 249 / 0.76); --vl-veil-hover: rgb(253 252 249 / 0.62); --vl-chip-radius: 10px;
+  --vl-display: "Tiempos Headline", Charter, Georgia, serif; --vl-title-size: 24px; --vl-prefix: "✻ ";
 }
 /* Python: a dark editor with a >>> prompt */
 html.vellum[data-vellum-theme="python"] {

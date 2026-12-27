@@ -4,11 +4,11 @@ WHO={
 'foreman':"A grizzled old Texan cowboy in his sixties, deep gravelly weathered voice, thick Southern drawl, exaggerated cartoon Western character. ",
 'event':"A tiny squeaky cartoon creature, very high-pitched childish cartoon voice. ",
 'rival':"A smooth lazy British villain, middle-aged man, posh accent, silky, drawn-out. ",
-'bandit':"A menacing Wild West bandit, raspy sinister baritone, muffled behind a bandana, theatrical cartoon villain. ",
+'bandit':"A deep, raspy, menacing man's voice: a Wild West bandit, a man of forty-five, gravelly baritone, low pitch, cold and slow, muffled behind a bandana. ",
 'worker':"A gruff middle-aged construction worker from Chicago, husky voice, working-class accent. ",
-'bag':"A goofy laid-back young surfer dude, nasal Californian stoner drawl. ",
-'ski':"A big slow deep-voiced thug, very low bass voice, dim-witted and friendly. ",
-'bandana':"A hot-headed young man from Brooklyn, thick New York accent, loud. "}
+'bag':"A goofy, laid-back surfer dude, a grown man of thirty, relaxed low-pitched stoner drawl, Californian, deep lazy voice. ",
+'ski':"A huge slow thug, a grown man with a very low, booming bass voice, dim-witted and friendly. ",
+'bandana':"A hot-headed tough guy from Brooklyn, a grown man of forty, thick New York accent, hoarse, gruff, low-pitched voice. "}
 FEEL={
 'stern':"Dry, unimpressed and slow, like a sheriff sizing someone up.",'calm':"Relaxed, warm and gentle, unhurried.",'joy':"Overjoyed, laughing, bursting with excitement.",'smug':"Smug and self-satisfied, amused, with a little chuckle.",
 'wink':"Playful and teasing, charming, smiling, with a wink in the voice.",'love':"Smitten and tender, dreamy, warm and soft.",'hot':"Flustered and swooning, breathy, comically over the top.",
@@ -37,6 +37,13 @@ def take(l,seed):
     x=np.concatenate([np.array(r.audio) for r in m.generate_voice_design(text=l['text'],instruct=WHO[l['who']]+feel,language="English",max_tokens=110)]).squeeze().astype(np.float32)
     x=trim(x); r=np.sqrt(np.mean(x[abs(x)>.02*abs(x).max()]**2)); x=np.tanh(x*(.16/max(r,1e-5))*1.0)
     return x,dict(sec=len(x)/sr,pitch=pitch(x),tone=tone(x),seed=seed)
+DEEP={'bandit':(75,165),'bag':(80,185),'ski':(55,140),'bandana':(85,200)} # these four drift into high voices: the pitch they should have
+RUMBLE='Not shouting: a low, slow, heavy rumble from the chest, grumbling. Voice stays very deep.' # when asked to shout they go high
+def take3(l,seed,how):
+    mx.random.seed(seed); x=np.concatenate([np.array(r.audio) for r in m.generate_voice_design(text=l['text'],instruct=WHO[l['who']]+how,language="English",max_tokens=110)]).squeeze().astype(np.float32)
+    x=trim(x); r=np.sqrt(np.mean(x[abs(x)>.02*abs(x).max()]**2)); x=np.tanh(x*(.16/max(r,1e-5))); return x,dict(sec=len(x)/sr,pitch=pitch(x),tone=tone(x),seed=seed)
+def high(l,i):
+    lo,hi=DEEP[l['who']]; hi*=1.15 if l['feel']=='furious' else 1; p=i['pitch'] or 60; return max(0,np.log2(lo/p),np.log2(p/hi))*3+(5 if bad(l,i) else 0)
 def bad(l,i): n=len(l['text']); return i['sec']<.25+n*.022 or i['sec']>2.2+n*.16
 def save(l,x,i):
     w=wave.open(f"rec/{l['id']}.wav",'wb'); w.setnchannels(1); w.setsampwidth(2); w.setframerate(sr); w.writeframes((x*32000).astype('<i2').tobytes()); w.close(); info[l['id']]=i; json.dump(info,open('info.json','w'))

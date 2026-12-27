@@ -37,6 +37,7 @@ html.vellum:is([data-vellum-theme="python"], [data-vellum-theme="terminal"]) hea
   html.vellum[data-vellum-animate="true"][data-vellum-marker="dot"] .LvQ60d::before { content: ""; position: absolute; inset: 0; border-radius: 50%; background: var(--vl-now); animation: vellum-ping 2.4s ease-out infinite; }
   html.vellum[data-vellum-animate="true"]:is([data-vellum-theme="python"], [data-vellum-theme="terminal"]) header .UyW9db::after { animation: vellum-blink 1.1s steps(1) infinite; }
   html.vellum[data-vellum-animate="true"][data-vellum-theme="notebook"] header .UyW9db { animation: vellum-stroke 0.7s ease-out; }
+  html.vellum[data-vellum-animate="true"][data-vellum-theme="gta"] header .UyW9db { animation: vellum-neon 3.2s ease-in-out infinite alternate; }
   html.vellum[data-vellum-animate="true"][data-vellum-theme="outlaw"] header .UyW9db { animation: vellum-ember 4s ease-in-out infinite alternate; }
 
   /* Google's drop-down menus, such as Day / Week / Month. The class is Google's generated name for a menu's box. */
@@ -53,6 +54,7 @@ html.vellum:is([data-vellum-theme="python"], [data-vellum-theme="terminal"]) hea
 @keyframes vellum-ping { from { scale: 1; opacity: 0.6; } 70%, to { scale: 2.6; opacity: 0; } }
 @keyframes vellum-blink { 50% { opacity: 0; } }
 @keyframes vellum-stroke { from { background-size: 0 3px; } }
+@keyframes vellum-neon { to { text-shadow: 0 0 5px rgb(255 92 160 / 0.9), 0 0 18px rgb(255 92 160 / 0.7); } }
 @keyframes vellum-ember { to { text-shadow: 0 0 14px rgb(255 150 50 / 0.75); } }
 
 /* The calendar icon, drawn in logo.js */

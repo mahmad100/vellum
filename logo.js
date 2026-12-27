@@ -1,7 +1,7 @@
 // Designs for the calendar icon in the header, shared by the page and the popup. All show today's date.
 // They are colored by two CSS variables: --lg (main color) and --lg-on (text on top of it).
 const LOGOS = [['theme', 'Match theme'], ['google', 'Google'], ['tearoff', 'Tear-off'], ['stack', 'Pages'], ['seal', 'Wax seal'], ['flip', 'Flip clock'], ['tile', 'Soft tile'], ['ring', 'Month ring'], ['blossom', 'Blossom'], ['sunset', 'Sunset'], ['badge', 'Sheriff'], ['hat', 'Foreman']];
-const THEME_LOGO = { vellum: 'seal', notebook: 'stack', outlaw: 'badge', python: 'tile', jupyter: 'ring', terminal: 'flip', broadsheet: 'tearoff' };
+const THEME_LOGO = { vellum: 'seal', notebook: 'stack', outlaw: 'badge', gta: 'sunset', claude: 'blossom', python: 'tile', jupyter: 'ring', terminal: 'flip', broadsheet: 'tearoff' };
 
 // Black or white, whichever is easier to read on a #rrggbb color.
 function readableOn(hex) {

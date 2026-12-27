@@ -25,3 +25,6 @@ notes/
 *.private.md
 NOTES.md
 TODO.md
+
+# The voice studio: raw recordings, the speech model and scripts (3 GB, shared through OneDrive, not GitHub)
+/studio/

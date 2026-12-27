@@ -11,7 +11,7 @@ const NAMELESS={
 const out=new Map(), missing=[]; const id=(who,t)=>{let h=2166136261;for(const c of `${who}|${t}`){h=Math.imul(h^c.codePointAt(0),16777619)}return(h>>>0).toString(36)};
 const SPOKEN={'KYAAA!':'Kyaaah!','*GASP!*':'Hah?! Huh?!','Mmm-mmm-MMM.':'Mmm, mmm, mmm.','Ohhh yeah.':'Ohhh, yeah.'};
 const add=(who,feel,mood,line)=>{let text=SPOKEN[line]??line; if(/\{/.test(line)){text=NAMELESS[line];if(!text){missing.push(line);return}}
- text=text.replace(/[A-Z][A-Z’'-]+/g,(w)=>/^(CEO|ETA|OK|TV|VIP|RIP|PDF|HR)$/.test(w)?w:w.toLowerCase()).replace(/’/g,"'").replace(/[“”]/g,'').replace(/^[…\s]+/,'').replace(/…/g,'...').replace(/\bi\b/g,'I').replace(/(^|[.!?] )([a-z])/g,(m,a,b)=>a+b.toUpperCase());
+ text=text.replace(/[A-Z][A-Z’'-]+/g,(w)=>/^(CEO|ETA|OK|TV|VIP|RIP|PDF|HR)$/.test(w)?w:w.toLowerCase()).replace(/ps5/gi,'PS five').replace(/’/g,"'").replace(/[“”]/g,'').replace(/^[…\s]+/,'').replace(/…/g,'...').replace(/\bi\b/g,'I').replace(/(^|[.!?] )([a-z])/g,(m,a,b)=>a+b.toUpperCase());
  const k=id(who,line); if(!out.has(k))out.set(k,{id:k,who,feel,mood,line,text})};
 const feelFor=(key,v,text)=>(v.hot?'furious':v.faces&&!/^(scared|shocked)$/.test(FEEL[key])?v.faces[text.length%v.faces.length]:FEEL[key]??'stern');
 for(const [mood,v] of Object.entries(VOICES)){
@@ -20,6 +20,6 @@ for(const [mood,v] of Object.entries(VOICES)){
 }
 for(const [,l] of HURT)for(const t of l){add('event','hurt','classic',t);add('grump','hurt','shameless',t)} for(const t of Object.values(require(V+'/lines.js').YELLS))add('event','hurt','classic',t);
 for(const [mv,c] of Object.entries(require(V+'/lines.js').CRIES))for(const [w,ls] of Object.entries(c))for(const t of ls)add(w,mv==='done'||mv==='sworn'?'joy':'hurt',w==='event'?'classic':'shameless',t);
-for(const t of ['My beans!','My guitar!','My boots!'])add('foreman','shocked','classic',t); add('foreman','stern','classic','No events here to boss around.');
+for(const t of ['My PS5!','My movies!','My gym!'])add('foreman','shocked','classic',t); add('foreman','stern','classic','No events here to boss around.');
 if(missing.length){console.error('MISSING',missing);process.exit(1)}
 const all=[...out.values(),...require('./babylines.js')(require('path').resolve(V),id)]; fs.writeFileSync('lines.json',JSON.stringify(all)); const n={}; for(const l of all)n[l.who+' '+l.feel]=(n[l.who+' '+l.feel]||0)+1; console.log(all.length,n); console.log(all.filter((_,i)=>i%97===0).map(l=>l.who+'/'+l.feel+': '+l.text));

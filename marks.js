@@ -156,7 +156,7 @@ const Marks = (() => {
       g.lineWidth = 3; g.beginPath(); g.roundRect(-36, -15, 72, 30, 6); g.stroke(); g.font = '900 20px Rockwell, "Vellum Rye", Georgia, serif'; g.textAlign = 'center'; g.fillText('DO IT', 0, 7);
     },
     fire(g, m, now) { flames(g, 0, 0, spring(Math.min(1, m.age / 700)) * 1.15, now); },
-    fallen(g, m) { Draw.hostage(g, 0, 0, m.who, { hit: 1 }); }, // a hostage who didn't make it
+    fallen(g, m) { Draw.hostage(g, 0, 0, m.who, { hit: 1, way: m.way }); }, // a hostage who didn't make it
     tomb(g, m) {
       const up = ease(Math.min(1, m.age / 500)); g.beginPath(); g.rect(-60, -80, 120, 80); g.clip(); g.translate(0, (1 - up) * 70);
       const stone = new Path2D(); stone.moveTo(-31, 0); stone.lineTo(-31, -36); stone.quadraticCurveTo(-31, -62, 0, -62); stone.quadraticCurveTo(31, -62, 31, -36); stone.lineTo(31, 0); stone.closePath();

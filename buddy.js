@@ -525,14 +525,14 @@ const Buddy = (() => {
     box.style.left = `${clamp(x, 130, innerWidth - 130)}px`; box.style.top = `${clamp(y, 60, innerHeight - 60)}px`; const bar = document.createElement('i'); bar.style.animationDuration = `${ms}ms`; box.append(bar); document.body.append(box);
     try { await play(ms, () => said !== null); } finally { box.remove(); } return said;
   }
-  // The Deadline's bandit has the cowboy's beans, guitar and boots. Say yes in time or he shoots one; he won't believe the yes either.
+  // The Deadline's bandit has the cowboy's PS5, movies and gym. Say yes in time or he shoots one; he won't believe the yes either.
   async function hostage() {
     const chip = await approach(150); if (!chip) return;
     // The standoff happens beyond the event, or under or above it when there's no room, so nobody stands in front of its face.
     const b = Marks.boxOf(chip), side = me.dir, beyond = side > 0 ? innerWidth - b.right : b.left, under = b.bottom + 235 < innerHeight, over = !under && b.top > 366, beside = beyond > 330 || (!under && !over);
     if (!beside) { await walkTo(me.x, under ? b.bottom + 134 : b.top - 60, 0.5); me.dir = side; }
-    const y = me.y, stand = clamp(beside ? (side > 0 ? b.right : b.left) + 252 * side : me.x + 330 * side, 150, innerWidth - 150), start = side > 0 ? innerWidth + 90 : -90, him = { x: start, y, dir: -side, hat: '#33302b', outfit: 'bandit', pose: STAND, face: FACES.furious, talk: 0, line: null }, kinds = [['boots', 'His boots'], ['guitar', 'His guitar'], ['beans', 'His beans']]; // the bandit works for the Deadline: he takes the cowboy's things, the beans go first
-    const lot = kinds.map(([kind, name], i) => ({ kind, name, x: start, home: stand - (66 + i * 60) * side, fear: 1, hit: 0, joy: 0 })); let gun = 0, flash = 0;
+    const y = me.y, stand = clamp(beside ? (side > 0 ? b.right : b.left) + 252 * side : me.x + 330 * side, 150, innerWidth - 150), start = side > 0 ? innerWidth + 90 : -90, him = { x: start, y, dir: -side, hat: '#33302b', outfit: 'bandit', pose: STAND, face: FACES.furious, talk: 0, line: null }, kinds = [['gym', 'His gym'], ['movies', 'His movies'], ['ps5', 'His PS5']]; // the bandit works for the Deadline: he takes the cowboy's things, the PS5 goes first
+    const lot = kinds.map(([kind, name], i) => ({ kind, name, x: start, home: stand - (66 + i * 60) * side, fear: 1, hit: 0, joy: 0, way: -side })); let gun = 0, flash = 0;
     me.before = () => {
       for (const h of lot) { g.save(); if (h.gone) { g.globalAlpha = 1 - h.gone; g.translate(0, -60 * h.gone); } Draw.hostage(g, h.x, y, h.kind, h); g.restore(); if (h.hit) continue; g.save(); g.font = '700 11px system-ui, sans-serif'; g.textAlign = 'center'; g.strokeStyle = '#fff'; g.lineWidth = 4; g.lineJoin = 'round'; g.fillStyle = Draw.INK; const ty = y + 15; g.strokeText(h.name, h.x, ty); g.fillText(h.name, h.x, ty); g.restore(); }
       const [hx, hy] = figure(g, him); if (gun) { g.save(); g.translate(hx, hy); g.scale(him.dir, 1); g.fillStyle = '#3a3a40'; g.beginPath(); g.roundRect(-2, -5, 17, 5, 1.5); g.roundRect(-2, -3, 6, 9, 1.5); g.fill(); if (flash > performance.now()) { g.fillStyle = '#ffd34d'; g.beginPath(); for (let i = 0; i < 12; i++) { const a = (i / 12) * TAU, r = i % 2 ? 5 : 14; g.lineTo(24 + Math.cos(a) * r, -3 + Math.sin(a) * r); } g.fill(); } g.restore(); }
@@ -541,7 +541,7 @@ const Buddy = (() => {
     const speak = async (beat, feel, loud = false) => { await free(); him.face = FACES[feel]; him.loud = loud; him.line = scene.line(`hostage.${beat}`); const mouth = utter(him.line, 'bandit', '', undefined, feel); await recite(readTime(him.line), mouth, () => { him.talk = mouth(); }); him.talk = 0; await free(); };
     const shoot = async () => { // a cartoon ending: it keels over with its tongue out
       const h = lot.filter((l) => !l.hit).at(-1); if (!h) return; him.line = null; him.pose = { ...STAND, armF: [1.35, 1.35] }; await play(420); sfx('shot'); flash = performance.now() + 90; him.pose = { ...STAND, lean: -0.15, armF: [1.8, 1.9] };
-      sparks(h.x, y - 26, 12, ['#ffe27a', '#ff9b21', '#ffffff'], 0.8, [-side, -0.6]); puff(h.x, y - 20, 0.5, '#e9e2d2'); me.look = FACES.shocked; for (const l of lot) l.fear = 2; await play(500, (p) => { h.hit = Math.max(0.01, p); }); sfx('sadTrombone'); feels('shock', 1300); shout2(`My ${h.kind}!`); await play(1300); him.pose = { ...STAND, armF: [1.2, 1.5] };
+      sparks(h.x, y - 26, 12, ['#ffe27a', '#ff9b21', '#ffffff'], 0.8, [-side, -0.6]); puff(h.x, y - 20, 0.5, '#e9e2d2'); me.look = FACES.shocked; for (const l of lot) l.fear = 2; await play(500, (p) => { h.hit = Math.max(0.01, p); }); sfx('sadTrombone'); feels('shock', 1300); shout2(`My ${h.name.slice(4)}!`); await play(1300); him.pose = { ...STAND, armF: [1.2, 1.5] };
     };
     const shout2 = (text) => { me.line = { text: text.toUpperCase(), hot: true, from: performance.now(), until: performance.now() + 1700, mouth: utter(text, 'foreman', '', scene.voice.tone, 'shocked') }; };
     await play(1700, (p) => { const q = ease(p); him.x = mix(start, stand, q); him.pose = walkPose((q * Math.abs(stand - start)) / 13.4); lot.forEach((h) => { h.x = mix(start, h.home, q); }); }); him.pose = { ...STAND, armF: [1.2, 1.5] }; gun = 1; me.pose = { ...STAND, armF: [2.4, 2.8], armB: [-2.4, -2.8] };
@@ -555,7 +555,7 @@ const Buddy = (() => {
     him.line = null; him.dir = side; const gone = side > 0 ? innerWidth + 120 : -120; me.pose = STAND; await play(1500, (p) => { him.x = mix(stand, gone, p * p); him.pose = walkPose((p * p * Math.abs(gone - stand)) / 13.4); });
     feels(sworn ? 'joy' : 'cry'); await talk(sworn ? 'hostage.end' : 'refused', chip, 2600); await cry(chip, sworn ? 'sworn' : 'refused'); const stay = aloud && !own; // the fallen lie there until you clean up
     await play(2000, (p) => { const q = ease(clamp((p - 0.3) / 0.7, 0, 1)); for (const h of lot) if (!h.hit) h.x = mix(h.home, gone, q); else if (!stay) h.gone = p; });
-    for (const h of lot) if (h.hit) mark('fallen', chip, h.home, y, { who: h.kind }); me.before = null;
+    for (const h of lot) if (h.hit) mark('fallen', chip, h.home, y, { who: h.kind, way: h.way }); me.before = null;
   }
 
   // Three masked fellas in a lowrider pull up, place their order, and leave in a hurry.

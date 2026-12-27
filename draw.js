@@ -386,14 +386,20 @@ const Draw = (() => {
   }
 
   // A pickaxe or hammer swung from a hand at the given arm angle. Returns the head's position.
-  // The hostages: a sandwich, a pillow and a beach ball with faces. fear shakes them, hit (0 to 1) knocks them flat.
-  function hostage(g, x, y, kind, { fear = 0, hit = 0, joy = 0 } = {}) {
+  // The hostages: a PS5, popcorn for the movies and a kettlebell for the gym, with faces. fear shakes them, hit (0 to 1) knocks them flat.
+  function hostage(g, x, y, kind, { fear = 0, hit = 0, joy = 0, way = 1 } = {}) { // way: to which side it falls
     const now = performance.now(), fill = (p, color) => { g.fillStyle = color; g.fill(p); g.strokeStyle = INK; g.lineWidth = 1.6; g.stroke(p); };
-    g.save(); g.translate(x + (hit ? 0 : Math.sin(now / 28 + x) * fear * 1.3), y - Math.abs(Math.sin(now / 110 + x)) * joy * 13); g.rotate(Math.min(1, hit * 3) * 1.5); g.lineCap = g.lineJoin = 'round';
+    g.save(); g.translate(x + (hit ? 0 : Math.sin(now / 28 + x) * fear * 1.3), y - Math.abs(Math.sin(now / 110 + x)) * joy * 13); g.rotate(Math.min(1, hit * 3) * 1.5 * way); g.lineCap = g.lineJoin = 'round';
     const legs = new Path2D('M-7-9V0H-3M7-9V0H11'); g.strokeStyle = '#fff'; g.lineWidth = 6; g.stroke(legs); g.strokeStyle = INK; g.lineWidth = 2.6; g.stroke(legs); g.save(); g.shadowColor = '#fff'; g.shadowBlur = 5;
-    if (kind === 'beans') { const can = new Path2D('M-17-44H17V-9Q0-5-17-9z'); fill(can, '#b9c2c9'); fill(new Path2D('M-17-20H17V-12Q0-8-17-12z'), '#d2452f'); const lid = new Path2D(); lid.ellipse(0, -44, 17, 4.5, 0, 0, TAU); fill(lid, '#8a4a25'); for (const [bx, by] of [[-9, -45], [-2, -43], [5, -46], [11, -44]]) { const bean = new Path2D(); bean.ellipse(bx, by, 3.6, 2.5, 0.5, 0, TAU); fill(bean, '#b5652f'); } }
-    else if (kind === 'guitar') { fill(new Path2D('M-3-66H3V-44H-3z'), '#6b4423'); fill(new Path2D('M-5-74H5V-65H-5z'), '#3e2a18'); fill(new Path2D('M0-48C-13-48-14-38-13-34-19-30-20-9 0-9 20-9 19-30 13-34 14-38 13-48 0-48z'), '#d08a3e'); }
-    else { fill(new Path2D('M-17-46H-1V-14H3Q4-8-1-8H-17z'), '#8a5230'); fill(new Path2D('M2-46H17V-15H22Q24-8 19-8H2z'), '#a0623a'); fill(new Path2D('M-18-46H18V-41H-18z'), '#c98a55'); } // boots
+    if (kind === 'ps5' || kind === 'beans') { // the controller: easier to recognise than the console
+      fill(new Path2D('M-14-52H14Q22-52 23-42L27-14Q27-5 21-5 17-5 13-11H-13Q-17-5-21-5-27-5-27-14L-23-42Q-22-52-14-52z'), '#f7f8fb'); fill(new Path2D('M-9-52H9L7-42H-7z'), '#2b2e3a'); g.strokeStyle = '#3f8cff'; g.lineWidth = 1.8; g.stroke(new Path2D('M-11-50L-8.500-41M11-50L8.500-41'));
+      g.fillStyle = '#2b2e3a'; g.fill(new Path2D('M-17.500-42h3v3h3v3h-3v3h-3v-3h-3v-3h3z')); for (const [bx, by, color] of [[16, -42, '#2fa36b'], [19.5, -38, '#d2322f'], [16, -34, '#3f8cff'], [12.5, -38, '#d86fb0']]) { g.beginPath(); g.arc(bx, by, 1.9, 0, TAU); g.fillStyle = color; g.fill(); }
+    } else if (kind === 'movies' || kind === 'guitar') { // a bucket of popcorn
+      for (const [px, py] of [[-12, -47], [-4, -52], [5, -51], [12, -47], [0, -46]]) { const corn = new Path2D(); corn.arc(px, py, 6, 0, TAU); fill(corn, py < -50 ? '#ffe9a8' : '#fff4d0'); }
+      fill(new Path2D('M-18-45H18L14-8H-14z'), '#fffaf2'); fill(new Path2D('M-18-45H-11L-9-8H-14z'), '#d2322f'); fill(new Path2D('M18-45H11L9-8H14z'), '#d2322f');
+    } else { // the gym: a kettlebell
+      const grip = new Path2D('M-9-38C-14-60 14-60 9-38'); g.strokeStyle = INK; g.lineWidth = 9; g.stroke(grip); g.strokeStyle = '#6d7f92'; g.lineWidth = 5.6; g.stroke(grip); const bell = new Path2D(); bell.ellipse(0, -26, 18, 18, 0, 0, TAU); fill(bell, '#9db1c6');
+    } // beans, guitar: marks from before 0.30.0
     g.restore(); g.lineWidth = 1.7; g.strokeStyle = INK;
     for (const ex of [-6, 6]) { g.beginPath(); if (hit) { g.moveTo(ex - 2.5, -34); g.lineTo(ex + 2.5, -29); g.moveTo(ex + 2.5, -34); g.lineTo(ex - 2.5, -29); g.stroke(); } else if (joy) { g.arc(ex, -30, 3, Math.PI, TAU); g.stroke(); } else { g.arc(ex, -32, 4, 0, TAU); g.fillStyle = '#fff'; g.fill(); g.stroke(); g.fillStyle = INK; g.beginPath(); g.arc(ex + 1, -32, 1.5, 0, TAU); g.fill(); } }
     g.beginPath(); if (hit) { g.moveTo(-3, -24); g.lineTo(3, -24); g.stroke(); g.fillStyle = '#ef6a7a'; g.beginPath(); g.ellipse(3, -21.5, 2, 3, 0, 0, TAU); g.fill(); } else if (joy) { g.arc(0, -27, 5, 0.2, 2.9); g.stroke(); } else { g.ellipse(0, -23.500, 3, 2 + Math.abs(Math.sin(now / 70)) * 1.6, 0, 0, TAU); g.fillStyle = '#4a1210'; g.fill(); }

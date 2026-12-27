@@ -63,7 +63,7 @@ A cartoon cowboy who lives in the corner and bosses your events around. He works
 
 - **Click** him (or press ⌥F) for his 21 moves and Cowork (below). Click him again, or press Esc, to stop a move.
 - **Battleship** is a small game: pick the cannon, plane, helicopter or nuke (keys 1 to 4) and click the calendar to strike. Four hits sink an event. Press Done or Esc to leave.
-- **Hostage:** a bandit sent by the Deadline ties up the cowboy's beans, guitar and boots until you agree to do the task. Promise twice, because he won't believe you the first time. The beans go first.
+- **Hostage:** a bandit sent by the Deadline ties up the cowboy's PS5, movies and gym until you agree to do the task. Promise twice, because he won't believe you the first time. The PS5 goes first.
 - **At start** in his menu: one random move each time the calendar opens, with sound, silent, or not at all. It leaves no marks, and Thirsty and No Shame use the cowboy's normal lines for it.
 - **Voice** in his menu: Voice actors (recorded, the default), live AI, the Mac's voices, or just mumbling.
 - **Sound** is the same everywhere: in the popup, at the top of his menu, and in Cowork's bar and Settings. The big button silences everything. Under it, **Sound effects** and **Actors** each have a slider, and a speaker to click to mute just that one.

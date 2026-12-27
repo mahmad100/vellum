@@ -9,6 +9,8 @@
 - **Other screens** moved to the bottom of Cowork's Settings, with its explanation and whether the helper is installed. It's gone from the popup.
 - Cowork: his arms no longer lie across a list or Settings when you open it right after typing. In the popup's **Extras**, long choices are no longer cut off.
 - The baby has his own voice, whatever **Voice** in the Foreman's menu says.
+- Hostage: the bandit now ties up his PS5, his movies and his gym, and has one steady, deep voice.
+- The three in the Drive-thru car have deeper voices too, each his own.
 - A check of everything together, and what it turned up: Cowork's mute button also keeps up while he's busy with something; an event with a `|` in its title no longer splits his line; clicking him right after typing makes a sound again; his banjo is quiet while you type; choosing a voice turns the sound back on; and a recording that won't play is mumbled.
 - He finds his way back when the window shrinks while he's walking home or his menu is open. In small windows his menu lies in front of him, and Battleship's **Done** stays on screen. Esc in the logo picker no longer stops his move as well.
 - The sound sliders work with the arrow keys, and turning **Sound effects** down leaves the actors alone.

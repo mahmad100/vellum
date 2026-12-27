@@ -1,6 +1,6 @@
 # Vellum for Calendar
 
-Version 0.31.0, last updated December 27, 2026.
+Version 0.31.1, last updated December 27, 2026.
 
 A Chrome extension that gives Google Calendar themes, and can switch them by itself depending on the time or what's on your calendar right now.
 

@@ -3,7 +3,7 @@ const assert = require('node:assert');
 const { Voice } = require('../voice.js');
 
 test('shouting is read as words and event names keep their capitals', () => {
-  assert.equal(Voice.spoken('MOVE, CFA! MOVE!', 'CFA'), 'move, CFA! move!');
+  assert.equal(Voice.spoken('MOVE, NASA! MOVE!', 'NASA'), 'move, NASA! move!');
   assert.equal(Voice.spoken('…I’M FINE!'), "i'm fine!");
 });
 test('mouths open on vowels, close on m, b and p, and stop at the end', () => {
@@ -12,12 +12,12 @@ test('mouths open on vowels, close on m, b and p, and stop at the end', () => {
 test('every phrase gets its own delivery', () => {
   const [ask, trail, shout] = Voice.perform('Really? Well… GET OUT!', '', 'stern'), calm = Voice.perform('Fine.', '', 'stern')[0];
   assert.ok(ask.pitch > calm.pitch && trail.rate < calm.rate && shout.pitch > ask.pitch && shout.loud > calm.loud);
-  assert.equal(shout.words, 'get out!'); assert.equal(Voice.perform('CFA is here.', 'CFA', 'stern')[0].loud, 1);
+  assert.equal(shout.words, 'get out!'); assert.equal(Voice.perform('NASA is here.', 'NASA', 'stern')[0].loud, 1);
   assert.equal(Voice.perform('No.', '', 'furious', true).length, 2); assert.deepEqual(Voice.perform('…', '', 'tired'), []);
 });
 test('an AI line is the same every time, and a high voice is not a fast one', () => {
-  const how = { name: 'CFA', feel: 'furious' }, a = Voice.plan('MOVE, CFA!', 'event', how);
-  assert.deepEqual(a, Voice.plan('MOVE, CFA!', 'event', how)); assert.match(a.text, /ove, CFA!$/); assert.ok(a.pitch > 1 && a.pitch < 1.25 && a.speed <= 1.25);
+  const how = { name: 'NASA', feel: 'furious' }, a = Voice.plan('MOVE, NASA!', 'event', how);
+  assert.deepEqual(a, Voice.plan('MOVE, NASA!', 'event', how)); assert.match(a.text, /ove, NASA!$/); assert.ok(a.pitch > 1 && a.pitch < 1.25 && a.speed <= 1.25);
   assert.ok(Voice.plan('Fine, then.', 'foreman', { feel: 'tired' }).pitch < Voice.plan('Fine, then.', 'foreman', { feel: 'scared' }).pitch);
 });
 test('without voices a line still moves the mouth', () => {

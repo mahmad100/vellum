@@ -6,7 +6,7 @@ const at = (h, m = 0) => h * 60 + m;
 const pick = (now, events = [], changes = {}) => pickTheme({ ...DEFAULTS, ...changes }, now, events).theme;
 
 test('words match whole words in any case', () => {
-  assert.equal(matchedWord('cfa Mock Exam', 'CFA'), 'CFA');
+  assert.equal(matchedWord('python Mock Exam', 'Python'), 'Python');
   assert.equal(matchedWord('Draft report', 'FT'), undefined);
   assert.equal(matchedWord('Anything', ' , '), undefined);
   assert.equal(matchedWord('Learn C++ (basics)', 'c++'), 'c++');
@@ -18,13 +18,13 @@ test('time ranges can pass midnight', () => {
   assert.ok(!inTimeRange(at(12), '21:00', '02:00'));
 });
 test('only an event happening now counts', () => {
-  const cfa = [{ title: 'CFA', start: at(13), end: at(17) }];
-  assert.equal(pick(at(13), cfa), 'notebook');
-  assert.equal(pick(at(17), cfa), 'vellum');
+  const coding = [{ title: 'Python', start: at(13), end: at(17) }];
+  assert.equal(pick(at(13), coding), 'python');
+  assert.equal(pick(at(17), coding), 'vellum');
 });
 test('the first matching rule wins', () => {
-  const late = [{ title: 'CFA', start: at(21), end: at(24) }];
-  assert.equal(pick(at(22), late), 'notebook');
+  const late = [{ title: 'Python', start: at(21), end: at(24) }];
+  assert.equal(pick(at(22), late), 'python');
   assert.equal(pick(at(22), late, { rules: [...DEFAULTS.rules].reverse() }), 'outlaw');
 });
 test('manual choice ignores rules, and unknown themes fall back', () => {

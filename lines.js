@@ -209,7 +209,7 @@ const CRIES = {
 // What an event says when it gets hurt, if its name tells what it is.
 const HURT = [
   [/\b(gym|workout|lift|run|yoga|training|spin)\b/i, ['I was mid-SQUAT!', 'Not on LEG DAY!']],
-  [/\b(class|classroom|lecture|study|homework|exam|quiz|seminar|cfa)\b/i, ['I’m telling the TEACHER!', 'This WON’T be on the test!']],
+  [/\b(class|classroom|lecture|study|homework|exam|quiz|seminar)\b/i, ['I’m telling the TEACHER!', 'This WON’T be on the test!']],
   [/\b(lunch|dinner|breakfast|brunch|cook|cooking|coffee|meal)\b/i, ['You spilled my SOUP!', 'I was still COOKING!']],
   [/\b(meeting|call|sync|standup|interview|1:1|zoom)\b/i, ['You’re on MUTE! I’M not!', 'This could’ve been an EMAIL!']],
   [/\b(flight|travel|trip|train|airport)\b/i, ['I had a WINDOW seat!']],

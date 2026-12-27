@@ -68,7 +68,6 @@ const DEFAULTS = {
   edgeWidth: 3,        // 0 hides it
   edgeColor: '',       // '' follows the event's own color
   rules: [             // first match wins
-    { type: 'words', words: 'CFA', theme: 'notebook' },
     { type: 'words', words: 'python, coding, chrome extension, spotter', theme: 'python' },
     { type: 'words', words: 'jupyter, pandas, sql, data', theme: 'jupyter' },
     { type: 'words', words: 'finance, trading, stocks, portfolio, valuation', theme: 'terminal' },
